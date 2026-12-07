@@ -1,7 +1,8 @@
 ---
 name: interview-cheatsheet
 description: "Generate a long-form interview-prep cheat sheet on a specific ML/LLM topic — formulas with derivations, from-scratch PyTorch code, comparison tables, and high-frequency interview questions (L1 Essential / L2 Intermediate / L3 Top-Lab). Use when the user says 'interview cheatsheet', 'write an interview guide', 'prep interview questions', or wants a detailed tutorial on a specific ML topic."
-argument-hint: allowed-tools: Bash(*), Read, Write, Edit, mcp__codex__codex, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
+argument-hint: '<topic> [--effort balanced|max] [--byline "Name, Affiliation"] [--commit false]'
+allowed-tools: Bash(*), Read, Write, Edit, mcp__codex__codex, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
 
 # /interview-cheatsheet — long-form Chinese ML/LLM interview prep
