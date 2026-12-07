@@ -143,7 +143,7 @@ def test_cli_show_all_and_setup_script(tmp_path: Path, monkeypatch: pytest.Monke
     env.pop("ARIS_MODELS_CONFIG", None)
 
     res = subprocess.run(
-        ["bash", str(SETUP_SCRIPT), "--global", "--link-hosts"],
+        ["bash", str(SETUP_SCRIPT)],
         env=env,
         capture_output=True,
         text=True,
@@ -151,25 +151,26 @@ def test_cli_show_all_and_setup_script(tmp_path: Path, monkeypatch: pytest.Monke
     )
     assert res.returncode == 0, res.stderr
     assert (fake_home / ".aris" / "models.json").is_file()
-    for policy_file in (
+    # Setup must not mutate global host instruction files
+    for host_file in (
         fake_home / ".gemini" / "config" / "AGENTS.md",
         fake_home / ".codex" / "AGENTS.md",
         fake_home / ".claude" / "CLAUDE.md",
     ):
-        text = policy_file.read_text(encoding="utf-8")
-        assert "ARIS-MODEL-POLICY:BEGIN" in text
-        assert "models.json" in text
+        assert not host_file.exists()
 
-    # Re-running setup preserves existing models.json and stays idempotent on policy blocks
+    # Re-running setup preserves existing models.json without overwriting
+    custom_path = fake_home / ".aris" / "models.json"
+    orig_text = custom_path.read_text(encoding="utf-8")
     res2 = subprocess.run(
-        ["bash", str(SETUP_SCRIPT), "--global", "--link-hosts"],
+        ["bash", str(SETUP_SCRIPT), "--global"],
         env=env,
         capture_output=True,
         text=True,
         check=False,
     )
     assert res2.returncode == 0, res2.stderr
-    assert (fake_home / ".codex" / "AGENTS.md").read_text(encoding="utf-8").count("ARIS-MODEL-POLICY:BEGIN") == 1
+    assert custom_path.read_text(encoding="utf-8") == orig_text
 
     # Verify CLI --show-all reads the initialized global ~/.aris/models.json
     cli = subprocess.run(

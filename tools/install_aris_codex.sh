@@ -783,7 +783,7 @@ For copied Codex installs, use:
 \`bash $ARIS_REPO/tools/smart_update_codex.sh --project \"$PROJECT_PATH\"\`
 
 ### External Model Config
-Resolve every external model slot (\`reviewer_deep\`, \`reviewer_regular\`, \`ideation\`, \`ablation_design\`, \`writer\`) through \`$ARIS_REPO/tools/reviewer_route.py\` (\`--project \"$PROJECT_PATH\" --host <codex|antigravity|claude-code|copilot> --role <role>\`), reading \`.aris/models.json\` → \`~/.aris/models.json\` (fallback \`reviewer.json\`). Treat hardcoded model names in \`SKILL.md\` files as fallback defaults only; run any non-reviewer role configured with \`\"backend\": \"local\"\` directly in the main executor. To initialize global config and host rules: \`bash $ARIS_REPO/tools/setup_models_config.sh --global --link-hosts\`.
+Resolve every external model slot (\`reviewer_deep\`, \`reviewer_regular\`, \`ideation\`, \`ablation_design\`, \`writer\`) through \`$ARIS_REPO/tools/reviewer_route.py\` (\`--project \"$PROJECT_PATH\" --host <codex|antigravity|claude-code|copilot> --role <role>\`), reading \`.aris/models.json\` → \`~/.aris/models.json\` (fallback \`reviewer.json\` / \`tools/default_models.json\`). Run any non-reviewer role configured with \`\"backend\": \"local\"\` directly in the main executor. To initialize global config: \`bash $ARIS_REPO/tools/setup_models_config.sh\`.
 
 ### Goal Pulse for Codex Goals
 When the user starts or resumes a Goal, or you take over an active Goal, read and enable HERO Goal Pulse for the current thread by default, without another confirmation:

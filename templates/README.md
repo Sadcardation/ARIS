@@ -14,7 +14,6 @@ Ready-to-use templates for each ARIS workflow. Copy, fill in your content, and r
 | [CLAUDE_MD_TEMPLATE.md](CLAUDE_MD_TEMPLATE.md) | All Workflows | Project dashboard with Pipeline Status — create once per project |
 | [MANIFEST_TEMPLATE.md](MANIFEST_TEMPLATE.md) | All Workflows | Output tracking manifest — auto-maintained by skills |
 | [MODELS_CONFIG_TEMPLATE.json](MODELS_CONFIG_TEMPLATE.json) | All Workflows | External role-based model routing config (`~/.aris/models.json`) |
-| [MODEL_POLICY_TEMPLATE.md](MODEL_POLICY_TEMPLATE.md) | All Workflows | Host-level model policy snippet for Antigravity / Codex / Claude Code |
 
 ### Patent Templates (`/patent-pipeline`)
 
