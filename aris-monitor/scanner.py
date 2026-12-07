@@ -284,7 +284,7 @@ def _status_for(data: dict, transcript: Optional[Path], now: float) -> Tuple[str
     if s == "waiting":
         # str(): waitingFor is external/untrusted -- a half-written value could
         # be a dict/list, which would later crash the widget's reason[:26].
-        return (NEEDS_APPROVAL, str(data.get("waitingFor") or "needs approval / 等待授权"))
+        return (NEEDS_APPROVAL, str(data.get("waitingFor") or "needs approval"))
 
     # 2) File-only liveness. No os.kill. A registry file not touched within
     #    LIVE_WINDOW is treated as stale and hidden (waiting already handled).

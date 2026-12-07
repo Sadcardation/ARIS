@@ -26,7 +26,7 @@ Use this reference in `/prior-art-search` for systematic patent and literature s
 - **Weaknesses**: Interface is less intuitive, some features require registration
 - **Usage**: `WebFetch` for search results and individual patent pages
 
-### CNIPA Patent Search (中国及多国专利审查信息查询)
+### CNIPA Patent Search
 - **URL**: pss-system.cponline.cnipa.gov.cn (or similar)
 - **Coverage**: Chinese patents (CN), the authoritative source for CN applications
 - **Strengths**: Official Chinese patent data, full Chinese text, examination status

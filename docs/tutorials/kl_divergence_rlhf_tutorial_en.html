@@ -327,75 +327,75 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 </li>
 <li><a href="#1-kl-fundamentals">§1 KL Fundamentals</a>
 <ul>
-<li><a href="#11-definition-properties-notation">1.1　Definition, properties, notation</a></li>
-<li><a href="#12-forward-kl-vs-reverse-kl-mass-covering-or-mode-seeking">1.2　Forward KL vs Reverse KL: mass-covering or mode-seeking?</a></li>
-<li><a href="#13-relation-to-other-divergences">1.3　Relation to other divergences</a></li>
-<li><a href="#14-why-does-rlhf-add-kl">1.4　Why does RLHF add KL?</a></li>
+<li><a href="#11-definition-properties-notation">1.1 Definition, properties, notation</a></li>
+<li><a href="#12-forward-kl-vs-reverse-kl-mass-covering-or-mode-seeking">1.2 Forward KL vs Reverse KL: mass-covering or mode-seeking?</a></li>
+<li><a href="#13-relation-to-other-divergences">1.3 Relation to other divergences</a></li>
+<li><a href="#14-why-does-rlhf-add-kl">1.4 Why does RLHF add KL?</a></li>
 </ul>
 </li>
 <li><a href="#2-kl-estimators-k1--k2--k3-interview-core">§2 KL Estimators (k1 / k2 / k3): Interview Core</a>
 <ul>
-<li><a href="#21-problem-setup">2.1　Problem setup</a></li>
-<li><a href="#22-k1-estimator--plug-definition-in-directly">2.2　k1 estimator — &quot;plug definition in directly&quot;</a></li>
-<li><a href="#23-k2-estimator--l2-form">2.3　k2 estimator — &quot;$L^2$ form&quot;</a></li>
-<li><a href="#24-k3-estimator-schulman-2020-blog--non-negative-unbiased-value-estimator-but-as-a-loss-term-the-gradient-is-biased--see-36">2.4　k3 estimator (Schulman 2020 blog) — **non-negative unbiased value estimator** (but as a loss term, the gradient is biased — see §3.6)</a></li>
-<li><a href="#25-comparison-table-for-the-three">2.5　Comparison table for the three</a></li>
-<li><a href="#26-code-three-estimators--variance-simulation">2.6　Code: three estimators + variance simulation</a></li>
+<li><a href="#21-problem-setup">2.1 Problem setup</a></li>
+<li><a href="#22-k1-estimator--plug-definition-in-directly">2.2 k1 estimator — &quot;plug definition in directly&quot;</a></li>
+<li><a href="#23-k2-estimator--l2-form">2.3 k2 estimator — &quot;$L^2$ form&quot;</a></li>
+<li><a href="#24-k3-estimator-schulman-2020-blog--non-negative-unbiased-value-estimator-but-as-a-loss-term-the-gradient-is-biased--see-36">2.4 k3 estimator (Schulman 2020 blog) — **non-negative unbiased value estimator** (but as a loss term, the gradient is biased — see §3.6)</a></li>
+<li><a href="#25-comparison-table-for-the-three">2.5 Comparison table for the three</a></li>
+<li><a href="#26-code-three-estimators--variance-simulation">2.6 Code: three estimators + variance simulation</a></li>
 </ul>
 </li>
 <li><a href="#3-two-placements-of-kl-in-rlhf">§3 Two placements of KL in RLHF</a>
 <ul>
-<li><a href="#31-option-a-in-reward-shaping-ppo-rlhf--instructgpt-standard">3.1　Option A: In-reward shaping (PPO RLHF / InstructGPT standard)</a></li>
-<li><a href="#32-option-b-in-loss-regularization-grpo--dapo">3.2　Option B: In-loss regularization (GRPO / DAPO)</a></li>
-<li><a href="#33-mathematically-equivalent-engineering-wise-not-equivalent">3.3　Mathematically equivalent? Engineering-wise not equivalent</a></li>
-<li><a href="#34-practice-which-goes-where">3.4　Practice: which goes where?</a></li>
-<li><a href="#36-gradient-bias-analysis-of-estimator-placement-rethinking-kl-regularization-in-rlhf">3.6　Gradient bias analysis of estimator placement (Rethinking KL Regularization in RLHF)</a></li>
+<li><a href="#31-option-a-in-reward-shaping-ppo-rlhf--instructgpt-standard">3.1 Option A: In-reward shaping (PPO RLHF / InstructGPT standard)</a></li>
+<li><a href="#32-option-b-in-loss-regularization-grpo--dapo">3.2 Option B: In-loss regularization (GRPO / DAPO)</a></li>
+<li><a href="#33-mathematically-equivalent-engineering-wise-not-equivalent">3.3 Mathematically equivalent? Engineering-wise not equivalent</a></li>
+<li><a href="#34-practice-which-goes-where">3.4 Practice: which goes where?</a></li>
+<li><a href="#36-gradient-bias-analysis-of-estimator-placement-rethinking-kl-regularization-in-rlhf">3.6 Gradient bias analysis of estimator placement (Rethinking KL Regularization in RLHF)</a></li>
 </ul>
 </li>
 <li><a href="#4--schedule">§4 β schedule</a>
 <ul>
-<li><a href="#41-fixed---baseline">4.1　Fixed β — baseline</a></li>
-<li><a href="#42-adaptive---schulman-ppo-penalty-original">4.2　Adaptive β — Schulman PPO-Penalty original</a></li>
-<li><a href="#43--annealing-schedule--analogous-to-learning-rate-schedule">4.3　β annealing schedule — analogous to learning rate schedule</a></li>
-<li><a href="#44--failure-modes">4.4　β failure modes</a></li>
-<li><a href="#45-adaptive--code-example">4.5　Adaptive β code example</a></li>
+<li><a href="#41-fixed---baseline">4.1 Fixed β — baseline</a></li>
+<li><a href="#42-adaptive---schulman-ppo-penalty-original">4.2 Adaptive β — Schulman PPO-Penalty original</a></li>
+<li><a href="#43--annealing-schedule--analogous-to-learning-rate-schedule">4.3 β annealing schedule — analogous to learning rate schedule</a></li>
+<li><a href="#44--failure-modes">4.4 β failure modes</a></li>
+<li><a href="#45-adaptive--code-example">4.5 Adaptive β code example</a></li>
 </ul>
 </li>
 <li><a href="#5-kls-relation-to-dpo--grpo--simpo--kto--ipo">§5 KL&#x27;s relation to DPO / GRPO / SimPO / KTO / IPO</a>
 <ul>
-<li><a href="#51-dpo-implicit-reward----sequence-log-density-ratio">5.1　DPO: implicit reward = β × sequence log-density ratio</a></li>
-<li><a href="#52-grpo-k3-kl-in-loss">5.2　GRPO: k3 KL in loss</a></li>
-<li><a href="#53-simpo-drops-reference-no-kl-anchor">5.3　SimPO: drops reference, no KL anchor</a></li>
-<li><a href="#54-kl-handling-in-kto--ipo--orpo">5.4　KL handling in KTO / IPO / ORPO</a></li>
-<li><a href="#55-recent-papers-2024-2026">5.5　Recent papers (2024-2026)</a></li>
+<li><a href="#51-dpo-implicit-reward----sequence-log-density-ratio">5.1 DPO: implicit reward = β × sequence log-density ratio</a></li>
+<li><a href="#52-grpo-k3-kl-in-loss">5.2 GRPO: k3 KL in loss</a></li>
+<li><a href="#53-simpo-drops-reference-no-kl-anchor">5.3 SimPO: drops reference, no KL anchor</a></li>
+<li><a href="#54-kl-handling-in-kto--ipo--orpo">5.4 KL handling in KTO / IPO / ORPO</a></li>
+<li><a href="#55-recent-papers-2024-2026">5.5 Recent papers (2024-2026)</a></li>
 </ul>
 </li>
 <li><a href="#6-theoretical-optimal-policy-of-kl-regularized-rl--reward-overoptimization">§6 Theoretical: optimal policy of KL-regularized RL + reward overoptimization</a>
 <ul>
-<li><a href="#61-closed-form-solution-of-kl-regularized-rl-the-mathematical-basis-for-dpo">6.1　Closed-form solution of KL-regularized RL (the mathematical basis for DPO)</a></li>
-<li><a href="#62-inverting-the-optimal-policy-to-extract-implicit-reward">6.2　Inverting the optimal policy to extract implicit reward</a></li>
-<li><a href="#63-rl-under-bradley-terry-preference-is-equivalent-to-dpo">6.3　RL under Bradley-Terry preference is equivalent to DPO</a></li>
-<li><a href="#64-reward-overoptimization-gao-schulman-hilton-2023-icml">6.4　Reward Overoptimization (Gao, Schulman, Hilton 2023 ICML)</a></li>
-<li><a href="#65-relation-between-kl-and-chi2-gap">6.5　Relation between KL and $\chi^2$ gap</a></li>
-<li><a href="#66-sequence-level-vs-token-level-kl">6.6　Sequence-level vs token-level KL</a></li>
+<li><a href="#61-closed-form-solution-of-kl-regularized-rl-the-mathematical-basis-for-dpo">6.1 Closed-form solution of KL-regularized RL (the mathematical basis for DPO)</a></li>
+<li><a href="#62-inverting-the-optimal-policy-to-extract-implicit-reward">6.2 Inverting the optimal policy to extract implicit reward</a></li>
+<li><a href="#63-rl-under-bradley-terry-preference-is-equivalent-to-dpo">6.3 RL under Bradley-Terry preference is equivalent to DPO</a></li>
+<li><a href="#64-reward-overoptimization-gao-schulman-hilton-2023-icml">6.4 Reward Overoptimization (Gao, Schulman, Hilton 2023 ICML)</a></li>
+<li><a href="#65-relation-between-kl-and-chi2-gap">6.5 Relation between KL and $\chi^2$ gap</a></li>
+<li><a href="#66-sequence-level-vs-token-level-kl">6.6 Sequence-level vs token-level KL</a></li>
 </ul>
 </li>
 <li><a href="#7-practice--code">§7 Practice + code</a>
 <ul>
-<li><a href="#71-ppo-style-in-reward-shaping-implementation">7.1　PPO style: In-reward shaping implementation</a></li>
-<li><a href="#72-grpo-style-in-loss-regularization-implementation-k3">7.2　GRPO style: In-loss regularization implementation (k3)</a></li>
-<li><a href="#73-dpo-closed-form-loss--implicit-reward-monitoring">7.3　DPO closed-form loss + implicit-reward monitoring</a></li>
-<li><a href="#74-reward-overoptimization-monitoring">7.4　Reward overoptimization monitoring</a></li>
-<li><a href="#75-engineering-checklist-debug-checklist">7.5　Engineering checklist (debug checklist)</a></li>
+<li><a href="#71-ppo-style-in-reward-shaping-implementation">7.1 PPO style: In-reward shaping implementation</a></li>
+<li><a href="#72-grpo-style-in-loss-regularization-implementation-k3">7.2 GRPO style: In-loss regularization implementation (k3)</a></li>
+<li><a href="#73-dpo-closed-form-loss--implicit-reward-monitoring">7.3 DPO closed-form loss + implicit-reward monitoring</a></li>
+<li><a href="#74-reward-overoptimization-monitoring">7.4 Reward overoptimization monitoring</a></li>
+<li><a href="#75-engineering-checklist-debug-checklist">7.5 Engineering checklist (debug checklist)</a></li>
 </ul>
 </li>
 <li><a href="#8-failure-modes-kl-collapse--runaway--reward-hacking">§8 Failure modes: KL Collapse / Runaway / Reward Hacking</a>
 <ul>
-<li><a href="#81-kl-collapse--too-large-or-entropy-too-low">8.1　KL Collapse (β too large or entropy too low)</a></li>
-<li><a href="#82-kl-runaway--too-small-or-reward-signal-too-strong">8.2　KL Runaway (β too small or reward signal too strong)</a></li>
-<li><a href="#83-reward-overoptimization-the-inverted-u-over-kl-distance">8.3　Reward Overoptimization (the inverted-U over KL distance)</a></li>
-<li><a href="#84-length-bias-dpo-specific-also-a-form-of-insufficient-kl-anchor">8.4　Length bias (DPO-specific, also a form of insufficient KL anchor)</a></li>
-<li><a href="#85-reference-policy-wrong-checkpoint-failure">8.5　Reference policy &quot;wrong checkpoint&quot; failure</a></li>
+<li><a href="#81-kl-collapse--too-large-or-entropy-too-low">8.1 KL Collapse (β too large or entropy too low)</a></li>
+<li><a href="#82-kl-runaway--too-small-or-reward-signal-too-strong">8.2 KL Runaway (β too small or reward signal too strong)</a></li>
+<li><a href="#83-reward-overoptimization-the-inverted-u-over-kl-distance">8.3 Reward Overoptimization (the inverted-U over KL distance)</a></li>
+<li><a href="#84-length-bias-dpo-specific-also-a-form-of-insufficient-kl-anchor">8.4 Length bias (DPO-specific, also a form of insufficient KL anchor)</a></li>
+<li><a href="#85-reference-policy-wrong-checkpoint-failure">8.5 Reference policy &quot;wrong checkpoint&quot; failure</a></li>
 </ul>
 </li>
 <li><a href="#9-25-high-frequency-interview-questions">§9 25 high-frequency interview questions</a>
@@ -429,7 +429,7 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <ol><li><strong>Definition</strong>: $\text{KL}(p \| q) = \mathbb{E}_{x \sim p}[\log(p(x)/q(x))]$ — non-negative, asymmetric, non-metric. In RLHF, $p = \pi_\theta$, $q = \pi_\text{ref}$, and the role is to anchor the post-RL policy near SFT to prevent reward hacking.</li><li><strong>Forward vs Reverse</strong>: convention — $p$ is the data/target, $q_\theta$ is the variational/optimization distribution. <strong>Forward KL</strong> = $\text{KL}(p\|q_\theta)$ (mass-covering); <strong>Reverse KL</strong> = $\text{KL}(q_\theta\|p)$ (mode-seeking). RLHF uses $\text{KL}(\pi_\theta \| \pi_\text{ref})$, which under this convention is <strong>reverse KL</strong> ($\pi_\theta$ is the variational side). Its mode-seeking behavior fits the RL goal — make $\pi_\theta$ pick reward-high modes inside high-density regions of $\pi_\text{ref}$ — and is also engineering-feasible (just estimate from rollout samples). Note that naming varies slightly across communities, but DPO / RLOO / "Rethinking KL" / "Comedy of Estimators" and other 2024-2026 RLHF papers all call $\text{KL}(\pi_\theta \| \pi_\text{ref})$ reverse KL.</li><li><p><strong>Three KL estimators (Schulman 2020 blog <code>joschu.net/blog/kl-approx.html</code>)</strong>:</p>
 <ul><li><strong>k1</strong> = $\log(\pi_\theta/\pi_\text{ref})$ — unbiased but high variance, can be negative (cannot be read as a "distance").</li><li><strong>k2</strong> = $\tfrac{1}{2}(\log(\pi_\theta/\pi_\text{ref}))^2$ — always non-negative but <strong>biased</strong> (second-order Taylor approximation).</li><li><strong>k3</strong> = $(\pi_\text{ref}/\pi_\theta) - \log(\pi_\text{ref}/\pi_\theta) - 1$ — <strong>unbiased + non-negative + low variance</strong>, derived from the identity $\mathbb{E}_q[f(\log p/q)]$ with $f(x)=e^x-x-1$.</li></ul></li><li><strong>Two placements</strong>: (a) <strong>In-reward shaping</strong>: $\tilde{r}_t = r_t - \beta \cdot \text{KL}_t$, computed along with advantage / GAE; (b) <strong>In-loss regularization</strong>: $\mathcal{L} = \mathcal{L}_\text{PG} + \beta \cdot \mathbb{E}[\text{KL}]$. <strong>InstructGPT/Anthropic PPO use (a); GRPO uses (b) + k3 estimator</strong>. <strong>The objective is the same, but the gradient path differs</strong> — under a principled estimator (e.g. (a) k1-in-reward or (b) k2-as-loss) the two are gradient-equivalent on-policy; GRPO's (b) k3-as-loss actually carries an $O(\Delta^2)$ first-order Taylor bias (see §3.6 + Rethinking KL 2510.01555). The two placements also respond differently to PPO clip / importance-ratio truncation.</li><li><strong>β schedule</strong>: fixed β (simplest), <strong>Adaptive β</strong> (PPO-Penalty original — pulling β based on measured-KL-vs-target), Annealing β (tight early, loose later, like an SFT-to-RL transition). <strong>Too-large β fails to learn</strong> (policy stuck near ref); <strong>too-small β leads to reward hacking</strong> (policy drifts away, with long / sycophantic answers).</li><li><strong>Closed-form optimal policy of KL-regularized RL</strong>: solving the BT-style reward objective $\max_\pi \mathbb{E}[r] - \beta \cdot \text{KL}(\pi\|\pi_\text{ref})$ has the unique closed-form solution $\pi^*(y|x) \propto \pi_\text{ref}(y|x) \exp(r(x,y)/\beta)$. <strong>DPO is exactly this inverse plugged into Bradley-Terry</strong>, yielding $r = \beta \log(\pi^*/\pi_\text{ref}) + \beta\log Z$, where the partition function $\log Z$ <strong>cancels</strong> in the pairwise difference.</li><li><strong>KL's place in DPO/GRPO/SimPO</strong>: DPO's implicit reward $\hat r_\theta = \beta\log(\pi_\theta/\pi_\text{ref})$ is a sequence-level log-ratio (taking expectation under $y\sim\pi_\theta$ would equal $\beta\cdot$KL, but in DPO training $y$ comes from preference data so this is not KL itself — yet the reference appearing in the denominator still provides implicit anchoring); GRPO puts k3 KL in the loss (note that k3-as-loss yields a first-order gradient approximation, see §3.6); SimPO outright <strong>drops the reference</strong>, so it has <strong>no KL constraint</strong> — making it more sensitive to β/γ/length-norm.</li><li><strong>Failure modes</strong>: KL explosion (β too small, importance ratio too large), KL collapse (β too large or entropy too low, policy stuck), <strong>Reward Overoptimization</strong> (Gao 2023 ICML): proxy reward rises monotonically with KL, but gold reward rises then falls (inverted-U) — KL distance is the natural axis for overoptimization.</li></ol>
 <h2 id="1-kl-fundamentals">§1 KL Fundamentals</h2>
-<h3 id="11-definition-properties-notation">1.1　Definition, properties, notation</h3>
+<h3 id="11-definition-properties-notation">1.1 Definition, properties, notation</h3>
 <p><strong>Definition</strong> (discrete):</p>
 <p>$$\boxed{\;\text{KL}(p \| q) \triangleq \sum_x p(x) \log \frac{p(x)}{q(x)} = \mathbb{E}_{x \sim p}\!\left[\log \frac{p(x)}{q(x)}\right]\;}$$</p>
 <p>Conventions: $0 \log 0 = 0$, $0 \log(0/0) = 0$, $p \log(p/0) = +\infty$. Continuous distributions replace $\sum$ with $\int$.</p>
@@ -438,7 +438,7 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <p>Full chain-rule form:</p>
 <p>$$\text{KL}(p(x,y) \,\|\, q(x,y)) = \text{KL}(p(x) \,\|\, q(x)) + \mathbb{E}_{p(x)}\!\big[\text{KL}(p(y|x) \,\|\, q(y|x))\big]$$</p>
 <div class="callout callout-good"><div class="callout-title">Chain rule in RLHF = per-token KL summed</div><p>sequence-level KL is the <strong>expectation</strong> of the sum of trajectory log-ratios: $\text{KL}_\text{seq} = \mathbb{E}_{y\sim\pi_\theta}[\sum_t \log\pi_\theta(y_t|s_t)/\pi_\text{ref}(y_t|s_t)]$. In implementation, computing $\sum_t \log r_t$ on a single rollout is the <strong>single-MC estimator</strong> (the sequence form of k1); to get true expected KL one averages over a batch of rollouts. The <strong>true token-level KL</strong> $D_\text{KL}(\pi_\theta(\cdot|s_t)\|\pi_\text{ref}(\cdot|s_t))$ further requires a full-vocab sum (full-vocab KL) at that prefix rather than a log-ratio only at the sampled token. The two <strong>have the same expectation</strong> but use different estimator forms: sum-over-rollout of sampled log-ratios is the cheap-but-noisy estimator.</p></div>
-<h3 id="12-forward-kl-vs-reverse-kl-mass-covering-or-mode-seeking">1.2　Forward KL vs Reverse KL: mass-covering or mode-seeking?</h3>
+<h3 id="12-forward-kl-vs-reverse-kl-mass-covering-or-mode-seeking">1.2 Forward KL vs Reverse KL: mass-covering or mode-seeking?</h3>
 <p>Let $p$ be the data/true distribution and $q_\theta$ the parametric model. The two directions behave completely differently in fitting policies:</p>
 <table><thead><tr><th>Direction</th><th>Form (display below)</th><th>Expectation under</th><th>Behavior</th><th>Classic uses</th></tr></thead><tbody><tr><td><strong>Forward KL</strong></td><td>$\text{KL}(p\,\</td><td>\,q_\theta) = \mathbb{E}<em>{p}[\log(p/q</em>\theta)]$</td><td>$p$ (data/target)</td><td><strong>mass-covering / mean-seeking</strong>: wherever $p > 0$, $q_\theta$ must be $> 0$, otherwise $\log(p/q) \to \infty$</td><td>MLE / distillation (student covers teacher)</td></tr><tr><td><strong>Reverse KL</strong></td><td>$\text{KL}(q_\theta\,\</td><td>\,p) = \mathbb{E}<em>{q</em>\theta}[\log(q_\theta/p)]$</td><td>$q_\theta$ (variational/optimization)</td><td><strong>mode-seeking / minorization</strong>: wherever $q_\theta > 0$, $p$ must be $> 0$; $q_\theta$ tends to collapse into a single mode</td><td>VI, RLHF, GAN-like training</td></tr></tbody></table>
 <p>Notation conventions:</p>
@@ -448,13 +448,13 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <div class="callout callout-warn"><div class="callout-title">Modern consensus on the naming convention</div><p>Variational inference, DPO, RLOO, "Rethinking KL Regularization in RLHF" (arXiv 2510.01555), "A Comedy of Estimators" (arXiv 2512.21852), and other 2024-2026 RLHF papers all use the unified convention: $\text{KL}(q_\theta\|p)$ is called reverse KL ($q_\theta$ is the variational/optimization side), and $\text{KL}(p\|q_\theta)$ is called forward KL. This tutorial follows that standard convention. A few earlier RL textbooks name it by the sampling distribution — in interviews, simply state the formula to avoid label ambiguity.</p></div>
 <p><strong>Which one does RLHF use?</strong> Almost all mainstream implementations (InstructGPT / Anthropic PPO / DeepSeekMath GRPO) use $\text{KL}(\pi_\theta \| \pi_\text{ref})$ (<strong>reverse-KL form</strong>: $\pi_\theta$ is the variational side, $\pi_\text{ref}$ is the target). <strong>Fundamental reason</strong>: training already samples from $\pi_\theta$ (rollout), so $\mathbb{E}_{\pi_\theta}[\log \pi_\theta/\pi_\text{ref}]$ is directly estimable from samples; meanwhile reverse KL's mode-seeking behavior matches the RL goal exactly — find the reward-high mode in the high-density region of $\pi_\text{ref}$, rather than "cover all of $\pi_\text{ref}$".</p>
 <div class="callout callout-info"><div class="callout-title">Tip</div><p>Note: if we swapped roles of $\pi_\theta$ and $\pi_\text{ref}$ (forward KL = $\text{KL}(\pi_\text{ref}\|\pi_\theta)$), we would need to sample from $\pi_\text{ref}$, which engineering-wise requires IS, is expensive, and is semantically off-target (we are training $\pi_\theta$, not $\pi_\text{ref}$). So RLHF rarely uses the forward direction.</p></div>
-<h3 id="13-relation-to-other-divergences">1.3　Relation to other divergences</h3>
+<h3 id="13-relation-to-other-divergences">1.3 Relation to other divergences</h3>
 <table><thead><tr><th>Divergence</th><th>Definition (display below)</th><th>Properties</th><th>Notes</th></tr></thead><tbody><tr><td><strong>JS</strong></td><td>Symmetric average of KL to mixture $m = (p+q)/2$</td><td>Symmetric, bounded ($\le \log 2$), square root is a metric</td><td>$\sqrt{\text{JS}}$ is a metric (Endres-Schindelin 2003 IEEE TIT 49(7)); the original GAN discriminator loss is equivalent to $2\cdot\text{JSD} - \log 4$; rarely used in RLHF</td></tr><tr><td><strong>α-divergence</strong></td><td>$\frac{1}{\alpha(1-\alpha)}(1 - \int p^\alpha q^{1-\alpha})$</td><td>Contains KL as a limit</td><td>Unified framework; $\alpha \to 1$ gives forward KL, $\alpha \to 0$ gives reverse KL</td></tr><tr><td><strong>Hellinger</strong></td><td>$H^2(p,q) = \tfrac{1}{2}\int(\sqrt{p}-\sqrt{q})^2$</td><td>Symmetric, bounded, $0 \le H^2 \le 1$</td><td>Relation to KL: $H^2 \le \tfrac{1}{2}\text{KL}$</td></tr><tr><td><strong>$\chi^2$</strong></td><td>$\chi^2(p,q) = \int \frac{(p-q)^2}{q}$</td><td>$f$-divergence at $f(t) = (t-1)^2$</td><td>Relation to KL: $\text{KL} \le \log(1 + \chi^2)$</td></tr><tr><td><strong>TV</strong></td><td>$\tfrac{1}{2}\int \lvert p-q\rvert$</td><td>A metric, $\in [0,1]$</td><td><strong>Pinsker</strong>: $\text{TV} \le \sqrt{\text{KL}/2}$</td></tr></tbody></table>
 <p>Full forms of four common $f$-divergences:</p>
 <p>$$\text{JS}(p, q) = \tfrac{1}{2}\text{KL}(p \,\|\, m) + \tfrac{1}{2}\text{KL}(q \,\|\, m),\quad m = (p+q)/2$$</p>
 <p>$$\chi^2(p, q) = \int \frac{(p(x) - q(x))^2}{q(x)}\,dx,\qquad \text{Pinsker: } \mathrm{TV}(p,q) \le \sqrt{\text{KL}(p \,\|\, q) / 2}$$</p>
 <div class="callout callout-info"><div class="callout-title">Why doesn&#x27;t RLHF use JS / α-divergence?</div><p>Mostly engineering inertia + KL's closed-form advantages: in the PPO/DPO framework, KL admits clean per-token decomposition (chain rule), has a closed-form optimum (softmax-style), and likelihood ratios directly give per-token KL increments — so no extra density-ratio estimator is needed. JS / α-divergence either lack such clean math or require an extra density-ratio estimator.</p></div>
-<h3 id="14-why-does-rlhf-add-kl">1.4　Why does RLHF add KL?</h3>
+<h3 id="14-why-does-rlhf-add-kl">1.4 Why does RLHF add KL?</h3>
 <p>Put "without KL" and "with KL" objectives side by side:</p>
 <p>$$\text{Without KL}:\quad \max_\pi \mathbb{E}_{x,\,y \sim \pi(\cdot|x)}[r(x,y)]$$</p>
 <p>$$\text{With KL}:\quad \max_\pi \mathbb{E}_{x,\,y \sim \pi(\cdot|x)}[r(x,y)] - \beta\,\mathbb{E}_x\,\text{KL}\!\big(\pi(\cdot|x)\,\big\|\,\pi_\text{ref}(\cdot|x)\big)$$</p>
@@ -463,27 +463,27 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <p>After adding KL:</p>
 <ul><li><strong>β provides implicit regularization against RM error</strong>: when the RM is unreliable, KL pulls the policy back to the SFT's known-good distribution.</li><li><strong>A closed-form optimal policy exists</strong> (derived in §6.1), giving the whole RLHF stack a mathematical foundation.</li><li><strong>DPO / KTO / GRPO all depend on this KL anchor</strong>: SimPO, which drops the reference, has empirically been observed to be more hyperparameter-sensitive.</li></ul>
 <h2 id="2-kl-estimators-k1--k2--k3-interview-core">§2 KL Estimators (k1 / k2 / k3): Interview Core</h2>
-<h3 id="21-problem-setup">2.1　Problem setup</h3>
+<h3 id="21-problem-setup">2.1 Problem setup</h3>
 <p>In practice, on every mini-batch we must estimate $\text{KL}(\pi_\theta \| \pi_\text{ref})$. But a full sum $\sum_y \pi_\theta(y) \log \pi_\theta(y)/\pi_\text{ref}(y)$ is infeasible ($y$ is a full response — combinatorial blowup). <strong>Only Monte Carlo is viable</strong>: estimate KL using samples drawn from $\pi_\theta$.</p>
 <p>Let $\log r = \log(\pi_\theta(y)/\pi_\text{ref}(y))$ (not the importance ratio, but the policy log-ratio). With samples $y \sim \pi_\theta$, we want to estimate $\mathbb{E}_{\pi_\theta}[\log r] = \text{KL}(\pi_\theta \| \pi_\text{ref})$.</p>
 <div class="callout callout-warn"><div class="callout-title">Notation unification</div><p>In this section $\log r$ always denotes the <strong>policy log-ratio</strong> $\log \pi_\theta - \log \pi_\text{ref}$ (<strong>not</strong> the PPO importance ratio $\pi_\theta / \pi_\text{old}$). The two have similar form but different meaning: the former measures "how far from reference", the latter measures "how far from the sampling policy".</p></div>
-<h3 id="22-k1-estimator--plug-definition-in-directly">2.2　k1 estimator — "plug definition in directly"</h3>
+<h3 id="22-k1-estimator--plug-definition-in-directly">2.2 k1 estimator — "plug definition in directly"</h3>
 <p>$$\boxed{\;\widehat{\text{KL}}_1 = \log\frac{\pi_\theta(y)}{\pi_\text{ref}(y)} = \log r\;}$$</p>
 <ul><li><strong>Unbiased</strong>: $\mathbb{E}_{y\sim\pi_\theta}[\log r] = \text{KL}(\pi_\theta\|\pi_\text{ref})$ by definition.</li><li><strong>Can be negative</strong>: on a single sample, $\log r$ can be positive or negative (the log-ratio has no "non-negative" constraint).</li><li><strong>High variance</strong>: in the tails, $\log r$ can be very large or very small, especially in regions where $\pi_\theta$ and $\pi_\text{ref}$ have little overlap.</li></ul>
 <p><strong>Problem</strong>: using k1 as a "KL monitoring metric" yields <strong>negative values</strong>; engineering loggers may display a negative KL, confusing newcomers (isn't KL supposed to be non-negative?). This is because <strong>non-negativity of the expectation does not imply non-negativity of every sample</strong>. But as per-token KL in reward shaping it is acceptable (what matters is unbiased mean).</p>
-<h3 id="23-k2-estimator--l2-form">2.3　k2 estimator — "$L^2$ form"</h3>
+<h3 id="23-k2-estimator--l2-form">2.3 k2 estimator — "$L^2$ form"</h3>
 <p>$$\boxed{\;\widehat{\text{KL}}_2 = \tfrac{1}{2}\!\left(\log\frac{\pi_\theta(y)}{\pi_\text{ref}(y)}\right)^2 = \tfrac{1}{2}(\log r)^2\;}$$</p>
 <ul><li><strong>Always non-negative</strong> ✓</li><li><strong>Biased</strong>: $\mathbb{E}[\tfrac{1}{2}(\log r)^2] \ne \text{KL}$.</li><li><strong>Small-KL limit</strong>: Taylor expansion $\log r = (r - 1) - \tfrac{1}{2}(r-1)^2 + O((r-1)^3)$; when $\pi_\theta \approx \pi_\text{ref}$, $\log r$ is small, and $\tfrac{1}{2}(\log r)^2$ equals KL to second order (near $p = q$, KL = Fisher-information quadratic form).</li><li><strong>Variance smaller than k1</strong>: because squaring eliminates sign cancellation, but it is still not optimal.</li></ul>
 <p>In practice k2 is mostly used for <strong>monitoring</strong> (providing a "non-negative but biased" visualization metric); it is rarely used for reward shaping.</p>
-<h3 id="24-k3-estimator-schulman-2020-blog--non-negative-unbiased-value-estimator-but-as-a-loss-term-the-gradient-is-biased--see-36">2.4　k3 estimator (Schulman 2020 blog) — <strong>non-negative unbiased value estimator</strong> (but as a loss term, the gradient is biased — see §3.6)</h3>
-<h4 id="241-construction">2.4.1　Construction</h4>
+<h3 id="24-k3-estimator-schulman-2020-blog--non-negative-unbiased-value-estimator-but-as-a-loss-term-the-gradient-is-biased--see-36">2.4 k3 estimator (Schulman 2020 blog) — <strong>non-negative unbiased value estimator</strong> (but as a loss term, the gradient is biased — see §3.6)</h3>
+<h4 id="241-construction">2.4.1 Construction</h4>
 <p>Consider $f(x) = e^x - x - 1$. From $e^x \ge 1 + x$ (for real $x$), we get $f(x) \ge 0$, with $f(0) = 0$.</p>
 <p>Substituting $x = \log(\pi_\text{ref}(y)/\pi_\theta(y)) = -\log r$:</p>
 <p>$$f(-\log r) = e^{-\log r} - (-\log r) - 1 = \frac{1}{r} + \log r - 1 = \frac{\pi_\text{ref}(y)}{\pi_\theta(y)} + \log\frac{\pi_\theta(y)}{\pi_\text{ref}(y)} - 1$$</p>
 <p>Equivalently (writing it with $\Delta = -\log r = \log(\pi_\text{ref}/\pi_\theta)$): $\frac{\pi_\text{ref}}{\pi_\theta} - \log\frac{\pi_\text{ref}}{\pi_\theta} - 1$ (note $-\log(\pi_\text{ref}/\pi_\theta) = \log(\pi_\theta/\pi_\text{ref})$, the two forms are equivalent).</p>
 <p>Equivalently (this is the standard form in Schulman's blog):</p>
 <p>$$\boxed{\;\widehat{\text{KL}}_3 = \frac{\pi_\text{ref}(y)}{\pi_\theta(y)} - \log\frac{\pi_\text{ref}(y)}{\pi_\theta(y)} - 1 = e^{\Delta} - \Delta - 1,\quad \Delta = \log\frac{\pi_\text{ref}(y)}{\pi_\theta(y)} = -\log r\;}$$</p>
-<h4 id="242-three-core-properties-must-know">2.4.2　Three core properties (must-know)</h4>
+<h4 id="242-three-core-properties-must-know">2.4.2 Three core properties (must-know)</h4>
 <p><strong>Property 1 (non-negative)</strong>:</p>
 <p>Since $e^\Delta - \Delta - 1 \ge 0$ for all $\Delta \in \mathbb{R}$ (the convex $e^\Delta$ lies above its tangent line $1 + \Delta$ at $\Delta = 0$), $\widehat{\text{KL}}_3 \ge 0$ always holds.</p>
 <p><strong>Property 2 (unbiased)</strong>:</p>
@@ -496,13 +496,13 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <p>Intuition: $\widehat{\text{KL}}_3$ is $\log r$'s linear term (the $-\log r/\pi_\theta$ part, i.e. the equivalent form of k1, $\mathbb{E}_{\pi_\theta}[-\log(\pi_\text{ref}/\pi_\theta)]$) plus a <strong>mean-1 control variate</strong> $\pi_\text{ref}/\pi_\theta - 1$. The control variate reduces variance: when $r$ is large, $\log r$ is large but $1/r$ is small, and vice versa, so <strong>the two are negatively correlated</strong> and summing them gives lower variance than k1 alone.</p>
 <p>Formally: $\widehat{\text{KL}}_3 = \widehat{\text{KL}}_1 + (\frac{\pi_\text{ref}}{\pi_\theta} - 1)$; the added term $(\frac{\pi_\text{ref}}{\pi_\theta} - 1)$ has expectation 0 but is strongly negatively correlated with $\log r$ → variance reduction.</p>
 <div class="callout callout-info"><div class="callout-title">The elegance of k3</div><p>The derivation in Schulman's 2020 blog is equivalent to the above: he <strong>first looks for $f(x) \ge 0$ such that $\mathbb{E}_q f(\log p/q) = \text{KL}$</strong>, then picks $f(x) = e^x - x - 1$ (the simplest non-trivial non-negative differentiable choice). So k3 is not "inspired" — it is the most natural construction under the "non-negative + unbiased" constraint.</p></div>
-<h4 id="243-variants-and-simplifications">2.4.3　Variants and simplifications</h4>
+<h4 id="243-variants-and-simplifications">2.4.3 Variants and simplifications</h4>
 <p>Real-world code often writes (this also applies to the PPO ratio $r = \pi_\theta / \pi_\text{old}$, but with different semantics — that is an importance-ratio approximation, not a policy log-ratio):</p>
 <pre><code class="language-python">approx_kl_to_old = ((ratio - 1) - torch.log(ratio.clamp_min(1e-8))).mean()</code></pre>
 <p>I.e. $\widehat{\text{KL}}_3 \approx (r - 1) - \log r$, which is the equivalent dual of $e^\Delta - \Delta - 1$ above (treat $r = e^{\log r}$ as $e^\Delta$ with sign convention swapped). <strong>TRL / OpenRLHF / verl all default <code>approx_kl</code> to this form</strong>.</p>
-<h3 id="25-comparison-table-for-the-three">2.5　Comparison table for the three</h3>
+<h3 id="25-comparison-table-for-the-three">2.5 Comparison table for the three</h3>
 <table><thead><tr><th>Estimator</th><th>Form</th><th>Unbiased?</th><th>Non-negative?</th><th>Variance</th><th>Typical RLHF use</th></tr></thead><tbody><tr><td><strong>k1</strong></td><td>$\log r$</td><td>✅</td><td>❌</td><td>High</td><td>InstructGPT PPO reward shaping (per-token KL)</td></tr><tr><td><strong>k2</strong></td><td>$\tfrac{1}{2}(\log r)^2$</td><td>❌ value-estimator biased (second-order approximation of KL)</td><td>✅</td><td>Mid</td><td>Often used for monitoring from the value perspective; <strong>from the loss-gradient perspective, k2-as-loss is principled</strong> — on-policy it is gradient-equivalent to k1-in-reward, see §3.6</td></tr><tr><td><strong>k3</strong></td><td>$e^{-\log r} + \log r - 1$</td><td>✅ (as a <strong>value estimator</strong>)</td><td>✅</td><td>Low</td><td>Historical usage in DeepSeekMath GRPO / DAPO (when used <strong>as loss</strong>, its gradient is a biased first-order approximation, see §3.6 + the Rethinking KL paper)</td></tr></tbody></table>
-<h3 id="26-code-three-estimators--variance-simulation">2.6　Code: three estimators + variance simulation</h3>
+<h3 id="26-code-three-estimators--variance-simulation">2.6 Code: three estimators + variance simulation</h3>
 <pre><code class="language-python">import torch
 import torch.nn.functional as F
 
@@ -559,7 +559,7 @@ def compare_kl_estimators(n_samples=10_000, seed=0):
 <ul><li>k1 mean ≈ 0.125, min around −1.5 (negative possible), variance large.</li><li>k2 mean ≈ 0.18 (biased high), min ≥ 0, mid variance.</li><li>k3 mean ≈ 0.125 (unbiased), min ≥ 0, var <strong>distinctly smaller than</strong> k1.</li></ul>
 <p>This matches the takeaway from Schulman's blog: <strong>k3 simultaneously delivers unbiased + non-negative + lower variance</strong>.</p>
 <h2 id="3-two-placements-of-kl-in-rlhf">§3 Two placements of KL in RLHF</h2>
-<h3 id="31-option-a-in-reward-shaping-ppo-rlhf--instructgpt-standard">3.1　Option A: In-reward shaping (PPO RLHF / InstructGPT standard)</h3>
+<h3 id="31-option-a-in-reward-shaping-ppo-rlhf--instructgpt-standard">3.1 Option A: In-reward shaping (PPO RLHF / InstructGPT standard)</h3>
 <p>Bake KL <strong>into per-token reward</strong>, then run normal PPO + GAE:</p>
 <p>$$\boxed{\;\tilde{r}_t = \underbrace{\mathbb{1}[t = T] \cdot R(x, y)}_{\text{terminal RM reward}} - \beta \cdot \underbrace{\log\frac{\pi_\theta(y_t \mid x, y_{<t})}{\pi_\text{ref}(y_t \mid x, y_{<t})}}_{\text{per-token KL (k1)}}\;}$$</p>
 <p>Details to watch:</p>
@@ -567,13 +567,13 @@ def compare_kl_estimators(n_samples=10_000, seed=0):
 <p>After placement, run GAE:</p>
 <p>$$\delta_t = \tilde{r}_t + \gamma V(s_{t+1}) - V(s_t),\quad A_t^{\text{GAE}} = \sum_{l \ge 0} (\gamma\lambda)^l \delta_{t+l}$$</p>
 <p>The KL penalty naturally propagates into policy gradient through the advantage: <strong>at every step the "increase in action probability" is offset by KL's "pull back to reference"</strong>, and the final RL objective is expected $R$ − $\beta$ · KL.</p>
-<h3 id="32-option-b-in-loss-regularization-grpo--dapo">3.2　Option B: In-loss regularization (GRPO / DAPO)</h3>
+<h3 id="32-option-b-in-loss-regularization-grpo--dapo">3.2 Option B: In-loss regularization (GRPO / DAPO)</h3>
 <p>Don't put KL in the reward; <strong>make it a separate loss term</strong>:</p>
 <p>$$\boxed{\;\mathcal{L}_\text{full}(\theta) = -\underbrace{\mathbb{E}\!\left[\min(\rho_t A_t, \text{clip}(\rho_t, 1\!-\!\epsilon, 1\!+\!\epsilon) A_t)\right]}_{\text{PPO surrogate / GRPO surrogate}} + \beta \cdot \underbrace{\mathbb{E}\!\left[\widehat{\text{KL}}_\text{loss}(\pi_\theta \| \pi_\text{ref})\right]}_{\text{KL loss term}}\;}$$</p>
 <p>GRPO's <strong>historical implementation</strong> (DeepSeekMath / DAPO) takes $\widehat{\text{KL}}_\text{loss}$ to be <strong>k3</strong> (per-token):</p>
 <ul><li>Uses k3 estimator (per-token).</li><li>KL <strong>does not enter advantage computation</strong>; it is added to the loss directly as a regularizer.</li><li>Advantage comes from group-internal reward normalization ($\hat{A}_i = (r_i - \bar{r})/\sigma_r$), shared across all tokens.</li></ul>
 <div class="callout callout-warn"><div class="callout-title">Important caveat</div><p>backpropagating k3 directly as a loss term is <strong>not</strong> the exact reverse-KL gradient — it is a biased first-order approximation (see §3.6 + the 2025 paper "Rethinking KL Regularization in RLHF"). The two more principled on-policy choices are: (1) <strong>k1 in reward</strong> (KL into reward, PPO/GRPO backprops via score function — gradient strictly unbiased); (2) <strong>k2 as loss</strong> ($\tfrac12 (\log r)^2$, $\nabla\mathcal L = \Delta\,\nabla\log\pi_\theta$, <strong>gradient-equivalent</strong> to (1) on-policy — both are the strict reverse-KL gradient). Off-policy still requires IS correction. §3.6 below gives the comparison table.</p></div>
-<h3 id="33-mathematically-equivalent-engineering-wise-not-equivalent">3.3　Mathematically equivalent? Engineering-wise not equivalent</h3>
+<h3 id="33-mathematically-equivalent-engineering-wise-not-equivalent">3.3 Mathematically equivalent? Engineering-wise not equivalent</h3>
 <p><strong>Math</strong>: both placements optimize the same objective:</p>
 <p>$$J(\pi) = \mathbb{E}_{\pi}[R] - \beta \cdot \text{KL}(\pi \| \pi_\text{ref})$$</p>
 <p>but the <strong>gradient propagation path differs</strong>:</p>
@@ -581,10 +581,10 @@ def compare_kl_estimators(n_samples=10_000, seed=0):
 <p><strong>Engineering differences</strong>:</p>
 <table><thead><tr><th>Dimension</th><th>In-reward (Option A)</th><th>In-loss (Option B)</th></tr></thead><tbody><tr><td>KL estimator</td><td>k1 (per-token can be negative, acceptable as reward)</td><td>k3 (unbiased + non-negative, more stable)</td></tr><tr><td>Relation to PPO clip</td><td>KL is truncated by clip (importance-ratio truncation cuts KL along with it)</td><td>KL is independent, unaffected by clip</td></tr><tr><td>Advantage interpretation</td><td>Advantage contains KL → "net advantage"</td><td>Advantage is reward-only → "pure advantage"</td></tr><tr><td>Hyperparameter sensitivity</td><td>β directly affects reward scale → must coordinate with RM scale</td><td>β is independent of reward, but KL-vs-PG balance matters</td></tr><tr><td>Monitoring metrics</td><td>Watch token-level KL inside reward</td><td>Watch the KL loss curve independently</td></tr></tbody></table>
 <div class="callout callout-warn"><div class="callout-title">How PPO clip masks the KL signal</div><p>In Option A, when the importance ratio $\rho_t$ falls outside the clip range ($\rho_t > 1+\epsilon$ with $\tilde A_t > 0$ or $\rho_t < 1-\epsilon$ with $\tilde A_t < 0$), PPO truncates the surrogate into a constant (zero gradient w.r.t. θ), and the KL term in $\tilde r_t$ at that step also becomes ineffective. This means <strong>when the policy drifts too far, PPO clip ironically disables the KL anchor</strong> — this is part of the motivation for Option B (KL in loss is always active).</p></div>
-<h3 id="34-practice-which-goes-where">3.4　Practice: which goes where?</h3>
+<h3 id="34-practice-which-goes-where">3.4 Practice: which goes where?</h3>
 <table><thead><tr><th>Algorithm</th><th>KL placement</th><th>Estimator</th><th>Source</th></tr></thead><tbody><tr><td>InstructGPT PPO</td><td><strong>In-reward</strong></td><td>k1</td><td>Ouyang 2022 NeurIPS</td></tr><tr><td>Anthropic RLHF</td><td><strong>In-reward</strong></td><td>k1 + adaptive β</td><td>Bai 2022 arXiv 2204.05862</td></tr><tr><td>GRPO / DeepSeekMath</td><td><strong>In-loss</strong></td><td>k3</td><td>Shao 2024 arXiv 2402.03300</td></tr><tr><td>DAPO</td><td><strong>In-loss</strong> (often KL turned off or low-weighted in real configs)</td><td>k3</td><td>Yu 2025 arXiv 2503.14476</td></tr><tr><td>DPO</td><td><strong>Implicit in-loss</strong> (via $\pi_\text{ref}$ in the log-ratio denominator)</td><td>—</td><td>Rafailov 2023 NeurIPS</td></tr><tr><td>SimPO</td><td><strong>No reference, no KL</strong></td><td>—</td><td>Meng 2024 NeurIPS</td></tr></tbody></table>
 <div class="callout callout-info"><div class="callout-title">DAPO field experience</div><p>ByteDance's verl team has reported in engineering write-ups that the KL term is <strong>often turned off or set to a very small β</strong> ($10^{-4}$ order) for large-scale math/code RL training. Reasons: the reward is already rule-based (close to ground truth), there is no RM hacking to worry about, and the KL anchor actually slows down training. This is the extreme "Option B + β ≈ 0" version.</p></div>
-<h3 id="36-gradient-bias-analysis-of-estimator-placement-rethinking-kl-regularization-in-rlhf">3.6　Gradient bias analysis of estimator placement (Rethinking KL Regularization in RLHF)</h3>
+<h3 id="36-gradient-bias-analysis-of-estimator-placement-rethinking-kl-regularization-in-rlhf">3.6 Gradient bias analysis of estimator placement (Rethinking KL Regularization in RLHF)</h3>
 <div class="callout callout-info"><div class="callout-title">Key reference</div><p>Kezhao Liu et al., "Rethinking KL Regularization in RLHF: From Value Estimation to Gradient Optimization", arXiv 2510.01555 (2025-10-02). This paper systematically distinguishes <strong>value estimation</strong> ("is the KL value itself estimated correctly?") from <strong>gradient optimization</strong> ("after differentiating w.r.t. θ, is the gradient actually the reverse-KL gradient?"), and its conclusions are not fully aligned with the historical GRPO implementation.</p></div>
 <h4 id="setup-and-three-estimator-placements">Setup and three estimator placements</h4>
 <p>For brevity, let $\Delta_t = \log\!\frac{\pi_\theta(y_t|s_t)}{\pi_\text{ref}(y_t|s_t)}$ (per-token log-ratio, <strong>with θ gradient</strong>), $\hat\Delta_t = \text{stop\_grad}(\Delta_t)$ (detached copy recorded at rollout time). Three common placements:</p>
@@ -598,22 +598,22 @@ def compare_kl_estimators(n_samples=10_000, seed=0):
 <table><thead><tr><th>Scenario</th><th>Recommended placement</th><th>Notes</th></tr></thead><tbody><tr><td><strong>On-policy (rollout-step backprop, no PPO mini-batch multi-step updates)</strong></td><td><strong>(P1) k1 in reward</strong> or <strong>(P2) k2 as loss</strong></td><td>The two are <strong>gradient-equivalent</strong> on-policy, both being the strict reverse-KL gradient</td></tr><tr><td><strong>Off-policy (PPO mini-batch passes over the same data several times)</strong></td><td>(P1) k1 in reward + <strong>IS correction</strong>: $\rho\cdot\Delta$, $\rho = \pi_\theta^\text{new}/\pi_\theta^\text{old}$</td><td>Otherwise the reward mismatches the current policy</td></tr><tr><td><strong>Historical GRPO/DeepSeekMath/DAPO implementations</strong></td><td>(P3) k3 as loss</td><td>Carries $O(\Delta^2)$ gradient bias; in practice $\Delta$ is small (β anchors tight) and it still trains; but <strong>not theoretically principled</strong></td></tr><tr><td><strong>Value-side monitoring</strong> (looking at how large the KL is)</td><td>k3 estimator remains first choice</td><td>Unbiased, non-negative, low variance — exactly the three properties from §2.4</td></tr></tbody></table>
 <div class="callout callout-info"><div class="callout-title">Summary phrasing</div><p>(interview-ready): k3 is an <strong>excellent KL value estimator</strong> (unbiased + non-negative + low variance); but the gradient produced by backpropagating it as a loss is a first-order Taylor approximation of the reverse-KL gradient, with bias. Rethinking KL recommends (P1) or (P2) on-policy; DAPO/GRPO historically use (P3) primarily as engineering convention + because the approximation holds in the small-β regime.</p></div>
 <h2 id="4--schedule">§4 β schedule</h2>
-<h3 id="41-fixed---baseline">4.1　Fixed β — baseline</h3>
+<h3 id="41-fixed---baseline">4.1 Fixed β — baseline</h3>
 <p>The most common. $\beta \in [0.01, 0.5]$; <strong>InstructGPT reports β = 0.02 as a reference value</strong> (per-token KL). Pros: simple and reproducible. Cons: KL typically grows from small to large during training; a fixed β may "fail to suppress" late in training or "over-suppress" early on.</p>
-<h3 id="42-adaptive---schulman-ppo-penalty-original">4.2　Adaptive β — Schulman PPO-Penalty original</h3>
+<h3 id="42-adaptive---schulman-ppo-penalty-original">4.2 Adaptive β — Schulman PPO-Penalty original</h3>
 <p>The PPO paper (Schulman 2017 arXiv 1707.06347) originally proposed two versions: <strong>Clip</strong> (current mainstream) and <strong>Penalty</strong> (adaptive KL). The Penalty form:</p>
 <p>$$\mathcal{L} = \mathbb{E}[r_t A_t] - \beta_k \cdot \text{KL}(\pi_{\theta_\text{old}} \| \pi_\theta)$$</p>
 <p><strong>β adaptive rule</strong> (after each epoch, look at measured KL $d$):</p>
 <ul><li>If $d < d_\text{target} / 1.5$: $\beta \leftarrow \beta / 2$ (KL below target, relax)</li><li>If $d > d_\text{target} \times 1.5$: $\beta \leftarrow \beta \times 2$ (KL above target, tighten)</li><li>Otherwise β unchanged</li></ul>
 <p>Intuition: treat β as the P term of a PID controller with target = expected KL (e.g. $d_\text{target} = 0.01$). This approach also appeared in InstructGPT and later Anthropic work (Anthropic's helpfulness/harmlessness reports after 1707.06347 contain similar adaptive-β descriptions).</p>
-<h3 id="43--annealing-schedule--analogous-to-learning-rate-schedule">4.3　β annealing schedule — analogous to learning rate schedule</h3>
+<h3 id="43--annealing-schedule--analogous-to-learning-rate-schedule">4.3 β annealing schedule — analogous to learning rate schedule</h3>
 <p>View β as a time function $\beta(t)$:</p>
 <ul><li><strong>Tight early, loose late</strong>: $\beta(t) = \beta_0 \cdot \exp(-t / \tau)$. Intuition: early on, the policy is near ref — strengthen anchor to prevent instability; later the policy has learned — relax to let it explore reward.</li><li><strong>Loose early, tight late</strong>: opposite direction; explore RM signal early, anchor late. Rare.</li><li><strong>Cosine / linear decay</strong>: reference learning rate schedules.</li></ul>
 <p>In RLHF engineering, annealing is uncommon — adaptive β is more robust than schedules (no schedule shape to tune).</p>
-<h3 id="44--failure-modes">4.4　β failure modes</h3>
+<h3 id="44--failure-modes">4.4 β failure modes</h3>
 <table><thead><tr><th>β setting</th><th>Symptom</th><th>Diagnosis</th></tr></thead><tbody><tr><td><strong>β too large</strong> ($> 1$)</td><td>KL ≈ 0, policy stuck near ref, RM reward doesn't rise</td><td>Reward curve is flat / <code>chosen_logp - rejected_logp</code> doesn't separate</td></tr><tr><td><strong>β too small</strong> ($< 0.001$)</td><td>KL explodes (runaway), policy increasingly long / sycophantic / repetitive</td><td>KL curve climbing, generation length growing, human eval dropping</td></tr><tr><td><strong>β jumps</strong></td><td>Loss curve has discontinuities</td><td>Adaptive frequency too high / target_kl too strict</td></tr></tbody></table>
 <div class="callout callout-warn"><div class="callout-title">Is InstructGPT&#x27;s β = 0.02 universally right?</div><p>Depends on task. <strong>Math/code RL</strong> typically needs smaller β (DeepSeekMath reports β ≈ 0.04, DAPO frequently uses much smaller β or 0) because reward is close to ground truth. <strong>Helpfulness/safety RL</strong> needs larger β (≥ 0.1) to prevent reward hacking, because neural RMs are easy to hack. That's why "β is not a universal hyperparameter".</p></div>
-<h3 id="45-adaptive--code-example">4.5　Adaptive β code example</h3>
+<h3 id="45-adaptive--code-example">4.5 Adaptive β code example</h3>
 <pre><code class="language-python">class AdaptiveKLController:
     &quot;&quot;&quot;
     Schulman 2017 PPO-Penalty style adaptive β controller.
@@ -642,12 +642,12 @@ for epoch in range(num_epochs):
     current_beta = kl_ctrl.beta</code></pre>
 <div class="callout callout-info"><div class="callout-title">Analogy: adaptive β vs PID controller</div><p>Above is only a P term (proportional); HuggingFace TRL's implementation also uses only P. You could add I (integral: accumulated error) and D (derivative: rate of change) for full PID, but in practice P alone suffices; adding D tends to oscillate due to noisy KL estimates.</p></div>
 <h2 id="5-kls-relation-to-dpo--grpo--simpo--kto--ipo">§5 KL's relation to DPO / GRPO / SimPO / KTO / IPO</h2>
-<h3 id="51-dpo-implicit-reward----sequence-log-density-ratio">5.1　DPO: implicit reward = β × sequence log-density ratio</h3>
+<h3 id="51-dpo-implicit-reward----sequence-log-density-ratio">5.1 DPO: implicit reward = β × sequence log-density ratio</h3>
 <p>DPO's implicit reward is $\hat{r}_\theta(x, y) = \beta \log(\pi_\theta(y|x) / \pi_\text{ref}(y|x))$, i.e. the sequence-level log-density ratio for the entire $y$:</p>
 <p>$$\hat{r}_\theta(x, y) = \beta \sum_t \log\frac{\pi_\theta(y_t | x, y_{<t})}{\pi_\text{ref}(y_t | x, y_{<t})}$$</p>
 <div class="callout callout-warn"><div class="callout-title">Important distinction: the implicit reward is not KL itself</div><p>$\hat{r}_\theta$ is <strong>a single sequence's pointwise log-ratio</strong>, <strong>not</strong> KL. Only when taking expectation over $y\sim\pi_\theta$ does $\mathbb{E}_{y\sim\pi_\theta}[\hat{r}_\theta(x,y)] = \beta\cdot\text{KL}(\pi_\theta(\cdot|x)\,\|\,\pi_\text{ref}(\cdot|x))$ (this is the sequence-level form of the k1 KL estimator). But <strong>during DPO training, $y_w, y_l$ do not come from $\pi_\theta$ — they come from fixed preference data</strong>, so the training-stage $\hat{r}_\theta$ cannot be read as KL; it is just a pairwise log-ratio difference.</p>
 <p><strong>Correct framing</strong>: the dual RLHF interpretation of the DPO loss is to view $\hat{r}_\theta$ as a reward, with the BT model giving probability $\sigma(\hat{r}_w - \hat{r}_l)$; it corresponds to the reward expression obtained by inverting the "KL-regularized RL closed-form optimal policy $\pi^* \propto \pi_\text{ref}\exp(r/\beta)$". $\pi_\theta$ is implicitly KL-constrained under the implicit-RLHF view (because $\pi_\theta/\pi_\text{ref}$ appears in $\hat r_\theta$), but DPO optimizes a pairwise margin rather than an explicit KL margin.</p></div>
-<h4 id="511-dpo-closed-form-derivation-review">5.1.1　DPO closed-form derivation review</h4>
+<h4 id="511-dpo-closed-form-derivation-review">5.1.1 DPO closed-form derivation review</h4>
 <p>KL-regularized objective:</p>
 <p>$$\max_\pi \mathbb{E}_{x,\, y \sim \pi}[r(x, y)] - \beta\, \text{KL}(\pi \| \pi_\text{ref})$$</p>
 <p>For a single $x$, using Lagrangian + differentiation (detailed derivation in §6.1):</p>
@@ -656,19 +656,19 @@ for epoch in range(num_epochs):
 <p>$$r(x, y) = \beta \log\frac{\pi^*(y|x)}{\pi_\text{ref}(y|x)} + \beta \log Z(x)$$</p>
 <p>Plugging into Bradley-Terry $P(y_w \succ y_l | x) = \sigma(r(x, y_w) - r(x, y_l))$, the $\beta \log Z$ cancels, giving DPO:</p>
 <p>$$\boxed{\;\mathcal{L}_\text{DPO}(\theta) = -\mathbb{E}_{(x,y_w,y_l)}\log\sigma\!\left(\beta\log\frac{\pi_\theta(y_w|x)}{\pi_\text{ref}(y_w|x)} - \beta\log\frac{\pi_\theta(y_l|x)}{\pi_\text{ref}(y_l|x)}\right)\;}$$</p>
-<h4 id="512-kl-interpretation-of-dpos-gradient">5.1.2　KL interpretation of DPO's gradient</h4>
+<h4 id="512-kl-interpretation-of-dpos-gradient">5.1.2 KL interpretation of DPO's gradient</h4>
 <p>$$\nabla_\theta \mathcal{L}_\text{DPO} = -\beta \mathbb{E}\!\Big[\sigma(\hat{r}_l - \hat{r}_w)\big(\nabla_\theta \log\pi_\theta(y_w|x) - \nabla_\theta \log\pi_\theta(y_l|x)\big)\Big]$$</p>
 <p><strong>Interpretation</strong>:</p>
 <ul><li>$\sigma(\hat{r}_l - \hat{r}_w)$ is "the current model's confidence in mis-ranking the preference order".</li><li>$\nabla \log\pi(y_w) - \nabla \log\pi(y_l)$ is "raise probability of $y_w$ + lower $y_l$".</li><li>$\beta$ appears twice: once inside the implicit reward $\hat{r}$ (determining the sigmoid's interior), once explicitly as a gradient scale. So <strong>β controls both KL strength and gradient magnitude in DPO</strong> — unlike in RLHF where β controls only one thing.</li></ul>
 <div class="callout callout-warn"><div class="callout-title">DPO&#x27;s β hyperparameter pitfall</div><p>Tuning β in DPO is not semantically equivalent to tuning β in RLHF. In PPO, β only affects KL penalty strength; in DPO, β simultaneously affects: (1) implicit-reward scale, (2) gradient magnitude (outer β), (3) sigmoid saturation position (inner β). <strong>Empirically $\beta \in [0.05, 0.5]$ but the optimal differs per task</strong>.</p></div>
-<h3 id="52-grpo-k3-kl-in-loss">5.2　GRPO: k3 KL in loss</h3>
+<h3 id="52-grpo-k3-kl-in-loss">5.2 GRPO: k3 KL in loss</h3>
 <p>DeepSeekMath GRPO uses k3, with KL as a separate loss term:</p>
 <p>$$L^\text{GRPO}(\theta) = \mathbb{E}\!\left[\frac{1}{G}\sum_{i=1}^G \frac{1}{|y_i|}\sum_{t=1}^{|y_i|}\!\Big(\min(\rho_{i,t} \hat{A}_{i,t}, \text{clip}(\rho_{i,t}, 1{-}\epsilon, 1{+}\epsilon)\hat{A}_{i,t}) - \beta\,\widehat{\text{KL}}_3^{i,t}\Big)\right]$$</p>
 <p>where $\widehat{\text{KL}}_3^{i,t} = e^{-\log r_{i,t}} + \log r_{i,t} - 1$ (per-token k3) and $\log r_{i,t} = \log\pi_\theta(y_{i,t}|\cdot) - \log\pi_\text{ref}(y_{i,t}|\cdot)$.</p>
 <p><strong>Why did GRPO historically pick k3</strong> (note: these are all <strong>value-estimator</strong> properties; they do not directly guarantee gradient correctness — see §3.6):</p>
 <ol><li><strong>Non-negative</strong>: the loss-value display is intuitive (k1 values can be negative, making optimizer monitoring curves look odd during debugging — but k1 in reward is harmless).</li><li><strong>Value estimator unbiased</strong>: $\mathbb{E}_{\pi_\theta}[\widehat{\text{KL}}_3] = \text{KL}$ (<strong>unbiased only as a numerical KL estimate; when backpropagated w.r.t. θ, the gradient is a first-order Taylor approximation with $O(\Delta^2)$ bias</strong>).</li><li><strong>Value estimator low variance</strong>: smaller variance than k1's value (smoother monitoring curves).</li><li><strong>Doesn't enter advantage</strong>: relatively decouples from In-reward placement, easier to diagnose (KL loss and PG loss monitored separately).</li></ol>
 <div class="callout callout-warn"><div class="callout-title">GRPO&#x27;s k3-as-loss is not the theoretically principled best choice</div><p>The Rethinking KL paper (arXiv 2510.01555) systematically analyzes that on-policy, (P1) k1-in-reward or (P2) k2-as-loss gives the strict reverse-KL gradient; GRPO/DAPO's actual engineering with tight β and small $\Delta$ makes the first-order approximation error limited — but <strong>in an interview, one should distinguish "value-estimator advantage" from "loss-gradient correctness"</strong>.</p></div>
-<h3 id="53-simpo-drops-reference-no-kl-anchor">5.3　SimPO: drops reference, no KL anchor</h3>
+<h3 id="53-simpo-drops-reference-no-kl-anchor">5.3 SimPO: drops reference, no KL anchor</h3>
 <p>SimPO redefines the implicit reward as length-normalized log-prob:</p>
 <p>$$r_\text{SimPO}(x, y) = \frac{\beta}{|y|} \log \pi_\theta(y|x)$$</p>
 <p><strong>Key difference</strong>: <strong>no $\pi_\text{ref}$</strong>, hence <strong>no KL term</strong>. Loss:</p>
@@ -676,12 +676,12 @@ for epoch in range(num_epochs):
 <p><strong>Consequences</strong>:</p>
 <ul><li>✅ Saves one reference policy at training time (memory halved).</li><li>❌ No KL anchor, so the distance from SFT is <strong>completely uncontrolled</strong>.</li><li>Empirically, SimPO outperforms DPO on certain benchmarks (AlpacaEval-2 / Arena-Hard); but generation quality on OOD prompts is <strong>less stable than DPO</strong>. SimPO's design is "length-norm + margin replaces KL anchor" — it assumes "for short prompt-response tasks, length-norm + margin is enough to constrain the policy", which <strong>doesn't hold universally</strong>.</li></ul>
 <div class="callout callout-info"><div class="callout-title">Engineering impact of SimPO&#x27;s missing KL</div><p>In practice, SimPO-trained models exhibit <strong>worse robustness on repetition patterns, generation length, and prompt-perturbation than DPO</strong>. That's why many production RLHF deployments still use DPO + small β rather than SimPO — the KL anchor has a cost, but it has value.</p></div>
-<h3 id="54-kl-handling-in-kto--ipo--orpo">5.4　KL handling in KTO / IPO / ORPO</h3>
+<h3 id="54-kl-handling-in-kto--ipo--orpo">5.4 KL handling in KTO / IPO / ORPO</h3>
 <table><thead><tr><th>Algorithm</th><th>KL form</th><th>Notes</th></tr></thead><tbody><tr><td><strong>KTO</strong> (Ethayarajh 2024 ICML)</td><td>Through reference point $z_0 = \mathbb{E}[\beta\cdot\text{KL}]$ (estimated from batch mismatched pairs, detached)</td><td>KL acts implicitly as an "anchor": how far implicit reward deviates from $z_0$</td></tr><tr><td><strong>IPO</strong> (Azar 2024 AISTATS)</td><td>Same as DPO ($\log(\pi/\pi_\text{ref})$), but loss changes from sigmoid to squared</td><td>Prevents unbounded growth of $\hat{r}$ under deterministic preferences</td></tr><tr><td><strong>ORPO</strong> (Hong 2024 EMNLP)</td><td><strong>No reference model</strong> (similar to SimPO), uses odds-ratio instead</td><td>Single-stage SFT + preference learning; KL anchor implicitly in SFT loss</td></tr></tbody></table>
-<h3 id="55-recent-papers-2024-2026">5.5　Recent papers (2024-2026)</h3>
+<h3 id="55-recent-papers-2024-2026">5.5 Recent papers (2024-2026)</h3>
 <table><thead><tr><th>Paper</th><th>Claim</th><th>KL angle</th></tr></thead><tbody><tr><td><strong>DeepSeekMath GRPO</strong> (Shao et al. 2024 arXiv 2402.03300)</td><td>Group-relative normalization + k3 KL in loss</td><td>First default use of k3 KL in LLM RL</td></tr><tr><td><strong>DPO Implicit Reward Models</strong> (Rafailov 2023 NeurIPS)</td><td>DPO's implicit reward equals the KL log-ratio</td><td>DPO is fundamentally the inverse of KL-regularized optimization</td></tr><tr><td><strong>Reward Model Overoptimization Scaling Laws</strong> (Gao, Schulman, Hilton 2023 ICML)</td><td>Gold reward shows an inverted-U over KL distance</td><td>KL is the natural x-axis for overoptimization</td></tr><tr><td><strong>DAPO</strong> (Yu et al. 2025 ByteDance arXiv 2503.14476)</td><td>clip-higher + dynamic sampling + token-level loss</td><td>KL term often set small or off, with prompt-cleaning dynamic sampling</td></tr><tr><td><strong>Cohere DRO / OPO</strong> (various 2024-2025 works)</td><td>offline IS-correction RL with KL</td><td>Combines IS-correction with KL anchor</td></tr><tr><td><strong>"Rethinking KL Regularization in RLHF: From Value Estimation to Gradient Optimization"</strong> (Kezhao Liu et al. 2025-10, arXiv 2510.01555)</td><td>Systematically distinguishes KL value estimation from gradient optimization: k3-as-loss is a biased first-order approximation; recommends (1) k1 in reward (strict reverse-KL score-function gradient) or (2) <strong>k2 as loss</strong> (value-estimator biased but on-policy loss gradient strictly equivalent to k1-in-reward / reverse-KL gradient); off-policy needs IS correction</td><td>Historical GRPO's "k3 as loss" is engineering convention, not theoretically principled</td></tr><tr><td><strong>"A Comedy of Estimators: On KL Regularization in RL Training of LLMs"</strong> (Vedant Shah et al. 2025-12, arXiv 2512.21852, v3 2026-03)</td><td>Systematic comparison across many RL algorithms + estimator-placement combinations of k1/k2/k3 estimator bias and gradient bias; analyzes placement-effect</td><td>No universally best estimator exists; reward-shaping vs loss-term have different sweet spots</td></tr></tbody></table>
 <h2 id="6-theoretical-optimal-policy-of-kl-regularized-rl--reward-overoptimization">§6 Theoretical: optimal policy of KL-regularized RL + reward overoptimization</h2>
-<h3 id="61-closed-form-solution-of-kl-regularized-rl-the-mathematical-basis-for-dpo">6.1　Closed-form solution of KL-regularized RL (the mathematical basis for DPO)</h3>
+<h3 id="61-closed-form-solution-of-kl-regularized-rl-the-mathematical-basis-for-dpo">6.1 Closed-form solution of KL-regularized RL (the mathematical basis for DPO)</h3>
 <p><strong>Theorem</strong> (closed-form solution of KL-regularized policy optimization):</p>
 <p>Consider:</p>
 <p>$$\max_\pi J(\pi) = \mathbb{E}_{y \sim \pi(\cdot|x)}[r(x, y)] - \beta\, \text{KL}\!\big(\pi(\cdot|x) \| \pi_\text{ref}(\cdot|x)\big)$$</p>
@@ -703,39 +703,39 @@ for epoch in range(num_epochs):
 <p>So $e^{-(\mu+\beta)/\beta} = 1/Z(x)$, giving:</p>
 <p>$$\pi^*(y|x) = \frac{1}{Z(x)} \pi_\text{ref}(y|x) \exp\!\left(\frac{r(x, y)}{\beta}\right) \quad \blacksquare$$</p>
 <p><strong>Uniqueness</strong>: because $J$ is <strong>strictly concave</strong> in $\pi$ (KL is convex, negating gives strictly concave; the reward term is linear), concave optimization has a unique optimum.</p>
-<h3 id="62-inverting-the-optimal-policy-to-extract-implicit-reward">6.2　Inverting the optimal policy to extract implicit reward</h3>
+<h3 id="62-inverting-the-optimal-policy-to-extract-implicit-reward">6.2 Inverting the optimal policy to extract implicit reward</h3>
 <p>Taking the log of $\pi^*$ from §6.1:</p>
 <p>$$\log\pi^*(y|x) = \log\pi_\text{ref}(y|x) + \frac{r(x, y)}{\beta} - \log Z(x)$$</p>
 <p>Inverting for $r$:</p>
 <p>$$\boxed{\;r(x, y) = \beta\log\frac{\pi^*(y|x)}{\pi_\text{ref}(y|x)} + \beta\log Z(x)\;}$$</p>
 <p><strong>This is DPO's implicit reward</strong>. $\beta \log Z(x)$ is the partition function, which <strong>depends only on $x$, not on $y$</strong> — so it <strong>cancels</strong> in the Bradley-Terry difference $r(x, y_w) - r(x, y_l)$.</p>
-<h3 id="63-rl-under-bradley-terry-preference-is-equivalent-to-dpo">6.3　RL under Bradley-Terry preference is equivalent to DPO</h3>
+<h3 id="63-rl-under-bradley-terry-preference-is-equivalent-to-dpo">6.3 RL under Bradley-Terry preference is equivalent to DPO</h3>
 <p>BT model: $P(y_w \succ y_l | x) = \sigma(r(x, y_w) - r(x, y_l))$.</p>
 <p>Plug §6.2 in:</p>
 <p>$$r(x, y_w) - r(x, y_l) = \beta \log\frac{\pi^*(y_w|x)}{\pi_\text{ref}(y_w|x)} - \beta\log\frac{\pi^*(y_l|x)}{\pi_\text{ref}(y_l|x)}$$</p>
 <p>Replace $\pi^*$ with learnable $\pi_\theta$, and take NLL over preference data:</p>
 <p>$$\mathcal{L}_\text{DPO}(\theta) = -\mathbb{E}\log\sigma\!\left(\beta\log\frac{\pi_\theta(y_w|x)}{\pi_\text{ref}(y_w|x)} - \beta\log\frac{\pi_\theta(y_l|x)}{\pi_\text{ref}(y_l|x)}\right)$$</p>
 <p><strong>This is the DPO formula in §5.1</strong>. So <strong>DPO ≡ Bradley-Terry preference + KL-regularized RL closed form + preference-data NLL</strong>, three pieces unified.</p>
-<h3 id="64-reward-overoptimization-gao-schulman-hilton-2023-icml">6.4　Reward Overoptimization (Gao, Schulman, Hilton 2023 ICML)</h3>
-<h4 id="641-problem-statement">6.4.1　Problem statement</h4>
+<h3 id="64-reward-overoptimization-gao-schulman-hilton-2023-icml">6.4 Reward Overoptimization (Gao, Schulman, Hilton 2023 ICML)</h3>
+<h4 id="641-problem-statement">6.4.1 Problem statement</h4>
 <p>Let gold reward $r_g$ (true human-perceived quality) and proxy reward $r_p$ (RM estimate). The RM is trained on finite preference data, so $r_p \ne r_g$.</p>
 <p>As RL training pushes KL distance $d = \text{KL}(\pi_\theta \| \pi_\text{ref})$ up:</p>
 <ul><li>$\mathbb{E}_{\pi_\theta}[r_p]$ rises monotonically (the policy learns the RM's preference).</li><li>$\mathbb{E}_{\pi_\theta}[r_g]$ rises then falls (<strong>inverted-U</strong>) — this is reward overoptimization.</li></ul>
-<h4 id="642-gao-2023s-fitted-form">6.4.2　Gao 2023's fitted form</h4>
+<h4 id="642-gao-2023s-fitted-form">6.4.2 Gao 2023's fitted form</h4>
 <p>Gao 2023 ran large-scale experiments over RM size + KL distance, giving a fitted form for gold reward vs KL distance $d$ (using $\sqrt{d}$ on the x-axis):</p>
 <p>$$R_g(d) = d \cdot (\alpha_g - \gamma_g \cdot d) \quad \text{(BoN)}$$</p>
 <p>$$R_g(d) = d \cdot (\alpha_g - \gamma_g \cdot d) - \delta_g\, d^{3/2}\quad \text{(PPO, an extra higher-order term)}$$</p>
 <p>where $\alpha_g, \gamma_g, \delta_g$ are coefficients dependent on RM size; larger RM → smaller "higher-order / quadratic" weight → slower overoptimization.</p>
-<h4 id="643-kl-is-overoptimizations-natural-axis">6.4.3　KL is overoptimization's "natural axis"</h4>
+<h4 id="643-kl-is-overoptimizations-natural-axis">6.4.3 KL is overoptimization's "natural axis"</h4>
 <p>Whether BoN, PPO, or DPO (via accumulated implicit reward), one can plot training curves as "<strong>KL distance vs gold reward</strong>". Gao 2023 found:</p>
 <ul><li><strong>Different algorithms (BoN / PPO) exhibit similar over-optimization behavior at the same KL</strong> (the gold curve shape under the same RM is consistent).</li><li><strong>Larger RM → slower over-optimization</strong> (gold-curve peak shifts right).</li><li><strong>KL is a one-dimensional progress indicator</strong> — better than step count / reward count for explaining over-optimization.</li></ul>
 <p><strong>Interview takeaway</strong>: in RLHF monitoring, plot <code>(measured_KL, gold_reward)</code> to see whether it has entered the descending region — that is the most direct "stop early" signal.</p>
-<h3 id="65-relation-between-kl-and-chi2-gap">6.5　Relation between KL and $\chi^2$ gap</h3>
+<h3 id="65-relation-between-kl-and-chi2-gap">6.5 Relation between KL and $\chi^2$ gap</h3>
 <p>KL and $\chi^2$ are related via the Pinsker family of inequalities:</p>
 <p>$$\text{TV} \le \sqrt{\text{KL}/2}\qquad \text{(Pinsker)}$$</p>
 <p>$$\text{KL} \le \log(1 + \chi^2)$$</p>
 <p>In RLHF, $\chi^2$ is occasionally used as a "sensitive" upper bound on KL: <strong>when $\chi^2$ is large but KL is small, $\pi_\theta$ has heavy-tail deviation from $\pi_\text{ref}$</strong> (high variance but low mean). Some works (Yu et al. 2024 / others) plot KL and $\chi^2$ together when monitoring reward hacking, to track tail behavior.</p>
-<h3 id="66-sequence-level-vs-token-level-kl">6.6　Sequence-level vs token-level KL</h3>
+<h3 id="66-sequence-level-vs-token-level-kl">6.6 Sequence-level vs token-level KL</h3>
 <p>By the <strong>chain rule</strong> in §1.1:</p>
 <p>$$\text{KL}(\pi_\theta(\cdot|x) \| \pi_\text{ref}(\cdot|x)) = \mathbb{E}_{y \sim \pi_\theta}\!\left[\sum_t \log\frac{\pi_\theta(y_t | x, y_{<t})}{\pi_\text{ref}(y_t | x, y_{<t})}\right]$$</p>
 <p>i.e. <strong>sequence-level KL = expectation of the sum of token-level KLs</strong> (autoregressive chain rule). Note: directly treating $\sum_t \log\pi_\theta(y_t)/\pi_\text{ref}(y_t)$ from a single rollout as KL is the <strong>k1 estimator</strong> (unbiased but high per-rollout variance); the true token-level KL $D(\pi_\theta(\cdot|s_t)\|\pi_\text{ref}(\cdot|s_t))$ would still require a full-vocab forward sum. <strong>The two have the same expectation</strong>; engineering uses the sampled log-ratio because vocab summation is expensive.</p>
@@ -763,7 +763,7 @@ def per_token_kl_with_mask(logp_theta, logp_ref, action_mask, estimator=&quot;k3
     n = action_mask.sum().clamp_min(1.0)
     return masked / n</code></pre>
 <h2 id="7-practice--code">§7 Practice + code</h2>
-<h3 id="71-ppo-style-in-reward-shaping-implementation">7.1　PPO style: In-reward shaping implementation</h3>
+<h3 id="71-ppo-style-in-reward-shaping-implementation">7.1 PPO style: In-reward shaping implementation</h3>
 <pre><code class="language-python">import torch
 import torch.nn.functional as F
 
@@ -794,7 +794,7 @@ def ppo_reward_with_kl(rewards_terminal, rollout_logp_theta, logp_ref,
     # combine
     shaped = R_per_tok - beta * kl_per_tok
     return shaped  # the whole tensor is detached / gradient-free, serving as data input to PPO advantage computation</code></pre>
-<h3 id="72-grpo-style-in-loss-regularization-implementation-k3">7.2　GRPO style: In-loss regularization implementation (k3)</h3>
+<h3 id="72-grpo-style-in-loss-regularization-implementation-k3">7.2 GRPO style: In-loss regularization implementation (k3)</h3>
 <pre><code class="language-python">def grpo_loss_with_k3_kl(policy, ref_policy, batch, eps_clip=0.2, beta=0.04):
     &quot;&quot;&quot;
     GRPO / DeepSeekMath style: KL penalty in loss (k3 estimator).
@@ -855,7 +855,7 @@ def ppo_reward_with_kl(rewards_terminal, rollout_logp_theta, logp_ref,
     with torch.no_grad():
         kl_mean = (kl_per_tok_k3 * mask).sum() / mask.sum().clamp_min(1.0)
     return loss, {&quot;kl_k3&quot;: kl_mean.item(), &quot;advantage_std&quot;: A.std().item()}</code></pre>
-<h3 id="73-dpo-closed-form-loss--implicit-reward-monitoring">7.3　DPO closed-form loss + implicit-reward monitoring</h3>
+<h3 id="73-dpo-closed-form-loss--implicit-reward-monitoring">7.3 DPO closed-form loss + implicit-reward monitoring</h3>
 <pre><code class="language-python">def dpo_loss_with_implicit_reward_monitor(policy, ref_policy, batch, beta=0.1):
     &quot;&quot;&quot;
     DPO loss + implicit reward margin (β × pointwise sequence log-density ratio on
@@ -895,7 +895,7 @@ def ppo_reward_with_kl(rewards_terminal, rollout_logp_theta, logp_ref,
                   &quot;avg_pref_log_ratio&quot;: avg_pref_log_ratio.item(),
                   &quot;chosen_reward&quot;: chosen_reward.mean().item(),
                   &quot;rejected_reward&quot;: rejected_reward.mean().item()}</code></pre>
-<h3 id="74-reward-overoptimization-monitoring">7.4　Reward overoptimization monitoring</h3>
+<h3 id="74-reward-overoptimization-monitoring">7.4 Reward overoptimization monitoring</h3>
 <pre><code class="language-python">def overoptimization_monitor(policy, ref_policy, gold_reward_fn, prompts,
                              checkpoints_kl, gold_at_kl):
     &quot;&quot;&quot;
@@ -934,37 +934,37 @@ def ppo_reward_with_kl(rewards_terminal, rollout_logp_theta, logp_ref,
            and all(recent_kl[i] &lt;= recent_kl[i+1] for i in range(4)):
             print(f&quot;⚠️ Possible reward over-optimization: KL ↑, gold ↓ over 5 checkpoints&quot;)
     return avg_kl, avg_gold</code></pre>
-<h3 id="75-engineering-checklist-debug-checklist">7.5　Engineering checklist (debug checklist)</h3>
+<h3 id="75-engineering-checklist-debug-checklist">7.5 Engineering checklist (debug checklist)</h3>
 <div class="callout callout-warn"><div class="callout-title">Top-8 KL-related bugs</div></div>
 <ol><li><strong>Wrong mask for KL</strong>: KL on prompt tokens should be 0 (same prompt input), but floating-point noise pollutes it — so <strong>mask only assistant tokens</strong>.</li><li><strong>k1 shows negative</strong>: a single-sample log-ratio can be negative, but <strong>the expectation is non-negative</strong>. Not a bug — it's an estimator property. Switch to k3 / k2 for more intuitive monitoring.</li><li><strong>Wrong β unit</strong>: when reward scale = O(1), β = 0.02; when reward scale = O(100), β must be scaled accordingly. Otherwise the KL anchor fails.</li><li><strong>Adaptive β oscillates</strong>: target_kl too strict / mult too large. Clip mult to [0.8, 1.2], reduce update frequency to every 100 steps.</li><li><strong>Reference policy not frozen</strong>: forgetting <code>ref_policy.eval()</code> + <code>torch.no_grad()</code>, ref trains along with policy, KL turns into self-distillation.</li><li><strong>Per-token vs sequence-level KL confused</strong>: monitoring sometimes reports per-token, sometimes sequence-level — misreading leads to mis-tuning β. Unify units.</li><li><strong>KL term shrinks reward in GRPO</strong>: when reward is binary {0, 1} (math problems) and β = 0.04 with KL ≈ 0.5, the KL penalty already exceeds the mean reward — loss is dominated by KL. <strong>Drop β to 1e-3 or smaller</strong>.</li><li><strong>Float overflow in $\pi_\text{ref}/\pi_\theta$</strong>: when the policy diverges from ref by a lot, $\pi_\text{ref}/\pi_\theta$ can be very large and $e^\Delta$ overflows. <strong>Compute k3 in log-space</strong>: <code>exp(delta) - delta - 1</code> may still overflow for large $\Delta$, so add <code>torch.clamp(delta, max=10)</code> or use a numerically stable form.</li></ol>
 <h2 id="8-failure-modes-kl-collapse--runaway--reward-hacking">§8 Failure modes: KL Collapse / Runaway / Reward Hacking</h2>
-<h3 id="81-kl-collapse--too-large-or-entropy-too-low">8.1　KL Collapse (β too large or entropy too low)</h3>
+<h3 id="81-kl-collapse--too-large-or-entropy-too-low">8.1 KL Collapse (β too large or entropy too low)</h3>
 <p><strong>Symptoms</strong>:</p>
 <ul><li>KL curve $\approx 0$, policy equals reference.</li><li>Reward doesn't rise.</li><li>Generation identical to SFT.</li></ul>
 <p><strong>Causes</strong>:</p>
 <ul><li>β too large, KL penalty dominates loss, PG signal is suppressed.</li><li>Policy entropy too low (SFT was already deterministic) → further updates are difficult.</li></ul>
 <p><strong>Fixes</strong>:</p>
 <ul><li>Lower β (adaptive controller should handle this automatically).</li><li>Add entropy bonus ($+ c_e \cdot H[\pi_\theta]$).</li><li>Check PG-vs-KL-loss magnitude ratio: ideal $|\text{PG}| / (\beta \cdot |\text{KL}|) \in [1, 10]$.</li></ul>
-<h3 id="82-kl-runaway--too-small-or-reward-signal-too-strong">8.2　KL Runaway (β too small or reward signal too strong)</h3>
+<h3 id="82-kl-runaway--too-small-or-reward-signal-too-strong">8.2 KL Runaway (β too small or reward signal too strong)</h3>
 <p><strong>Symptoms</strong>:</p>
 <ul><li>KL keeps rising, policy drifts further from ref.</li><li>Generation lengthens, repetition patterns appear, style drifts.</li><li>Gold reward on validation starts dropping (reward overoptimization).</li></ul>
 <p><strong>Causes</strong>:</p>
 <ul><li>β too small, KL anchor fails.</li><li>Reward signal too strong (neural RM produces huge gradient).</li><li>PPO importance ratio frequently outside clip range, KL signal masked by clip (Option A specific).</li></ul>
 <p><strong>Fixes</strong>:</p>
 <ul><li>Raise β (adaptive).</li><li>Add max_kl_budget early stop (when measured KL &gt; target, stop training).</li><li>Use RM ensemble + conservative aggregation (min / mean - std).</li><li>For Option A, consider switching to Option B (KL not masked by PPO clip).</li></ul>
-<h3 id="83-reward-overoptimization-the-inverted-u-over-kl-distance">8.3　Reward Overoptimization (the inverted-U over KL distance)</h3>
+<h3 id="83-reward-overoptimization-the-inverted-u-over-kl-distance">8.3 Reward Overoptimization (the inverted-U over KL distance)</h3>
 <p><strong>Symptoms</strong>:</p>
 <ul><li>Proxy reward keeps rising.</li><li>Gold reward rises then falls (inverted-U).</li><li>Human eval: model looks good on in-distribution data, but crashes on OOD prompts.</li></ul>
 <p><strong>Causes</strong>: see §6.4 — the RM and gold reward are fundamentally different.</p>
 <p><strong>Fixes</strong>:</p>
 <ol><li><strong>KL budget early stop</strong>: cap measured KL before the inverted-U peak (requires gold reward monitoring).</li><li><strong>RM ensemble</strong>: multiple seeds of RM, take min or mean - $k\cdot\text{std}$.</li><li><strong>Mix RL + DPO</strong>: DPO for 70%, then small-β PPO for the last mile.</li><li><strong>Rule-based reward replacing neural RM</strong>: the fundamental fix for math/code tasks.</li><li><strong>PRM replacing ORM</strong>: dense reward → bounded per-step over-optimization.</li></ol>
-<h3 id="84-length-bias-dpo-specific-also-a-form-of-insufficient-kl-anchor">8.4　Length bias (DPO-specific, also a form of insufficient KL anchor)</h3>
+<h3 id="84-length-bias-dpo-specific-also-a-form-of-insufficient-kl-anchor">8.4 Length bias (DPO-specific, also a form of insufficient KL anchor)</h3>
 <p><strong>Symptoms</strong>:</p>
 <ul><li>DPO-trained outputs visibly longer.</li><li>AlpacaEval score high but users find them verbose.</li></ul>
 <p><strong>Cause</strong>: DPO loss is sequence-level log-ratio difference. $y_w$ is typically longer (humans prefer more detailed answers); longer $y_w$ → more negative $\log\pi(y_w)$ → larger log-ratio difference → smaller loss. But this is RM scale, not reasoning quality.</p>
 <p><strong>Fixes</strong>:</p>
 <ul><li>SimPO's length-normalization ($r = (\beta/|y|)\log\pi$).</li><li>Add a length penalty in reward shaping.</li><li>Data curation: make $y_w$ and $y_l$ have similar length distributions.</li></ul>
-<h3 id="85-reference-policy-wrong-checkpoint-failure">8.5　Reference policy "wrong checkpoint" failure</h3>
+<h3 id="85-reference-policy-wrong-checkpoint-failure">8.5 Reference policy "wrong checkpoint" failure</h3>
 <p><strong>Symptoms</strong>: training looks normal but downstream eval is awful.</p>
 <p><strong>Cause</strong>: wrong ref checkpoint (e.g. pretrain base instead of SFT). KL anchors to "language model" rather than "instruction model".</p>
 <p><strong>Fix</strong>: reference must be the immediate-previous-stage SFT checkpoint — never skip levels.</p>

@@ -38,7 +38,7 @@ we can decompose "complex image distribution" into "simple prior $p(z)$ (e.g. $\
 
 ## §2 VAE: Core Formulas and Derivations
 
-### 2.1　ELBO derivation (must-know, derive line by line)
+### 2.1 ELBO derivation (must-know, derive line by line)
 
 Model family $p_\theta(x, z) = p_\theta(x|z)\, p(z)$, prior $p(z) = \mathcal{N}(0, I)$, likelihood $p_\theta(x|z)$ given by decoder. Marginal likelihood:
 
@@ -61,7 +61,7 @@ $$\boxed{\;\mathcal{L}_\text{ELBO}(\theta, \phi; x) = \mathbb{E}_{q_\phi(z|x)}[\
 
 **Tightness cost**: the gap between ELBO and the true log-likelihood is $D_\text{KL}(q_\phi(z|x)\,\|\,p_\theta(z|x))$. The closer $q_\phi$ approximates the true posterior $p_\theta(z|x)$, the smaller the gap.
 
-### 2.2　KL term closed-form derivation (L3 must derive)
+### 2.2 KL term closed-form derivation (L3 must derive)
 
 Let $q_\phi(z|x) = \mathcal{N}(\mu, \mathrm{diag}(\sigma^2))$ (**diagonal** covariance, per-dim $\sigma_i^2$), $p(z) = \mathcal{N}(0, I)$.
 
@@ -95,7 +95,7 @@ $$\boxed{\;D_\text{KL}\big(\mathcal{N}(\mu, \mathrm{diag}(\sigma^2)) \,\|\, \mat
 
 > ⚠️ **Numerical stability** — In implementation have the encoder output $\log \sigma^2$ (log-variance) rather than $\sigma$, to avoid overflow when taking exp on $\sigma$. In code: `kl = 0.5 * (mu**2 + logvar.exp() - logvar - 1).sum()`.
 
-### 2.3　Reparameterization Trick (must-know)
+### 2.3 Reparameterization Trick (must-know)
 
 The $\mathbb{E}_{q_\phi(z|x)}[\cdot]$ in ELBO is estimated by Monte Carlo: sample one $z \sim q_\phi(z|x)$, compute $\log p_\theta(x|z)$.
 
@@ -109,7 +109,7 @@ Now $z$ is a **deterministic** function of $\phi$ (conditioned on $\epsilon$), a
 
 > 💡 **Interview bonus: reparameterization is not just for Gaussians** — Concrete / Gumbel-softmax (§7) plays a similar trick for discrete variables: replace argmax with softmax + Gumbel noise, approximating discrete in forward, using softmax gradient in backward.
 
-### 2.4　VAE training loss (practical formulation)
+### 2.4 VAE training loss (practical formulation)
 
 Negative ELBO (to minimize):
 
@@ -220,7 +220,7 @@ def vae_loss(x: torch.Tensor, logits: torch.Tensor, mu: torch.Tensor,
 - BCE written as `F.binary_cross_entropy(sigmoid(logits), x)` rather than `F.binary_cross_entropy_with_logits(logits, x)`, the former is numerically unstable
 - Inconsistent reduction: recon using `sum`, KL using `mean`, causing $\beta$'s actual scale to drift
 
-### 3.1　Training loop + KL annealing
+### 3.1 Training loop + KL annealing
 
 ```python
 def train_vae(model, dataloader, total_steps=50_000, lr=1e-3, device="cuda",
@@ -249,7 +249,7 @@ def train_vae(model, dataloader, total_steps=50_000, lr=1e-3, device="cuda",
 
 ## §4 VAE Variants: $\beta$-VAE / IWAE / NVAE / VAE-GAN
 
-### 4.1　$\beta$-VAE (Higgins et al., ICLR 2017)
+### 4.1 $\beta$-VAE (Higgins et al., ICLR 2017)
 
 Weight the KL of ELBO by $\beta$:
 
@@ -261,7 +261,7 @@ $$\mathcal{L}_{\beta\text{-VAE}}(\theta, \phi; x) = \mathbb{E}_{q_\phi}[\log p_\
 
 > ⚠️ **Disentanglement controversy** — Locatello et al. (ICML 2019, best paper) proved: **pure unsupervised disentanglement is impossible without inductive bias / supervision**. $\beta$-VAE's "emergent disentanglement" largely depends on architecture + dataset bias, not $\beta$ itself.
 
-### 4.2　IWAE: Importance Weighted Autoencoder (Burda et al., ICLR 2016)
+### 4.2 IWAE: Importance Weighted Autoencoder (Burda et al., ICLR 2016)
 
 ELBO is a first-order bound on $\log p(x)$. **With $K$ importance samples** get a tighter bound:
 
@@ -275,7 +275,7 @@ Properties:
 
 > 💡 **Tradeoff** — IWAE makes the likelihood bound tighter, but the encoder's learned posterior no longer pursues "approximating the true posterior," instead aligning with the geometry of importance weighting. Not necessarily better for downstream representation learning.
 
-### 4.3　NVAE: Hierarchical VAE (Vahdat & Kautz, NeurIPS 2020)
+### 4.3 NVAE: Hierarchical VAE (Vahdat & Kautz, NeurIPS 2020)
 
 Multi-layer latent $z = (z_1, z_2, \ldots, z_L)$, each layer depends on the previous:
 
@@ -290,7 +290,7 @@ Engineering essentials:
 
 NVAE's current role: **one of the strongest continuous VAE priors before LDM**, but surpassed in sample quality by diffusion series.
 
-### 4.4　VAE-GAN (Larsen et al., ICML 2016)
+### 4.4 VAE-GAN (Larsen et al., ICML 2016)
 
 VAE's reconstruction loss (pixel-MSE / BCE) is **insensitive to high-frequency details** → blurry generations. VAE-GAN replaces / supplements MSE with **discriminator feature matching**:
 
@@ -302,17 +302,17 @@ This idea culminates in **VQ-GAN** (§6): VQ-VAE framework + perceptual + advers
 
 ## §5 Posterior Collapse (must-know)
 
-### 5.1　Phenomenon
+### 5.1 Phenomenon
 
 During training $D_\text{KL}(q_\phi(z|x)\,\|\,p(z)) \to 0$, i.e. $q_\phi(z|x) \approx p(z)$, **independent of $x$**. Consequence: decoder completely ignores $z$, VAE degenerates to an unconditional generative model.
 
-### 5.2　Causes (intuitive analysis)
+### 5.2 Causes (intuitive analysis)
 
 - **Decoder too strong**: if $p_\theta(x|z)$ is itself an expressive PixelCNN / Autoregressive decoder (Bowman 2016's LSTM text VAE classic flop), it can fit the data without relying on $z$, so ELBO's optimal strategy is to zero out the KL term.
 - **KL term too high pressure**: ELBO in early training, reconstruction is not yet established, optimizer easily pushes KL to 0 first (local optimum).
 - **Simple data**: collapse rare on MNIST, common on text VAEs.
 
-### 5.3　Mitigation methods (interview must list)
+### 5.3 Mitigation methods (interview must list)
 
 | Method | How | Source |
 | --- | --- | --- |
@@ -329,7 +329,7 @@ During training $D_\text{KL}(q_\phi(z|x)\,\|\,p(z)) \to 0$, i.e. $q_\phi(z|x) \a
 
 ## §6 VQ-VAE: Discrete Latent + Codebook + STE
 
-### 6.1　Structure (van den Oord, Vinyals, Kavukcuoglu, NeurIPS 2017)
+### 6.1 Structure (van den Oord, Vinyals, Kavukcuoglu, NeurIPS 2017)
 
 ```
 
@@ -347,7 +347,7 @@ x ──Encoder──> z_e(x) ∈ R^{H'×W'×D}    # continuous spatial map
 
 Codebook $\mathcal{E} = \{e_1, \ldots, e_K\} \subset \mathbb{R}^D$, **learnable**. $z_e(x)$ and $z_q(x)$ have the same shape, but each spatial position of $z_q$ is a copy of some codebook vector (discrete index $k_{hw}$).
 
-### 6.2　Loss derivation
+### 6.2 Loss derivation
 
 VQ-VAE does not learn a stochastic posterior $q(z|x)$ (unlike VAE), but uses **deterministic nearest neighbor** for the "quantization" $z_e \to z_q$. The loss has three parts:
 
@@ -363,7 +363,7 @@ Meaning of each term:
 
 > 💡 **Why both codebook and commitment need sg** — If neither has sg, $\|z_e - e\|^2$ pulls both sides simultaneously, with coupled directions easily oscillating. **Split this into two sg versions**: codebook term updates $e$ exclusively, commitment exclusively updates encoder, **learning rate / speed can be decoupled**. This is standard practice in the vector quantization literature (also called "alternating minimization").
 
-### 6.3　Straight-Through Estimator (STE) derivation
+### 6.3 Straight-Through Estimator (STE) derivation
 
 **Problem**: $z_q = e_{\arg\min_k \|z_e - e_k\|^2}$'s `argmin` is non-differentiable (outputs discrete index).
 
@@ -383,7 +383,7 @@ Backward: `(z_q_q - z_e).detach()` does not participate in gradient, so `dz_q/dz
 
 > ⚠️ **STE's equivalent surrogate** — STE is equivalent to replacing the non-differentiable $z_q = \text{quantize}(z_e)$ with a differentiable surrogate $z_q^\text{surrogate} = z_e$ for backprop — i.e. "assume quantization is the identity map." This is a **biased estimate** (biased gradient estimator), but works well in practice; theoretical analysis in Bengio et al. (2013) "Estimating or Propagating Gradients Through Stochastic Neurons."
 
-### 6.4　Complete VQ-VAE implementation
+### 6.4 Complete VQ-VAE implementation
 
 ```python
 class VectorQuantizer(nn.Module):
@@ -466,7 +466,7 @@ def vqvae_loss(x, x_hat, vq_loss):
     return recon + vq_loss, recon
 ```
 
-### 6.5　EMA Codebook (production standard)
+### 6.5 EMA Codebook (production standard)
 
 Directly using codebook loss to update $e$ converges slowly with many **dead codes** (codebook vectors never selected). Production implementation uses **EMA (Exponential Moving Average) update**:
 
@@ -535,7 +535,7 @@ class VectorQuantizerEMA(nn.Module):
 - Updates more stable: EMA is an implicit momentum, equivalent to codebook's SGD using a large batch
 - Dead-code automatic restart is easier: can periodically reset $e_k$ with $\text{cluster\_size} < \tau$ to some $z_e$ in the current batch (**dead-code revival**)
 
-### 6.6　VQ-VAE-2 (Razavi, Vinyals, van den Oord, NeurIPS 2019)
+### 6.6 VQ-VAE-2 (Razavi, Vinyals, van den Oord, NeurIPS 2019)
 
 Hierarchical extension of VQ-VAE:
 
@@ -547,7 +547,7 @@ On ImageNet 256×256, the first time a VQ-based method approached BigGAN's sampl
 
 ## §7 VQ-GAN: Adversarial + Perceptual + Transformer Prior
 
-### 7.1　Core idea (Esser, Rombach, Ommer, CVPR 2021, "Taming Transformers")
+### 7.1 Core idea (Esser, Rombach, Ommer, CVPR 2021, "Taming Transformers")
 
 VQ-VAE reconstruction on ImageNet has **blurry texture details**. VQ-GAN transforms to:
 
@@ -559,7 +559,7 @@ VQ-VAE reconstruction on ImageNet has **blurry texture details**. VQ-GAN transfo
 | **Compression** | 4×-8× | 8×-32× (higher compression, relying on perceptual + adversarial to save quality) |
 | **Application** | unconditional / class-cond generation | high-res image synthesis, "Taming Transformers" |
 
-### 7.2　Loss formula
+### 7.2 Loss formula
 
 $$\mathcal{L}_\text{VQ-GAN}^\text{stage1} = \mathcal{L}_\text{rec} + \mathcal{L}_\text{VQ} + \lambda \cdot \mathcal{L}_\text{GAN}$$
 
@@ -588,7 +588,7 @@ $G_L$ is the last layer of the decoder; $\lVert\cdot\rVert$ is the Frobenius nor
 
 $$\mathcal{L}_G = \mathcal{L}_\text{rec} + \mathcal{L}_\text{VQ} + \lambda \cdot \mathcal{L}_\text{GAN}^{(G)}$$
 
-### 7.3　Stage 2: Transformer Prior
+### 7.3 Stage 2: Transformer Prior
 
 Stage 1 trains the VQ-GAN, converting the image into a token grid $\mathbf{c} = (c_1, \ldots, c_{HW})$ (raster-scan flattened). Stage 2 trains a **decoder-only Transformer** on the token sequence, standard AR:
 
@@ -598,7 +598,7 @@ Sampling: AR sample tokens → VQ-GAN decoder → image. This is the standard pa
 
 > 💡 **VQ-GAN's role in LDM** — Stable Diffusion's **VAE tokenizer** is actually the **continuous-latent variant of a KL-regularized VQ-GAN** (drops quantization, keeps KL + perceptual + adversarial), output is a continuous latent map (4 channels, downsampled 8×). Diffusion runs in this latent, and finally decoder restores it. Can be understood as "VQ-GAN encoder/decoder + continuous latent + KL."
 
-### 7.4　PatchGAN Discriminator (production architecture)
+### 7.4 PatchGAN Discriminator (production architecture)
 
 VQ-GAN uses PatchGAN (Isola et al. CVPR 2017 "pix2pix"):
 
@@ -650,7 +650,7 @@ def hinge_g_loss(fake_logits):
 - Spectral norm: stabilizes D
 - Adam $\beta_1 = 0.5$ (not the default 0.9), $\beta_2 = 0.9$
 
-### 7.5　LPIPS (Perceptual Loss)
+### 7.5 LPIPS (Perceptual Loss)
 
 $$\mathcal{L}_\text{LPIPS}(x, \hat{x}) = \sum_l w_l \cdot \|\phi_l(x) - \phi_l(\hat{x})\|^2$$
 
@@ -658,7 +658,7 @@ $\phi_l$ is the $l$-th layer feature map of pretrained VGG / AlexNet, $w_l$ is t
 
 ## §8 Discrete VAE and Gumbel-Softmax
 
-### 8.1　dVAE (DALL·E 1, Ramesh et al. ICML 2021)
+### 8.1 dVAE (DALL·E 1, Ramesh et al. ICML 2021)
 
 DALL·E uses **dVAE (discrete VAE)** as image tokenizer:
 
@@ -666,7 +666,7 @@ DALL·E uses **dVAE (discrete VAE)** as image tokenizer:
 - Training uses **Gumbel-softmax** to make categorical differentiable
 - Inference uses hard argmax for discretization
 
-### 8.2　Gumbel-Softmax derivation
+### 8.2 Gumbel-Softmax derivation
 
 **Goal**: make categorical sampling differentiable.
 
@@ -707,7 +707,7 @@ def gumbel_softmax_sample(logits, tau=1.0, hard=False, dim=-1):
 - Gumbel dVAE: encoder outputs categorical **distribution** (logits over K codes), training uses Gumbel-softmax sampling.
 - Practice: DALL·E 1 used dVAE with AR Transformer prior; later DALL·E 2 / Parti / Muse all lean toward **VQ-GAN series** (better quality).
 
-### 8.3　MaskGIT (Chang et al., CVPR 2022)
+### 8.3 MaskGIT (Chang et al., CVPR 2022)
 
 Replace AR Transformer prior with **BERT-style masked Transformer**:
 
@@ -719,7 +719,7 @@ Successor: MUSE (Chang et al., 2023) extends the same idea to text-to-image, one
 
 ## §9 FSQ: Finite Scalar Quantization (focus)
 
-### 9.1　Motivation (Mentzer, Minnen, Agustsson, Toderici, ICLR 2024)
+### 9.1 Motivation (Mentzer, Minnen, Agustsson, Toderici, ICLR 2024)
 
 VQ-VAE has persistent problems:
 
@@ -730,7 +730,7 @@ VQ-VAE has persistent problems:
 
 FSQ bypasses this with one trick: **per-dimension scalar quantization (scalar quantization, not vector quantization)**.
 
-### 9.2　Core formula (must derive)
+### 9.2 Core formula (must derive)
 
 Let encoder output $z \in \mathbb{R}^d$. **Independently for each dim**, do scalar quantization (FSQ paper Eq. 4):
 
@@ -752,7 +752,7 @@ $$\boxed{\;K_\text{implicit} = \prod_{i=1}^{d} L_i\;}$$
 - $L = (8, 8, 8, 5, 5, 5)$, $d = 6$: codebook = $8^3 \cdot 5^3 = 64{,}000$
 - **No explicit codebook table**: the $(L_1, \ldots, L_d)$ combinations of $\hat{z}_i$ are themselves the discrete codes (directly use base-mixed encoding to convert to $1, \ldots, K_\text{implicit}$).
 
-### 9.3　Why doesn't FSQ have codebook collapse?
+### 9.3 Why doesn't FSQ have codebook collapse?
 
 > ✅ **Key insight** — In VQ-VAE, the root cause of codebook collapse is: the codebook is a **free parameter**, the optimizer lets most $e_k$ drift to useless regions, and only a few $e_k$ are used repeatedly. **FSQ's "codebook" is not a parameter** — it is fixed grid points on the number axis ($\{-L/2, \ldots, L/2\}$).
 
@@ -762,7 +762,7 @@ $$\boxed{\;K_\text{implicit} = \prod_{i=1}^{d} L_i\;}$$
 
 Empirical: FSQ's codebook usage is nearly 100% (compared to VQ-VAE's 50-70%), this conclusion is reproduced on ImageNet / Cosmos / OpenMagViT2.
 
-### 9.4　Why doesn't FSQ need "explicit STE wrapping" and why is its loss minimal
+### 9.4 Why doesn't FSQ need "explicit STE wrapping" and why is its loss minimal
 
 - **Rounding is non-differentiable** — like VQ-VAE, it needs some kind of STE. But FSQ's STE is **just one line `x_hat = x + (round(x) - x).detach()`**, no codebook loss / commitment loss / EMA / dead-code revival.
 - **Loss is only reconstruction**:
@@ -773,7 +773,7 @@ $$\mathcal{L}_\text{FSQ} = \|x - \hat{x}\|^2 \quad \text{(plus optional perceptu
 
 > 💡 **Simplified VQ-VAE vs FSQ comparison** — FSQ "trades spatial dimensions for codebook size": VQ-VAE uses 1 dim ($D$ continuous values + 1 discrete choice from $K$), FSQ uses $d$ independent discrete dims with $L_i$ levels each; the final discrete entropy is actually larger and collapse nearly impossible. Cost: embedding expressiveness is slightly weaker (each dim independent, not sharing representation), but reconstruction-side decoder compensates.
 
-### 9.5　FSQ implementation (10 lines)
+### 9.5 FSQ implementation (10 lines)
 
 ```python
 class FSQ(nn.Module):
@@ -832,7 +832,7 @@ class FSQ(nn.Module):
 - Rule of thumb: make $L_i$ ratios approximately golden-ratio / inverse-proportion (information-theoretically each dim has balanced information)
 - Not very sensitive in practice — any reasonable level combination works
 
-### 9.6　LFQ: Lookup-Free Quantization (MAGVIT-v2, Yu et al., ICLR 2024)
+### 9.6 LFQ: Lookup-Free Quantization (MAGVIT-v2, Yu et al., ICLR 2024)
 
 A binary special case of FSQ:
 
@@ -878,7 +878,7 @@ class LFQ(nn.Module):
         return z_hat, self.entropy_weight * entropy_loss
 ```
 
-### 9.7　Cosmos / OpenMagViT2 / modern video tokenizers
+### 9.7 Cosmos / OpenMagViT2 / modern video tokenizers
 
 | Tokenizer | Source | Quantization | Used in |
 | --- | --- | --- | --- |
@@ -916,7 +916,7 @@ Engineering essentials:
 
 ## §11 Comparison with Related Methods / Position in the Ecosystem
 
-### 11.1　VAE vs GAN vs Diffusion vs Flow / FM
+### 11.1 VAE vs GAN vs Diffusion vs Flow / FM
 
 | Model | Likelihood | Training stability | Diversity | Sample quality | Inference speed |
 | --- | --- | --- | --- | --- | --- |
@@ -925,7 +925,7 @@ Engineering essentials:
 | **Diffusion** | Approximate (VLB) | ✅ Stable | ✅ Good | ✅ SOTA | ❌ Many NFE |
 | **Flow / FM** | Yes (ODE) | ✅ Stable | ✅ Good | ✅ Strong | ⚠️ Several NFE |
 
-### 11.2　Role of tokenizer series in large models
+### 11.2 Role of tokenizer series in large models
 
 ```
 
@@ -938,7 +938,7 @@ LFQ    →   binary token grid →   AR / bit predictor (MAGVIT-v2, VideoPoet)
 KL-VAE →   continuous latent map  →   Diffusion / Flow Matching (LDM, SD, SD3, FLUX)
 ```
 
-### 11.3　Reconstruction-Perception Tradeoff (advanced question)
+### 11.3 Reconstruction-Perception Tradeoff (advanced question)
 
 Blau & Michaeli (ICML 2018) proved: **between reconstruction (MSE / PSNR) and perception (perceptual / FID) there is a strict Pareto boundary**. VQ-GAN / SD VAE introduces LPIPS + adversarial **to trade higher perceptual quality for slightly worse PSNR**.
 
@@ -946,7 +946,7 @@ Blau & Michaeli (ICML 2018) proved: **between reconstruction (MSE / PSNR) and pe
 
 ## §12 25 Frequently-Asked Interview Questions
 
-Listed from the perspective of a top-lab interviewer by codex (gpt-5.5 xhigh), divided into 3 tiers by difficulty. Each question expands to answer points + common pitfalls.
+Listed from the perspective of a top-lab interviewer by an independent Codex reviewer, divided into 3 tiers by difficulty. Each question expands to answer points + common pitfalls.
 
 ### L1 Must-Know (any ML engineering position will ask)
 

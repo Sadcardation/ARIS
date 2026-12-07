@@ -34,7 +34,7 @@ Contrast with RNNs: an RNN **compresses past information into a fixed-size hidde
 
 ## §2 Scaled Dot-Product Attention
 
-### 2.1　Formula
+### 2.1 Formula
 
 $$\boxed{\;\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V\;}$$
 
@@ -48,7 +48,7 @@ Shapes:
 
 - Output $\in \mathbb{R}^{L_q \times d_v}$
 
-### 2.2　Why divide by √d_k (mandatory: know the variance derivation)
+### 2.2 Why divide by √d_k (mandatory: know the variance derivation)
 
 Assume $q, k \in \mathbb{R}^{d_k}$ have i.i.d. components with $q_i, k_i \sim \mathcal{N}(0,1)$. Consider the dot product:
 
@@ -62,7 +62,7 @@ When $d_k$ is large (e.g., 64, 128), the typical magnitude of $q\cdot k$ is $\sq
 
 > ⚠️ **Bonus interview point: FP16 overflow** — even after dividing by √d_k, the `QK^T` accumulation itself can overflow in FP16 (fp16 max ≈ 65504). Production implementations use fused SDPA / FlashAttention or **fp32 accumulation** to solve this. `torch.softmax` internally does log-sum-exp stabilization (subtract max logit before exp), but that happens inside the softmax step and cannot prevent matmul accumulation overflow.
 
-### 2.3　Mask and the NaN pitfall (💣 classic bug, mandatory interview topic)
+### 2.3 Mask and the NaN pitfall (💣 classic bug, mandatory interview topic)
 
 Standard practice: fill positions to be masked with $-\infty$ in the scores; after softmax their probability is 0.
 
@@ -94,7 +94,7 @@ weights = weights.masked_fill(all_masked, 0.0)
 
 Before writing code in an interview, ask the interviewer for the convention, or proactively state your convention, otherwise it's easy to get this backward.
 
-### 2.4　Code (core 20 lines)
+### 2.4 Code (core 20 lines)
 
 ```python
 def scaled_dot_product_attention(Q, K, V, mask=None, dropout_p=0.0, training=True):
@@ -122,7 +122,7 @@ def scaled_dot_product_attention(Q, K, V, mask=None, dropout_p=0.0, training=Tru
 
 ## §3 Multi-Head Attention
 
-### 3.1　Formula
+### 3.1 Formula
 
 $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_H) W_o$$
 
@@ -149,7 +149,7 @@ heads [B, H, L_q, d_k]
 W_o ∈ R^{D×D}    →    Output [B, L_q, D]
 ```
 
-### 3.2　Why multi-head (would a single head work?)
+### 3.2 Why multi-head (would a single head work?)
 
 - **Different subspaces**: each head learns one relational pattern in its own $d_k$-dim subspace (syntax, coreference, long-distance dependency, local n-gram, ...)
 
@@ -159,7 +159,7 @@ W_o ∈ R^{D×D}    →    Output [B, L_q, D]
 
 - Common interview question: are more heads always better? **No.** $d_k = D/H$ being too small (e.g., $d_k < 16$) limits each head's expressiveness; Mistral / LLaMA use head_dim ≈ 64-128 as the sweet spot
 
-### 3.3　Parameter count and FLOPs
+### 3.3 Parameter count and FLOPs
 
 | Component | Shape | Parameter count |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ FLOPs (single self-attention forward, $L_q = L_k = L$):
 
 - **Total $\approx 8 B L D^2 + 4 B L^2 D$** — the first term is linear in $L$, the second quadratic (long-sequence bottleneck)
 
-### 3.4　Code (core 30 lines)
+### 3.4 Code (core 30 lines)
 
 ```python
 class MultiHeadAttention(nn.Module):
@@ -221,7 +221,7 @@ class MultiHeadAttention(nn.Module):
 
 ## §4 Self / Cross / Causal / Padding
 
-### 4.1　Self vs Cross Attention (mandatory)
+### 4.1 Self vs Cross Attention (mandatory)
 
 |  | Self-Attention | Cross-Attention |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ class MultiHeadAttention(nn.Module):
 | **Purpose** | intra-position correlation | retrieve relevant info from external memory |
 | **Examples** | every BERT layer; every GPT layer; ViT | Transformer Decoder's second sub-layer; DETR; Perceiver; Stable Diffusion (image Q × text K/V) |
 
-### 4.2　Causal Mask (Decoder / GPT)
+### 4.2 Causal Mask (Decoder / GPT)
 
 Lower-triangular matrix (including diagonal): row $i$ may attend to keys $j \le i$.
 
@@ -246,7 +246,7 @@ def causal_mask(L, device=None):
 #  [T T T T]]
 ```
 
-### 4.3　Padding Mask (variable-length sequences)
+### 4.3 Padding Mask (variable-length sequences)
 
 Each sample has a different valid length; padding tokens must not be attended:
 
@@ -281,7 +281,7 @@ Key points:
 
 ## §6 KV Cache + MQA / GQA
 
-### 6.1　KV Cache (key optimization for autoregressive inference)
+### 6.1 KV Cache (key optimization for autoregressive inference)
 
 Problem: when GPT generates autoregressively, every new token re-runs the entire prefix through the forward pass — across $t$ steps that's $O(t^2)$ redundant computation.
 
@@ -301,7 +301,7 @@ $$\text{KV cache} = L_\text{ctx} \cdot n_\text{layers} \cdot \underbrace{2}_{K, 
 
 Note: under MQA/GQA $H_\text{kv} \ll H$, shrinking the cache dramatically. For LLaMA-2-70B (GQA, $H_\text{kv}=8$), $L_\text{ctx}=4096$, 80 layers, fp16: about **1.25 GB / sample** — this is why LLaMA-2 uses GQA instead of MHA (vanilla MHA would reach 10 GB / sample).
 
-### 6.2　MQA / GQA (attacking KV-cache memory)
+### 6.2 MQA / GQA (attacking KV-cache memory)
 
 | Variant | Q heads | K/V heads | KV cache reduction | Used in |
 | --- | --- | --- | --- | --- |
@@ -348,7 +348,7 @@ Effects:
 | **RoPE** (Rotary) | Apply position-dependent rotation to $Q, K$: $q_m \to q_m e^{im\theta}$ (complex-number view) — **the position-dependent term enters via relative shift $m-n$ in the inner product** (content vectors still influence scores) | Medium (naturally captures relative position; out-of-length needs NTK-aware / YaRN) | LLaMA-1/2/3, Mistral, Qwen |
 | **ALiBi** | Add a positional-distance bias to scores: $\text{score}_{ij} - m \cdot \lvert i-j \rvert$ | Good (linear bias extrapolates naturally) | BLOOM, MPT |
 
-### 8.1　Attention Sink (advanced topic)
+### 8.1 Attention Sink (advanced topic)
 
 In trained LLMs, attention at decode time concentrates abnormally on the first 1-4 tokens (especially [BOS] / the first token), even when those tokens are content-irrelevant. This phenomenon is called **attention sink**. **A common intuitive explanation**: softmax forces weights to sum to 1, so when a query doesn't really want to attend to anything, it needs a "junk slot" to absorb probability mass; and because early tokens are visible to all subsequent tokens, training naturally produces a global sink. StreamingLLM (Xiao et al., ICLR 2024) exploits this for long-sequence inference (keep the attention sink + a sliding window).
 
@@ -356,7 +356,7 @@ In trained LLMs, attention at decode time concentrates abnormally on the first 1
 
 For candidates with a diffusion background, interviewers almost always ask about attention in generative models.
 
-### 9.1　Cross-Attention in Latent Diffusion (Stable Diffusion)
+### 9.1 Cross-Attention in Latent Diffusion (Stable Diffusion)
 
 ```
 
@@ -383,7 +383,7 @@ Key points:
 
 - DiT (Diffusion Transformer) replaces the U-Net with a pure Transformer; conditioning enters via AdaLN / cross-attn / token-concat
 
-### 9.2　Attention in video diffusion
+### 9.2 Attention in video diffusion
 
 - **Spatial attention**: within each frame (between image patches)
 
@@ -395,7 +395,7 @@ Key points:
 
 ## §10 25 Frequently-Asked Interview Questions
 
-Compiled from the perspective of a top-lab interviewer by codex (gpt-5.5 xhigh), in 3 difficulty tiers. Click each question to see the key answer points + common pitfalls.
+Compiled from the perspective of a top-lab interviewer by an independent Codex reviewer, in 3 difficulty tiers. Click each question to see the key answer points + common pitfalls.
 
 ### L1 must-know (any ML engineering role will ask)
 

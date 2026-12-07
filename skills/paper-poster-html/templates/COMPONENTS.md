@@ -1,6 +1,6 @@
 # Component contract catalog
 
-This is the **authoritative component set** for `paper-poster-html`. The visual-审 loop
+This is the **authoritative component set** for `paper-poster-html`. The visual-review loop
 (DESIGN_FINAL.md §5, Phase 5) and the fix vocabulary (DESIGN_FINAL.md §10) may only
 touch components listed here. A component that is not in this catalog **does not exist**
 as far as the loop is concerned: see [New components require a checkpoint](#new-components-require-a-human-checkpoint).
@@ -258,7 +258,7 @@ Gate name shorthand (DESIGN_FINAL §3–§7):
 
 - **Purpose**: The default, logo-free venue identity in the header left slot — venue / year /
   "POSTER" tag as text. ARIS default is a **text** badge (DESIGN_FINAL §2: "venue identity
-  默认文字 badge"); a venue logo is opt-in and goes in `.logo-slot`, not here.
+  default text badge"); a venue logo is opt-in and goes in `.logo-slot`, not here.
 - **Allowed variants**: `.vb-venue`, `.vb-year`, `.vb-tag` sub-lines. No image variant — if the
   venue permits a logo, use `.logo-slot` with the logo contract instead.
 - **Required data attributes**: none. (If ever replaced by a logo SVG, that SVG needs

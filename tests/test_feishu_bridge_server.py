@@ -131,7 +131,7 @@ class TestBuildCardPayload(unittest.TestCase):
         self.assertEqual(elements[0]["content"], "**bold text**")
 
     def test_card_is_json_serialisable(self):
-        card = build_card_payload("Title", "Body content with unicode: 你好")
+        card = build_card_payload("Title", "Body content with unicode: café αβγ ✓")
         serialised = json.dumps(card)
         self.assertIsInstance(serialised, str)
 

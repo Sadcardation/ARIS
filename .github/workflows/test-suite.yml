@@ -21,7 +21,6 @@ on:
       - 'templates/**'
       - 'docs/**'
       - 'README.md'
-      - 'README_CN.md'
       - 'AGENT_GUIDE.md'
       - '.github/workflows/test-suite.yml'
   push:
@@ -35,7 +34,6 @@ on:
       - 'templates/**'
       - 'docs/**'
       - 'README.md'
-      - 'README_CN.md'
       - 'AGENT_GUIDE.md'
       - '.github/workflows/test-suite.yml'
   workflow_dispatch:

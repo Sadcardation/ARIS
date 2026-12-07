@@ -1,6 +1,6 @@
 ---
 name: formula-derivation
-description: Structures and derives research formulas when the user wants to 推导公式, build a theory line, organize assumptions, turn scattered equations into a coherent derivation, or rewrite theory notes into a paper-ready formula document. Use when the derivation target is not yet fully fixed, the main object still needs to be chosen, or the user needs a coherent derivation package rather than a finished theorem proof.
+description: Structures and derives research formulas when the user wants to derive formulas, build a theory line, organize assumptions, turn scattered equations into a coherent derivation, or rewrite theory notes into a paper-ready formula document. Use when the derivation target is not yet fully fixed, the main object still needs to be chosen, or the user needs a coherent derivation package rather than a finished theorem proof.
 argument-hint: "[problem-goal-current-formulas-or-notes]"
 allowed-tools: Read, Write, Edit, Grep, Glob, Skill(lean-formalize)
 ---
@@ -245,11 +245,11 @@ Write:
 ## Relationship to `proof-writer`
 
 Use `formula-derivation` when the user says things like:
-- “我不知道怎么起这条推导主线”
-- “这个公式到底该从哪个量出发”
-- “帮我把理论搭顺”
-- “把说明文档变成可写进论文的公式文档”
-- “这几段公式之间逻辑不通”
+- "I don't know how to start this derivation line"
+- "Which quantity should this formula start from?"
+- "Help me organize this theory cleanly"
+- "Turn these notes into a paper-ready derivation document"
+- "These derivation steps have a logical gap"
 
 Use `proof-writer` only after:
 - the exact claim is fixed

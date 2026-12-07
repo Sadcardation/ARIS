@@ -1,6 +1,6 @@
 ---
 name: invention-structuring
-description: "Structure a raw invention idea into a formal invention disclosure. Use when user says \"构建发明\", \"structure invention\", \"发明构建\", \"invention disclosure\", or wants to formalize a rough idea into a patent-ready structure."
+description: "Structure a raw invention idea into a formal invention disclosure. Use when user says \"structure invention\", \"invention disclosure\", or wants to formalize a rough idea into a patent-ready structure."
 argument-hint: "[invention-description-or-brief-path]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -23,8 +23,7 @@ Structure the invention into a formal disclosure based on: **$ARGUMENTS**
 Adapted from the refinement pattern in `/research-refine` for patent invention decomposition.
 
 ## Constants
-
-- `REVIEWER_MODEL = gpt-6-astra` — External reviewer for invention decomposition validation
+- `REVIEWER_MODEL` (resolved via `reviewer_route.py`) — External reviewer for invention decomposition validation
 - `MAX_REFINEMENT_ROUNDS = 3` — Maximum structuring iterations
 
 ## Inputs
@@ -44,18 +43,18 @@ Load `../shared-references/patent-writing-principles.md` for the Problem-Solutio
 
 Structure the invention using the universal patent framework:
 
-**Technical Problem (要解决的技术问题)**:
+**Technical Problem**:
 - Derived from prior art deficiencies identified in NOVELTY_ASSESSMENT.md
 - Must be a specific, technical problem (not a commercial or social problem)
 - Statement format: "The technical problem to be solved is how to [specific technical objective] given [specific technical constraint]."
 
-**Technical Solution (技术方案)**:
+**Technical Solution**:
 - The invention's specific technical contribution
 - Focus on the mechanism, not the result
 - Must be described at a level that matches the intended claim scope
 - Identify which features are known vs. inventive
 
-**Advantages (有益效果)**:
+**Advantages**:
 - Measurable or quantifiable improvements over prior art
 - Must result from the inventive features, not just good engineering
 - Include specific technical effects if known (e.g., "reduces processing time by 40%")
@@ -64,17 +63,17 @@ Structure the invention using the universal patent framework:
 
 Break the invention into three layers:
 
-**Core Inventive Concept (核心发明构思)**:
+**Core Inventive Concept**:
 - The minimal set of features that make the invention patentable
 - This maps to the independent claim scope
 - Test: if you remove this feature, the invention is no longer novel
 
-**Supporting Features (支撑性特征)**:
+**Supporting Features**:
 - Features that make the invention work well in practice
 - These become dependent claim material
 - They narrow the scope but add practical value
 
-**Optional Features (可选特征)**:
+**Optional Features**:
 - Implementation details, preferred parameters, alternatives
 - These become embodiment material
 - They support broader claim interpretation
@@ -127,7 +126,7 @@ Call `REVIEWER_MODEL` via a dedicated Codex reviewer agent at xhigh reasoning:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     You are a patent attorney reviewing an invention disclosure.

@@ -1,59 +1,57 @@
-# OpenClaw 适配指南（ARIS Workflow）
+# OpenClaw Adaptation Guide (ARIS Workflow)
 
-> 目标：在**没有 Claude Code slash 技能**的情况下，把 ARIS 的核心流程迁移到 OpenClaw 对话式执行。
+> Goal: run core ARIS research workflows conversationally in OpenClaw without Claude Code slash skills.
 
-## 1. 适配思路
+## 1. Adaptation Approach
 
-ARIS 的本质是「科研流程编排」：
+ARIS orchestrates structured research pipelines:
 
-- Workflow 1：文献 → 想法 → 新颖性/可行性评估
-- Workflow 2：实验执行 → 自动评审循环 → 迭代修复
+- Workflow 1: literature survey -> idea generation -> novelty/feasibility check
+- Workflow 2: experiment execution -> automated review loop -> iterative fixes
 
-在 OpenClaw 中，可用“阶段化任务 + 文件化产出”替代 slash skill。
+In OpenClaw, replace slash skills with staged prompts and explicit file artifacts.
 
 ---
 
-## 2. 对应关系（ARIS → OpenClaw）
+## 2. Mapping (ARIS -> OpenClaw)
 
-| ARIS /skill | OpenClaw 等价执行方式 | 产出文件 |
+| ARIS skill | OpenClaw equivalent | Artifact |
 |---|---|---|
-| `/research-lit` | 让 agent 执行文献扫描与结构化综述 | `outputs/lit_scan.md` |
-| `/idea-creator` | 让 agent 生成候选方案 + MVP + 失败信号 | `outputs/idea_report.md` |
-| `/run-experiment` | 生成实验矩阵、运行命令、日志路径规范 | `outputs/experiment_plan.md` / `outputs/runbook.md` |
-| `/auto-review-loop` | 轮次化评审（评分+最小修复动作） | `outputs/review_loop.md` |
-| 全流程 | 分阶段串联执行 | `outputs/final_summary.md` |
+| `/research-lit` | Run literature scan and structured synthesis | `outputs/lit_scan.md` |
+| `/idea-creator` | Generate candidate ideas + MVP + failure signals | `outputs/idea_report.md` |
+| `/run-experiment` | Produce experiment matrix, commands, and log paths | `outputs/experiment_plan.md` / `outputs/runbook.md` |
+| `/auto-review-loop` | Multi-round review (score + minimal fixes) | `outputs/review_loop.md` |
+| Full pipeline | Chain stages sequentially | `outputs/final_summary.md` |
 
 ---
 
-## 3. 最小可跑流程（可直接复制）
+## 3. Minimal Runnable Flow
 
-### 阶段1：文献扫描
+### Stage 1: Literature Scan
 ```text
-执行阶段1：按课题做文献扫描，输出 outputs/lit_scan.md，并给出5条研究空白。
+Execute Stage 1: scan literature on the target topic, write outputs/lit_scan.md, and list 5 concrete research gaps.
 ```
 
-### 阶段2：想法生成
+### Stage 2: Idea Generation
 ```text
-执行阶段2：基于 outputs/lit_scan.md 生成3个 idea，输出 outputs/idea_report.md，并给出 Top1/Top2。
+Execute Stage 2: based on outputs/lit_scan.md, propose 3 candidate ideas in outputs/idea_report.md and rank Top 1 / Top 2.
 ```
 
-### 阶段3：实验剧本
+### Stage 3: Experiment Runbook
 ```text
-执行阶段3：基于 Top1 生成实验矩阵与周计划，输出 outputs/experiment_plan.md 和 outputs/runbook.md。
+Execute Stage 3: based on Top 1, write the experiment matrix and schedule to outputs/experiment_plan.md and outputs/runbook.md.
 ```
 
-### 阶段4：评审循环
+### Stage 4: Review Loop
 ```text
-执行阶段4：开始 review loop，最多4轮；每轮输出评分、短板、最小修复动作，更新 outputs/review_loop.md。
+Execute Stage 4: run up to 4 review rounds; record scores, weaknesses, and minimal fixes in outputs/review_loop.md.
 ```
 
 ---
 
-## 4. OpenClaw 实施建议
+## 4. Practical Guidelines
 
-1. **文件优先**：每阶段必须有明确文件产出，避免上下文漂移。  
-2. **轮次控制**：review loop 默认最多 4 轮，避免无穷迭代。  
-3. **证据可追溯**：涉及史料/数据时，强制记录来源与定位字段。  
-4. **同步机制**：本地文件可同步到飞书文档，便于跨端审阅。  
-5. **升级安全**：修改前先做备份提交，再做正式改动提交。
-
+1. **File-first state**: every stage writes an explicit file artifact to avoid context drift.
+2. **Bounded rounds**: cap review loops at 4 rounds by default.
+3. **Traceable evidence**: log source paths and exact metrics for every claim.
+4. **Safe edits**: checkpoint changes in git before applying major revisions.

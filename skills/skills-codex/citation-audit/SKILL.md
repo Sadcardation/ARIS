@@ -1,6 +1,6 @@
 ---
 name: citation-audit
-description: "Zero-context verification that every bibliographic entry in the paper is real, correctly attributed, and used in a context the cited paper actually supports — catching hallucinated authors, wrong years, fabricated venues, version mismatches, and wrong-context citations. Use when user says \"审查引用\", \"check citations\", \"citation audit\", \"verify references\", \"引用核对\", or before submission to ensure bibliography integrity."
+description: "Zero-context verification that every bibliographic entry in the paper is real, correctly attributed, and used in a context the cited paper actually supports — catching hallucinated authors, wrong years, fabricated venues, version mismatches, and wrong-context citations. Use when user says \"check citations\", \"citation audit\", \"verify references\", or before submission to ensure bibliography integrity."
 argument-hint: "[paper-directory-or-bib-file] [--uncited] [— soft-only]"
 allowed-tools: Bash(*), Read, Grep, Glob, Edit, Write, WebSearch, WebFetch, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -53,8 +53,7 @@ The dangerous citation problems are **not** wildly fake citations — those are 
 - **Self-citation drift**: your own prior work cited with year off by one.
 
 ## Constants
-
-- **REVIEWER_MODEL = `gpt-6-astra`** — Fresh Codex reviewer with web access; same-family provisional in the base mirror.
+- **REVIEWER_MODEL** (resolved from `.aris/models.json` / `~/.aris/models.json` via `reviewer_route.py`) — Fresh Codex reviewer with web access; same-family provisional in the base mirror.
 - **CONTEXT_POLICY = `fresh`** — Each audit run uses a new reviewer thread (REVIEWER_BIAS_GUARD). Continue only with `send_input` when explicitly resuming the same audit.
 - **WEB_SEARCH = required** — The reviewer must perform real web/DBLP/arXiv lookups, not pattern-match from memory.
 - **OUTPUT = `CITATION_AUDIT.md`** — Human-readable per-entry verdict report.
@@ -97,7 +96,7 @@ For each **cited** bib entry — i.e., each key in `cited_keys` with at least on
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     You are auditing a bibliographic entry. Use web/DBLP/arXiv search.
@@ -432,9 +431,9 @@ The artifact conforms to the schema in `shared-references/assurance-contract.md`
   },
   "trace_path":       ".aris/traces/citation-audit/<date>_run<NN>/",
   "thread_id":        "<codex mcp thread id>",
-  "executor_model":   "codex-gpt-6-astra",
+  "executor_model":   "<resolved-model>",
   "executor_family":  "openai",
-  "reviewer_model":   "gpt-6-astra",
+  "reviewer_model":   "<resolved-model>",
   "reviewer_family":  "openai",
   "review_independence": "<actual family comparison>",
   "acceptance_status": "<actual acceptance status>",

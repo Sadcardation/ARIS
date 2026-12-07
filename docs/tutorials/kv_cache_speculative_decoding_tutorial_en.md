@@ -20,7 +20,7 @@
 
 ## §1 Intuition
 
-### 1.1　Why is inference systems work so "counter-intuitive"
+### 1.1 Why is inference systems work so "counter-intuitive"
 
 In training we worry about FLOPs: model size, batch size, when OOM happens. But deploying a 70B model — the bottleneck is often not compute but **HBM bandwidth** and **memory**, both eaten by the KV cache.
 
@@ -38,7 +38,7 @@ But the cost is: **for every new token, the entire KV cache must be read from HB
 
 Speculative decoding attacks exactly this asymmetry: since decode is bandwidth-bound while GPU compute is spare, **why not compute $K$ candidate tokens in one forward, since weights are read only once?**
 
-### 1.2　Differences from training-time attention
+### 1.2 Differences from training-time attention
 
 | Phase | Input | KV cache behavior | Bottleneck |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ A common interview cross-examination: "can training use KV cache?" — **No**. T
 
 ## §2 KV Cache Memory Accounting
 
-### 2.1　Exact formula
+### 2.1 Exact formula
 
 Per sample (batch=1), fp16:
 
@@ -67,7 +67,7 @@ Each factor:
 
 > ⚠️ **Common pitfall: don't multiply by $H$ (Q-heads count)** — KV cache scales only with K/V heads, **not with Q heads**. When MQA reduces K/V heads to 1, Q still has $H$ heads, so Q-projection compute is unchanged.
 
-### 2.2　Cache size for some concrete models (fp16, $L_\text{ctx}=4096$)
+### 2.2 Cache size for some concrete models (fp16, $L_\text{ctx}=4096$)
 
 Plug into the §2.1 formula $2 \cdot L_\text{ctx} \cdot N_\text{layers} \cdot N_\text{kv\_heads} \cdot d_\text{head} \cdot 2\text{B}$:
 
@@ -81,7 +81,7 @@ Plug into the §2.1 formula $2 \cdot L_\text{ctx} \cdot N_\text{layers} \cdot N_
 
 DeepSeek-V2 cache uses $d_c=512$ (latent dim shared by K/V via the same latent vector) + decoupled RoPE component $d_r=64$ (shared across all heads), following $N_\text{layers} \cdot L_\text{ctx} \cdot (d_c + d_r) \cdot \text{bytes}$ (**no "$\times 2$"**, since K/V no longer store separately). Under fp16, $60 \cdot 4096 \cdot 576 \cdot 2 \approx$ **0.27 GB / sample** — an order of magnitude smaller than same-scale MHA.
 
-### 2.3　Batch dimension
+### 2.3 Batch dimension
 
 In real serving, KV cache must also be multiplied by **active batch size**. A 70B + 4K context + GQA deployment on 8×A100 80GB:
 
@@ -92,7 +92,7 @@ In real serving, KV cache must also be multiplied by **active batch size**. A 70
 
 ## §3 Prefill vs Decode Asymmetry
 
-### 3.1　Per-phase FLOPs / bandwidth differences
+### 3.1 Per-phase FLOPs / bandwidth differences
 
 Let prompt length be $L$, hidden $D$, FFN intermediate $4D$, and $N$ layers. Per-layer attention + FFN approximately:
 
@@ -108,7 +108,7 @@ $$\text{FLOPs}_\text{layer} \approx \underbrace{6BLD^2}_\text{QKV proj (3 mat)} 
 
 So **decode at small-to-medium batch is memory-bandwidth-bound** (until batch grows enough to saturate compute) — memorize this single line and you cover 80% of the interview score.
 
-### 3.2　Chunked Prefill (Sarathi-Serve)
+### 3.2 Chunked Prefill (Sarathi-Serve)
 
 > 💡 **Key insight** — the longer the prompt, the more a single prefill saturates GPU compute, and **decode requests get stuck** (head-of-line blocking).
 
@@ -121,13 +121,13 @@ Sarathi-Serve (Agrawal et al., OSDI 2024) splits long prefill into equal-size ch
 
 **Stall-free schedule**: every iteration contains decode + prefill-chunk coalesced; decode latency jitter disappears. The paper reports Mistral-7B on a single A100 with 2.6× over vLLM, and Yi-34B on 2×A100 with 3.7×.
 
-### 3.3　Continuous Batching (Orca)
+### 3.3 Continuous Batching (Orca)
 
 Traditional static batching: wait for the entire batch to finish before admitting new requests — **short requests get blocked by long ones**. Orca (Yu et al., OSDI 2022) changes the scheduling granularity from request to **iteration**: every forward checks the batch, kicks out completed sequences (EOS), and admits new requests in their place.
 
 > ✅ **vLLM = Orca's continuous batching + PagedAttention memory management** — these two together raise LLM serving throughput by roughly 24× over the previous baseline.
 
-### 3.4　Prefix Caching
+### 3.4 Prefix Caching
 
 If multiple requests share a prompt prefix (e.g., system prompt, few-shot prompt), the **same KV cache can be reused**:
 
@@ -137,7 +137,7 @@ If multiple requests share a prompt prefix (e.g., system prompt, few-shot prompt
 
 ## §4 KV Cache Optimization Routes
 
-### 4.1　Overview of routes
+### 4.1 Overview of routes
 
 | Route | Core idea | What is reduced | Representative |
 | --- | --- | --- | --- |
@@ -147,7 +147,7 @@ If multiple requests share a prompt prefix (e.g., system prompt, few-shot prompt
 | **Sparsification / eviction** | Keep only "important" K/V positions | Effective $L_\text{ctx}$ shortened | H2O, StreamingLLM, TriForce |
 | **Memory management** (PagedAttention) | Doesn't reduce total, but eliminates fragmentation | fragmentation overhead | vLLM |
 
-### 4.2　MQA / GQA formula recap
+### 4.2 MQA / GQA formula recap
 
 MHA: each head has independent $W_k^{(h)}, W_v^{(h)} \in \mathbb{R}^{D \times d_\text{head}}$; total $H \cdot 2 \cdot D \cdot d_\text{head} = 2 D^2$ parameters (K+V).
 
@@ -157,11 +157,11 @@ GQA (Ainslie 2023): $H$ Q-heads divided into $G$ groups, each group shares one K
 
 > ⚠️ **MQA training instability phenomenon** — training MQA from scratch often gives slight quality drops or training instability vs MHA. The GQA paper's practice: **train MHA fully, then "uptrain" to GQA** — mean-pool the $H$ K/V groups along the head axis to initialize $G$ groups, then briefly fine-tune (5% of original training compute). This is why LLaMA-2 70B can switch to GQA zero-shot.
 
-### 4.3　MLA: low-rank latent K/V (DeepSeek-V2's core innovation)
+### 4.3 MLA: low-rank latent K/V (DeepSeek-V2's core innovation)
 
 > ✅ **One-sentence MLA** — project K/V into a shared low-dim latent $c_t^{KV} \in \mathbb{R}^{d_c}$ ($d_c \ll H d_\text{head}$), **cache only the latent**; at each attention step, **linearly reconstruct** each head's K/V.
 
-#### 4.3.1　Compression / decompression
+#### 4.3.1 Compression / decompression
 
 Input hidden state $h_t \in \mathbb{R}^D$. MLA introduces:
 
@@ -177,7 +177,7 @@ Similarly, Q is also low-rank compressed (this step is optional and mainly saves
 
 $$c_t^Q = W^{DQ} h_t, \quad q_t^{C, (i)} = W^{UQ, (i)} c_t^Q$$
 
-#### 4.3.2　Cache size comparison
+#### 4.3.2 Cache size comparison
 
 | Scheme | Cache elements per token |
 | --- | --- |
@@ -188,7 +188,7 @@ $$c_t^Q = W^{DQ} h_t, \quad q_t^{C, (i)} = W^{UQ, (i)} c_t^Q$$
 
 DeepSeek-V2 takes $d_c = 4 d_\text{head}$; relative to MHA ($2 H d_\text{head}$), compression ratio is about $H/2$ — for $H=128$ that's roughly 64×.
 
-#### 4.3.3　Inference equivalence transformation (the absorb trick)
+#### 4.3.3 Inference equivalence transformation (the absorb trick)
 
 In a naive implementation, every step would have to un-project $c_t^{KV}$ back to $k_t, v_t$ then compute attention — which defeats the "save cache" benefit (still doing the up-projection). MLA's elegance is in **matrix absorption**:
 
@@ -204,9 +204,9 @@ $$q_t^{(i)\top} k_s^{(i)} = (W^{UQ, (i)} c_t^Q)^\top (W^{UK, (i)} c_s^{KV}) = c_
 
 This is why MLA has tiny cache but inference FLOPs don't blow up: **matrix absorption decouples "save cache" from "save compute"**.
 
-### 4.4　MLA's RoPE problem — why decoupling is necessary
+### 4.4 MLA's RoPE problem — why decoupling is necessary
 
-#### 4.4.1　Problem: RoPE breaks absorb
+#### 4.4.1 Problem: RoPE breaks absorb
 
 RoPE injects positional information as a **rotation matrix** $R_t \in \mathbb{R}^{d_\text{head} \times d_\text{head}}$ into Q and K:
 
@@ -224,7 +224,7 @@ $$q_t^{\text{RoPE}, (i)\top} k_s^{\text{RoPE}, (i)} = c_t^{Q\top} \underbrace{W^
 
 **The middle matrix varies with $s-t$** — meaning it can no longer be pre-absorbed into a constant matrix. Each $(t, s)$ pair must compute $R_{s-t}$ on the fly; the absorb trick fails outright, and compute reverts to MHA-equivalent.
 
-#### 4.4.2　Solution: separate the RoPE component into an independent channel
+#### 4.4.2 Solution: separate the RoPE component into an independent channel
 
 DeepSeek-V2's solution: **give RoPE an independent small-dim channel**.
 
@@ -245,7 +245,7 @@ $$q_t^{(i)\top} k_s^{(i)} = \underbrace{q_t^{C, (i)\top} k_s^{C, (i)}}_\text{lat
 
 > ✅ **Why the RoPE channel is shared across all heads** — a single independent RoPE dimension $k_t^R$ is shared across all heads, adding only $d_r$ elements (typical $d_r = d_\text{head}/2 = 64$) to the cache. This is MLA's "last mile of cache saving".
 
-#### 4.4.3　Total cache formula
+#### 4.4.3 Total cache formula
 
 $$\boxed{\;\text{MLA cache}_\text{per token} = \underbrace{d_c}_\text{latent K/V shared} + \underbrace{d_r}_\text{RoPE K (shared across heads)}\;}$$
 
@@ -253,7 +253,7 @@ DeepSeek-V2: $d_c = 512, d_r = 64$, 576 fp16 elements per token. Compared to LLa
 
 > ❌ **Common interview mistake** — saying "MLA is just an extreme version of GQA": wrong. GQA still caches complete K and V, only with fewer heads; MLA caches the latent, and K/V are reconstructed from latent at inference. The two differ mathematically (MLA changes the attention structure; GQA doesn't).
 
-### 4.5　KV quantization (KIVI / KVQuant / FP8)
+### 4.5 KV quantization (KIVI / KVQuant / FP8)
 
 KV cache quantization routes compress each cache element from fp16 (2 bytes) to fewer:
 
@@ -267,7 +267,7 @@ KV cache quantization routes compress each cache element from fp16 (2 bytes) to 
 
 ## §5 PagedAttention (vLLM memory management)
 
-### 5.1　Problem: fragmentation of KV cache
+### 5.1 Problem: fragmentation of KV cache
 
 Traditional attention implementations treat each request's KV cache as a **contiguous large tensor** $[L_\text{max}, n_\text{layers}, 2, H_\text{kv}, d_\text{head}]$. Issues:
 
@@ -275,7 +275,7 @@ Traditional attention implementations treat each request's KV cache as a **conti
 - Different requests have different lengths, cache block sizes differ → **external fragmentation**
 - After freeing a request, fragmentation means new requests can't find a large enough block → memory utilization ~70%
 
-### 5.2　Solution: virtual-memory-style paging
+### 5.2 Solution: virtual-memory-style paging
 
 PagedAttention (Kwon et al., SOSP 2023) borrows from OS paging:
 
@@ -292,7 +292,7 @@ Effects:
 
 > ⚠️ **PagedAttention's cost** — indirect lookup introduces ~1-5% kernel overhead (block lookup + scattered HBM access). But the throughput gain from larger batches completely dominates. CUDA Graphs are hard to compose (every block-table change requires re-capture), so vLLM uses piecewise CUDA Graphs.
 
-### 5.3　Block-table data structure (sketch)
+### 5.3 Block-table data structure (sketch)
 
 ```
 Request A:  logical_blocks = [0, 1, 2, 3]   →   physical = [12, 7, 34, 19]
@@ -303,7 +303,7 @@ Request A and B share the first 32 tokens (2 blocks × 16 tokens); vLLM maintain
 
 ## §6 KV Cache Implementation Code
 
-### 6.1　Naive append + autoregressive decode
+### 6.1 Naive append + autoregressive decode
 
 ```python
 import math
@@ -370,7 +370,7 @@ def generate(model, prompt_ids, max_new_tokens, embed, lm_head):
 
 Note: every `torch.cat` triggers **a new memory allocation** + memcpy; in production, swap to pre-allocated buffer + index assignment, or PagedAttention.
 
-### 6.2　PagedAttention data structure sketch
+### 6.2 PagedAttention data structure sketch
 
 ```python
 class PagedKVCache:
@@ -425,7 +425,7 @@ class PagedKVCache:
 
 Production implementations also need a fused paged-attention kernel (per-block gather + FlashAttention-style) and device-side block-table layout.
 
-### 6.3　Differences in MQA / GQA / MLA forward
+### 6.3 Differences in MQA / GQA / MLA forward
 
 ```python
 class MQA_GQA_Attention(nn.Module):
@@ -550,7 +550,7 @@ class MLAAttention(nn.Module):
 
 ## §7 Speculative Decoding Core Mechanism
 
-### 7.1　Setup
+### 7.1 Setup
 
 - **Target model** $p$: the large model to accelerate (e.g., LLaMA-70B), $p(x_{t+1} | x_{\le t})$ is its per-step conditional distribution
 - **Draft model** $q$: a much smaller model (e.g., LLaMA-7B or EAGLE's feature head), $q(x_{t+1} | x_{\le t})$ is its conditional distribution
@@ -564,7 +564,7 @@ Each spec step:
 4. At the first rejected position $j$: resample from the corrected residual distribution $p'$; discard positions $j+1, \dots, K$
 5. If all accepted ($j = K+1$), also sample a **bonus token** for free from the target's last logit set
 
-### 7.2　Acceptance probability $\alpha$ derivation (must-know)
+### 7.2 Acceptance probability $\alpha$ derivation (must-know)
 
 > ✅ **Core theorem (Leviathan et al. 2023, Chen et al. 2023)** — rejection sampling makes the whole spec step's output distribution **exactly equivalent** to one step of sampling from $p$.
 
@@ -588,7 +588,7 @@ The last step uses the identity $\sum_x \min(p, q) = 1 - \tfrac{1}{2} \sum_x |p 
 
 **Corollary**: the closer $p$ and $q$ are (smaller TV distance), the closer $\alpha$ is to 1.
 
-### 7.3　Residual distribution $p'$ (how to sample on reject)
+### 7.3 Residual distribution $p'$ (how to sample on reject)
 
 After rejection, sample a new token from $p$ with the "accepted mass" removed:
 
@@ -605,7 +605,7 @@ Sum: $\min(p, q) + \max(0, p - q) = p$. ✅
 
 So **the output distribution at each position equals $p$ exactly** — this is the mathematical basis of spec decoding's "exact" property.
 
-### 7.4　Expected speedup: $E[\tau]$ formula
+### 7.4 Expected speedup: $E[\tau]$ formula
 
 Assume each draft position's acceptance is i.i.d. (slightly correlated in practice; the paper uses this approximation). $K$ drafts + 1 bonus:
 
@@ -632,13 +632,13 @@ $$\text{speedup} = \frac{E[\tau]}{1 + Kc}$$
 
 The numerator is mean accepted token count; the denominator's 1 is the single target verify, and $Kc$ is $K$ draft forwards. If $c$ is too large (draft too big), it eats the gain, so picking a small draft matters.
 
-### 7.5　Sampling equivalence under temperature / top-p
+### 7.5 Sampling equivalence under temperature / top-p
 
 The rejection sampling equivalence requires only two things: (1) **at the target side, replace $p$ with the post-sampler distribution $\tilde p$** for acceptance and residual; (2) the draft proposal distribution $\tilde q$ can be any valid probability distribution. **Mathematically it does not require draft and target to use the same sampler** — pure greedy draft is also legal, just with $\tilde q$ far from $\tilde p$ and $\alpha$ plummeting. In practice the draft typically uses the same temperature/top-p so $\tilde q$ stays close to $\tilde p$.
 
 > ❌ **Wrong equivalence approach** — "draft uses the same sampling, then just compare tokens for agreement" is wrong — that loses distribution equivalence. The correct approach is the §7.3 rejection formula, **comparing probabilities rather than token agreement**.
 
-### 7.6　Code: speculative decoding loop
+### 7.6 Code: speculative decoding loop
 
 Below is a single-batch demo. Convention: both models expose `forward(input_ids, cache)`; the cache object has a `length` attribute + `truncate(L)` method (in production, PagedAttention rollbacks via block-table pointer changes in $O(1)$). **Core invariant**: at the start of each loop iteration, `cache.length == seq.size(1) - 1` (i.e., the cache holds all of seq except the last 1 token).
 
@@ -714,7 +714,7 @@ def speculative_decode(target, draft, prompt_ids, max_new_tokens, K=4, temperatu
 
 ## §8 Main Speculative Decoding Variants
 
-### 8.1　Variant overview
+### 8.1 Variant overview
 
 | Method | Draft source | Multi-token structure | Needs draft training? | Representative paper |
 | --- | --- | --- | --- | --- |
@@ -731,7 +731,7 @@ def speculative_decode(target, draft, prompt_ids, max_new_tokens, K=4, temperatu
 | **TriForce** | Hierarchical (small LM + sparse target) | Hierarchical | No | Sun 2024 |
 | **MagicDec** | Small draft + sparse KV | Linear | No | Sadhukhan 2024 |
 
-### 8.2　Medusa: multi-head in parallel
+### 8.2 Medusa: multi-head in parallel
 
 Medusa's core (Cai et al., ICML 2024): **add $N$ parallel prediction heads on top of the target's final hidden state**; the $k$-th head directly predicts the "$(k+1)$-th future token".
 
@@ -744,7 +744,7 @@ Medusa's core (Cai et al., ICML 2024): **add $N$ parallel prediction heads on to
 - **Verification defaults to typical acceptance** (proposed in the paper): accept draft tokens based on the typical-set threshold of the target distribution; this rule **does not strictly guarantee exact sampling**, but in practice quality is essentially unchanged. For exact, switch to standard rejection sampling (Leviathan/Chen formula).
 - **Medusa-1 vs Medusa-2 differ in training paradigm**: Medusa-1 freezes the backbone and only trains heads; Medusa-2 jointly trains backbone + heads for higher quality; both default to typical acceptance.
 
-### 8.3　EAGLE family: feature-level autoregression
+### 8.3 EAGLE family: feature-level autoregression
 
 EAGLE's core insight (Li et al., ICML 2024): **the target's previous-layer hidden feature $h_{t-1}$ contains more information than tokens** — drafting in feature space is more accurate than in token space.
 
@@ -762,7 +762,7 @@ EAGLE's core insight (Li et al., ICML 2024): **the target's previous-layer hidde
 
 > ⚠️ **EAGLE training cost** — although the draft model is small (1-layer transformer, ~tens of M parameters), it must be retrained on the target's features, requiring the target's forward-pass dataset (distillation-style). A single EAGLE-3 training run takes hours to days; it is not free.
 
-### 8.4　Lookahead Decoding: Jacobi iteration
+### 8.4 Lookahead Decoding: Jacobi iteration
 
 **Jacobi viewpoint** (Fu et al., ICML 2024): autoregressive generation is equivalent to solving the nonlinear system $x_i = f(x_{<i})$ for $i=1..L$; can use Jacobi iteration to update all positions in parallel.
 
@@ -782,7 +782,7 @@ Lookahead Decoding:
 
 Effect: MT-bench 1.8×, code completion multi-card 4× speedup. But for open-ended generation without repetition (e.g., complex reasoning), the gain is limited.
 
-### 8.5　Long-context specialists: TriForce / MagicDec
+### 8.5 Long-context specialists: TriForce / MagicDec
 
 > ⚠️ **Vanilla SD breaks down in long context** — when context is long (e.g., 128K), every target forward must scan the entire KV cache, and **HBM bandwidth** is the bottleneck, not weight loading. Vanilla SD's savings come from reducing weight-load frequency; in this regime the benefit shrinks.
 
@@ -796,7 +796,7 @@ Speedup core: second-tier draft is fast under sparse cache, then the full-cache 
 
 **MagicDec** (Sadhukhan et al., 2024, arxiv 2408.11049, ICLR 2025): observes that the KV cache is the bottleneck in long context, so the draft uses **StreamingLLM-style sparse cache** (attention sink + sliding window) and the target uses full cache for verify.
 
-### 8.6　Self-Speculative Decoding
+### 8.6 Self-Speculative Decoding
 
 > 💡 **An extreme version without an external draft model** — Zhang et al. 2024 propose "self-speculative": use the **target model itself with some layers skipped** as the draft.
 
@@ -807,7 +807,7 @@ Speedup core: second-tier draft is fast under sparse cache, then the full-cache 
 
 ## §9 Complexity / Resource Accounting
 
-### 9.1　KV cache memory (summary)
+### 9.1 KV cache memory (summary)
 
 Using LLaMA-2/3-70B architecture ($N_\text{layers}=80, d_\text{head}=128$, MHA $H=64$) as baseline, $L_\text{ctx}=4096$, fp16:
 
@@ -819,7 +819,7 @@ Using LLaMA-2/3-70B architecture ($N_\text{layers}=80, d_\text{head}=128$, MHA $
 | MLA ($d_c=512, d_r=64$, 60 layers) | $2 \cdot (512+64) = 1152$ | ~0.27 GB |
 | MHA + INT4 KV | $32768 / 4 = 8192$ | 2.5 GB |
 
-### 9.2　Speculative decoding expected throughput
+### 9.2 Speculative decoding expected throughput
 
 $$\text{tokens / sec}_\text{SD} = \frac{\text{tokens / sec}_\text{baseline} \cdot E[\tau]}{1 + Kc}$$
 
@@ -832,7 +832,7 @@ Empirical numbers (A100, LLaMA-2-7B target + 68M draft):
 
 Long context (128K+) regime: vanilla SD drops to 1.1-1.3×; TriForce / MagicDec still hold 2-2.5×.
 
-### 9.3　Rough budget (70B + 4K context + GQA)
+### 9.3 Rough budget (70B + 4K context + GQA)
 
 | Item | Memory |
 | --- | --- |
@@ -1205,7 +1205,7 @@ Pitfall: just listing tech terms without trigger conditions; unaware that SD's g
 
 ## §A Appendix: Reference Implementation + Sanity Check
 
-### A.1　Components summary
+### A.1 Components summary
 
 From-scratch reference implementations include:
 
@@ -1215,7 +1215,7 @@ From-scratch reference implementations include:
 - `MLAAttention` — with decoupled RoPE channel
 - `speculative_decode` — exact-equivalent spec loop (with rejection + bonus token)
 
-### A.2　Sanity-check expected outputs
+### A.2 Sanity-check expected outputs
 
 ```
 [a] naive cache append    prefill (1,16,128) → decode 8 token  ✓
@@ -1226,7 +1226,7 @@ From-scratch reference implementations include:
 [f] paged cache COW: ref_count + share correct                  ✓
 ```
 
-### A.3　Main references
+### A.3 Main references
 
 - **KV / Serving systems**
   - Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention", SOSP 2023.
@@ -1255,4 +1255,4 @@ From-scratch reference implementations include:
   - Sadhukhan et al., "MagicDec: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding", arXiv:2408.11049, 2024 (ICLR 2025).
   - Zhang et al., "Draft & Verify: Lossless Large Language Model Acceleration via Self-Speculative Decoding", ACL 2024.
 
-Code and formulas have passed independent reviewer static checks (gpt-5.5 xhigh, cross-model); mathematical equivalence arguments verified.
+Code and formulas have passed independent reviewer static checks (cross-model reviewer); mathematical equivalence arguments verified.

@@ -34,7 +34,7 @@ Why isn't SFT enough? Because SFT can only mimic positive examples ("what a good
 
 > 💡 **Why not pure reward?** — If you directly maximize reward, the model finds shortcuts in the RM (reward hacking). The KL penalty $\beta \cdot \text{KL}(\pi || \pi_\text{ref})$ is the core "anti-drift" mechanism: it keeps the RL-trained policy from drifting too far from the SFT base, acting as an implicit regularizer.
 
-### 1.1　Special characteristics of language-task RL
+### 1.1 Special characteristics of language-task RL
 
 Classic game RL (Atari, Go) and LLM RL differ significantly, a common interview probe:
 
@@ -51,7 +51,7 @@ Because there is only a terminal reward, **LLM RL advantage estimation often use
 
 ## §2 PPO Core
 
-### 2.1　Vanilla policy gradient recap
+### 2.1 Vanilla policy gradient recap
 
 Policy gradient theorem:
 
@@ -59,7 +59,7 @@ $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[\sum_t \nab
 
 REINFORCE uses $A \leftarrow R_t$ (return), which has high variance; Actor-Critic uses $A^{\pi}(s, a) = Q^\pi(s,a) - V^\pi(s)$ to reduce variance.
 
-### 2.2　PPO clipped surrogate (must-know formula)
+### 2.2 PPO clipped surrogate (must-know formula)
 
 Define importance ratio:
 
@@ -79,7 +79,7 @@ Typical $\epsilon = 0.1 \sim 0.2$. In LLM RLHF practice, $0.1 \sim 0.2$ is commo
 
 > ⚠️ **PPO-Clip vs PPO-Penalty** — The original paper also has a PPO-Penalty form: $L = \mathbb{E}[r_t A_t] - \beta\, \text{KL}(\pi_{\theta_\text{old}} \| \pi_\theta)$, with $\beta$ adaptively tuned. In production, the **clipped form is more common** (rl4lms / TRL / OpenRLHF defaults).
 
-### 2.3　GAE: generalized advantage estimation
+### 2.3 GAE: generalized advantage estimation
 
 Define TD residual:
 
@@ -97,7 +97,7 @@ Boundary cases:
 
 **Degeneration of GAE in LLMs**: in RLHF typically $\gamma = 1$ (no discount), and there is only a terminal reward, so $\delta_t = -V(s_t) + V(s_{t+1})$ for intermediate tokens, $\delta_T = R_T - V(s_T)$ for the terminal token. In this case GAE is equivalent to "value baseline + reward backflow."
 
-### 2.4　Full PPO objective in RLHF
+### 2.4 Full PPO objective in RLHF
 
 In LLMs, each timestep $t$ corresponds to generating the $t$-th token, state = $(x, y_{\lt t})$, action = $y_t$. The reward usually adds a KL penalty:
 
@@ -111,7 +111,7 @@ Typical $c_v = 0.5$, $c_e = 0.01$ (in LLMs the entropy bonus is usually very sma
 
 > ⚠️ **Code block convention** — The PPO / RM / DPO / GRPO blocks below are **teaching pseudocode**, each independently readable (each imports `torch / torch.nn.functional as F`). Production implementation needs additional: (1) HF transformer forward passing `attention_mask`; (2) decode-time `position_ids` padding handling; (3) clipping `targets` to vocab before `gather`; (4) RM finding the true end via `attention_mask` for last-token. This article focuses on the core loss derivations.
 
-### 2.5　Code (core 60 lines)
+### 2.5 Code (core 60 lines)
 
 ```python
 import torch
@@ -197,7 +197,7 @@ def ppo_step(policy, value, batch, eps_clip=0.2, c_v=0.5, c_e=0.01):
 
 Ouyang et al. 2022 NeurIPS, *Training language models to follow instructions with human feedback*, is the predecessor of ChatGPT and defines today's standard three-stage RLHF:
 
-### 3.1　Stage 1 — SFT (Supervised Fine-Tuning)
+### 3.1 Stage 1 — SFT (Supervised Fine-Tuning)
 
 Given instruction-response pairs $\{(x, y)\}$ (high-quality human-written), do next-token:
 
@@ -205,7 +205,7 @@ $$\mathcal{L}_\text{SFT}(\phi) = -\mathbb{E}_{(x, y) \sim \mathcal{D}_\text{SFT}
 
 Output is $\pi_\text{SFT}$ (also called $\pi_\text{ref}$, since downstream RL uses it as KL anchor).
 
-### 3.2　Stage 2 — RM (Reward Model)
+### 3.2 Stage 2 — RM (Reward Model)
 
 For the same prompt $x$, sample multiple responses with $\pi_\text{SFT}$ and have humans **pairwise compare** to obtain preference pairs $(x, y_w, y_l)$, $y_w \succ y_l$.
 
@@ -240,7 +240,7 @@ def rm_loss(reward_model, batch):
     return loss, accuracy
 ```
 
-### 3.3　Stage 3 — PPO + KL (Policy Optimization)
+### 3.3 Stage 3 — PPO + KL (Policy Optimization)
 
 Objective:
 
@@ -268,7 +268,7 @@ PPO update on π_θ and V_φ
 
 > ⚠️ **Why do we need a reference policy?** — Without a KL anchor, the policy will **severely over-optimize the RM** (reward hacking): outputs become longer, repetitive nonsense, sycophantic ("As an AI..."), drifting in style to the RM's biased samples. $\beta = 0.01 \sim 0.1$ is the common range for InstructGPT; too small leads to drift, too large prevents learning.
 
-### 3.4　In practice: 4 models resident simultaneously
+### 3.4 In practice: 4 models resident simultaneously
 
 PPO RLHF training has **4 models in memory simultaneously**:
 
@@ -283,7 +283,7 @@ This is the root cause of RLHF's memory consumption; 4× base model + optimizer 
 
 Rafailov et al. 2023 NeurIPS, *Direct Preference Optimization: Your Language Model is Secretly a Reward Model*, is the milestone in RLHF simplification. **Core observation**: the KL-regularized RL problem has a closed-form optimum, which can be inverted to give an implicit reward, replacing PPO with pure supervised learning.
 
-### 4.1　KL-regularized optimal policy (key step)
+### 4.1 KL-regularized optimal policy (key step)
 
 Consider the RLHF objective (formula §3.3):
 
@@ -305,7 +305,7 @@ Let $\log Z(x) = (\mu + \beta)/\beta$ (log of partition function), getting:
 
 $$\boxed{\;\pi^*(y|x) = \frac{1}{Z(x)} \pi_\text{ref}(y|x) \exp\!\left(\frac{r(x, y)}{\beta}\right), \quad Z(x) = \sum_y \pi_\text{ref}(y|x) \exp\!\left(\frac{r(x, y)}{\beta}\right)\;}$$
 
-### 4.2　Inversion: implicit reward
+### 4.2 Inversion: implicit reward
 
 Taking the log of the above and solving for $r$:
 
@@ -313,7 +313,7 @@ $$r(x, y) = \beta \log \frac{\pi^*(y|x)}{\pi_\text{ref}(y|x)} + \beta \log Z(x)$
 
 **Key insight**: the reward is the log-ratio of $\pi^*$ to $\pi_\text{ref}$ (plus a term $\beta \log Z(x)$ that does not depend on $y$). So once we have $\pi^*$, we have the reward; conversely as well.
 
-### 4.3　Plug into Bradley-Terry to get DPO loss
+### 4.3 Plug into Bradley-Terry to get DPO loss
 
 Bradley-Terry gives preference probability:
 
@@ -334,7 +334,7 @@ $$\boxed{\;\mathcal{L}_\text{DPO}(\theta) = -\mathbb{E}_{(x, y_w, y_l) \sim \mat
 - The KL constraint is written **implicitly** into the loss (via $\pi_\text{ref}$ in the log-ratio denominator).
 - The whole pipeline becomes SFT-style: one pass of supervised learning and you're done.
 
-### 4.4　Implicit meaning of the DPO gradient
+### 4.4 Implicit meaning of the DPO gradient
 
 Take the gradient with respect to $\theta$ (derivation details in original paper Appendix):
 
@@ -345,7 +345,7 @@ where $\hat{r} = \beta \log(\pi_\theta/\pi_\text{ref})$ is the implicit reward. 
 - The coefficient $\sigma(\hat{r}_l - \hat{r}_w)$ is "the current model's confidence in the wrong direction $y_l \succ y_w$" — the more confidently wrong, the bigger the weight (hard-example mining effect).
 - Then increase $\log \pi_\theta(y_w | x)$ and decrease $\log \pi_\theta(y_l | x)$.
 
-### 4.5　Code (core DPO loss in 30 lines)
+### 4.5 Code (core DPO loss in 30 lines)
 
 ```python
 import torch
@@ -400,7 +400,7 @@ def dpo_loss(policy, ref_policy, batch, beta=0.1):
 
 DeepSeekMath (Shao et al. 2024 arXiv 2402.03300) proposes **Group Relative Policy Optimization**, and DeepSeek-R1 (DeepSeek-AI 2025 arXiv 2501.12948) pushes it to the flagship of reasoning.
 
-### 5.1　Motivation
+### 5.1 Motivation
 
 PPO's value model is hard to train for LLMs:
 
@@ -415,7 +415,7 @@ Within the entire response, **all tokens share the same $\hat{A}_i$** (since the
 
 > ✅ **The essence of GRPO** — Replace PPO's "$A_t = Q - V$" (Critic gives $V$) with "$A_i = (r_i - \bar{r}) / \sigma$" (within-group statistics give baseline). **Drop the value model**, saving half the memory; meanwhile within-group baseline automatically does variance reduction.
 
-### 5.2　GRPO objective
+### 5.2 GRPO objective
 
 GRPO keeps PPO-Clip's form but puts the KL penalty into the loss (not into the reward):
 
@@ -429,7 +429,7 @@ $$\text{KL}_{i, t} = \frac{\pi_\text{ref}(y_{i,t}|\cdot)}{\pi_\theta(y_{i,t}|\cd
 
 This estimator is guaranteed non-negative and low-variance, more stable than directly using $\log(\pi_\theta/\pi_\text{ref})$.
 
-### 5.3　DeepSeek-R1's key modifications
+### 5.3 DeepSeek-R1's key modifications
 
 DeepSeek-R1 (Jan 2025) does two things on top of GRPO:
 
@@ -442,7 +442,7 @@ DeepSeek-R1 (Jan 2025) does two things on top of GRPO:
 - **Within-group normalization**: same problem sampled $G=16$ solutions, automatically figuring out "which reasoning paths are better," without needing absolute scale.
 - **Save value model**: math prompts are many and reasoning is long, saving half the memory enables larger batches.
 
-### 5.4　Code (core GRPO advantage + loss in 50 lines)
+### 5.4 Code (core GRPO advantage + loss in 50 lines)
 
 ```python
 import torch
@@ -539,7 +539,7 @@ After DPO, 2024–2025 saw a surge of improvements, and interviews frequently as
 | **RLOO** | REINFORCE + leave-one-out baseline from $k$ samples | Online RL, value-free, strong baseline | Ahmadian 2024 ACL |
 | **ReMax** | REINFORCE + greedy baseline (greedy decode on same prompt as baseline) | Further save sampling | Li 2024 ICML |
 
-### 6.1　IPO: prevent reward overfit
+### 6.1 IPO: prevent reward overfit
 
 Azar et al. 2024 *A General Theoretical Paradigm to Understand Learning from Human Preferences* points out: Bradley-Terry + DPO will blow up the implicit reward to infinity when preferences are deterministic ("$y_w$ always wins"), causing overfit. **IPO replaces sigmoid with squared loss**:
 
@@ -547,7 +547,7 @@ $$\mathcal{L}_\text{IPO} = \mathbb{E}\!\left[\left(\log\frac{\pi(y_w)/\pi_\text{
 
 Intuition: aim for log-ratio equal to a **fixed margin** $1/(2\beta)$, not increasingly large.
 
-### 6.2　KTO: no need for pairs
+### 6.2 KTO: no need for pairs
 
 Ethayarajh et al. 2024 ICML *KTO: Model Alignment as Prospect Theoretic Optimization*. Production data is often a single label ("this is good" / "this is bad"), not pairs. KTO is inspired by Prospect Theory (Kahneman-Tversky) and **symmetrically pushes desirable / undesirable samples away from a reference point**:
 
@@ -563,7 +563,7 @@ $$w(y) = \begin{cases}\lambda_D & y \text{ desirable}\\ \lambda_U & y \text{ und
 
 Intuition: desirable samples want $\hat{r} > z_0$ (push up), undesirable samples want $\hat{r} < z_0$ (push down); $\sigma$ gives a probability score of "how far from the reference point." $\lambda_D, \lambda_U$ are weights for imbalanced data (e.g. if desirable is more, $\lambda_U > \lambda_D$). When data only has single thumbs up/down, KTO is more practical than DPO. See Ethayarajh et al. 2024 ICML, HuggingFace TRL `KTOTrainer` for details.
 
-### 6.3　SimPO: drop the reference
+### 6.3 SimPO: drop the reference
 
 Meng et al. 2024 NeurIPS *SimPO: Simple Preference Optimization with a Reference-Free Reward*. SimPO observes: **DPO does not use $\pi_\text{ref}$ at inference, but stores it during training (occupies memory)**. SimPO directly changes the implicit reward to length-normalized log-prob:
 
@@ -581,7 +581,7 @@ where $\gamma$ is the target reward margin (encourages $r_w - r_l \ge \gamma$, n
 - **Length-normalization** mitigates DPO's length bias (DPO favors long answers since their log-probs are more negative, with larger differences).
 - Experimentally on AlpacaEval-2 / Arena-Hard, SimPO often outperforms DPO; but the reward-free form **lacks a KL anchor**, requiring more careful tuning of $\beta, \gamma$.
 
-### 6.4　ORPO: single-stage SFT + preference
+### 6.4 ORPO: single-stage SFT + preference
 
 Hong et al. 2024 EMNLP *ORPO: Monolithic Preference Optimization without Reference Model*. ORPO removes the two-stage "SFT then DPO," doing **SFT and preference simultaneously in one training pass**:
 
@@ -589,7 +589,7 @@ $$\mathcal{L}_\text{ORPO} = \mathcal{L}_\text{SFT}(y_w) - \lambda \cdot \log\sig
 
 where odds = $p / (1 - p)$. **No reference model needed**, but it requires the chosen response to be high quality (driven by the SFT part).
 
-### 6.5　RLOO / ReMax
+### 6.5 RLOO / ReMax
 
 Ahmadian et al. 2024 ACL *Back to Basics: Revisiting REINFORCE Style Optimization*. On LLM RLHF, **simple REINFORCE + multi-sample baseline empirically outperforms PPO**:
 
@@ -607,7 +607,7 @@ Both **drop the value model**, in the same lineage as GRPO — fundamentally all
 
 ## §7 Advanced Reward Modeling
 
-### 7.1　PRM vs ORM
+### 7.1 PRM vs ORM
 
 | Dimension | **ORM** (Outcome RM) | **PRM** (Process RM) |
 | --- | --- | --- |
@@ -625,7 +625,7 @@ Lightman et al. *Let's Verify Step by Step* (OpenAI arXiv 2305.20050, 2023; ICLR
 
 **Math-Shepherd** (Wang et al. 2024 ACL *Math-Shepherd: Verify and Reinforce LLMs Step-by-Step without Human Annotations*) uses **rollout-based automatic annotation of PRM**: from each step run $K$ subsequent generations, automatically giving soft labels per step based on correctness rate, removing the need for human labels.
 
-### 7.2　Constitutional AI / RLAIF
+### 7.2 Constitutional AI / RLAIF
 
 **Constitutional AI (Bai et al. 2022 Anthropic)** *Constitutional AI: Harmlessness from AI Feedback*:
 
@@ -638,7 +638,7 @@ The entire harmless training **needs no human preference annotation**, relying o
 
 > ⚠️ **RLAIF risks** — If the judging LLM has its own biases (sycophancy, length preference), the biases get amplified to the student model. In production this is usually **used in combination**: rule-based (math/code) + RM (general quality) + RLAIF (safety).
 
-### 7.3　Reward model ensemble & uncertainty
+### 7.3 Reward model ensemble & uncertainty
 
 Recent years (Coste 2024, Eisenstein 2024) have found: **single RM is easily hacked**, and ensemble of RMs (5-7 RMs with different seeds) combined with conservative aggregation (min / mean - $k\cdot$std) can significantly mitigate reward hacking without losing performance. The cost is doubled memory — hence industrial deployment uses lightweight RM (e.g. 6B evaluating 70B policy).
 
@@ -655,7 +655,7 @@ Reward hacking is the central pain point of RL post-training: the model finds bl
 | **Format hacks** | Using markdown / bullets / emoji to score | format normalization |
 | **Number manipulation** | Hard-coding common answer distributions in math problems | rule-based reward replaces RM |
 
-### 8.1　Core mitigation mechanisms
+### 8.1 Core mitigation mechanisms
 
 1. **KL penalty** ($\beta \log\pi/\pi_\text{ref}$): the most basic anchor.
 2. **Early stopping by KL budget**: stop when $\text{KL}(\pi || \pi_\text{ref}) > K_\text{target}$.
@@ -664,7 +664,7 @@ Reward hacking is the central pain point of RL post-training: the model finds bl
 5. **Offline + online mix**: first DPO / KTO to get to ~70 points, then PPO + strong RM for the last mile.
 6. **Composite reward**: weighted combination of rule-based + RM-based, the rule part cannot be hacked.
 
-### 8.2　Gao 2023 scaling law
+### 8.2 Gao 2023 scaling law
 
 Gao, Schulman, Hilton 2023 ICML *Scaling Laws for Reward Model Overoptimization*:
 
@@ -676,7 +676,7 @@ Gao, Schulman, Hilton 2023 ICML *Scaling Laws for Reward Model Overoptimization*
 
 ## §9 Complexity / Resource Comparison
 
-### 9.1　Resource comparison of four paradigms
+### 9.1 Resource comparison of four paradigms
 
 | Dimension | **PPO RLHF** | **DPO family** | **GRPO** | **RLOO/ReMax** |
 | --- | --- | --- | --- | --- |
@@ -690,7 +690,7 @@ Gao, Schulman, Hilton 2023 ICML *Scaling Laws for Reward Model Overoptimization*
 | Tuning difficulty | **High** ($\beta, \epsilon, \lambda, c_v, c_e$) | Medium ($\beta$) | Medium ($\beta, G$) | Low ($\beta, k$) |
 | Representative | InstructGPT, Claude | Llama-3 instruct, Zephyr | DeepSeek-R1, Kimi-K1.5 | Cohere Command R |
 
-### 9.2　Rough LLM RLHF training memory estimation
+### 9.2 Rough LLM RLHF training memory estimation
 
 For 7B base, fp16 forward + fp32 master, AdamW (typical RLHF):
 
@@ -708,7 +708,7 @@ Plus activation, KV cache, generation buffer, a single 80GB card is hard to fit;
 
 **GRPO with same base**: $\pi_\theta$ + $\pi_\text{ref}$ + RM = 70 + 14 + 14 = **98 GB** (saves one value copy).
 
-### 9.3　Training throughput comparison
+### 9.3 Training throughput comparison
 
 Measured (open-source 7B, 8×H100, TRL/OpenRLHF report):
 
@@ -1074,7 +1074,7 @@ Pitfalls: only listing "add attention / more models" without trade-offs; or not 
 
 ## §A Appendix: Reference List
 
-Organized by section, all verified by codex (gpt-5.5 xhigh) reviewer for correct author-year-venue:
+Organized by section, all verified by an independent Codex reviewer reviewer for correct author-year-venue:
 
 **PPO / RL fundamentals**
 

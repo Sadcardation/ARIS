@@ -22,14 +22,14 @@
 
 ## §1 Intuition & three views
 
-### 1.1　One-sentence intuition
+### 1.1 One-sentence intuition
 
 **Diffusion = learning to "denoise"**: progressively noise data from clean to pure Gaussian (forward), then learn to reverse it step-by-step from noise back to data (reverse). All diffusion papers differ on just three things:
 - **how forward adds noise** (schedule, SDE type VP/VE)
 - **what the network predicts** ($\epsilon$ / $x_0$ / $v$ / score / $D$)
 - **how reverse samples** (Markov ancestral / DDIM / DPM-Solver / EDM Heun / Consistency one-step)
 
-### 1.2　Comparison of the three views
+### 1.2 Comparison of the three views
 
 ```
                             Unified framework (Song et al. 2021)
@@ -47,7 +47,7 @@
 
 > 💡 **One-line interview answer** — "DDPM is a special case of VP-SDE in discrete time; score-based is the equivalent parametrization in continuous time; Flow Matching carries the same information as score matching under VP/VE paths but parametrizes as $v$ instead of $s$. Rectified Flow steps outside the SDE framework, using a linear path to directly learn an ODE's vector field."
 
-### 1.3　Convention (used throughout)
+### 1.3 Convention (used throughout)
 
 | Symbol | Meaning |
 |---|---|
@@ -65,7 +65,7 @@
 
 ## §2 DDPM Forward Process
 
-### 2.1　Single step and closed form
+### 2.1 Single step and closed form
 
 The DDPM forward is a **Markov chain**:
 
@@ -79,7 +79,7 @@ Equivalent reparameterization:
 
 $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1-\bar\alpha_t}\, \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
 
-### 2.2　Closed-form derivation (mandatory, will keep coming up)
+### 2.2 Closed-form derivation (mandatory, will keep coming up)
 
 From the reparameterization $x_t = \sqrt{\alpha_t} x_{t-1} + \sqrt{\beta_t} z_t$ with independent $z_t \sim \mathcal{N}(0, I)$. Recurse:
 
@@ -97,7 +97,7 @@ $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \epsilon$$
 
 > 💡 **Variational trick intuition** — the benefit of a Markov chain with Gaussian steps is that the cumulative distribution is still Gaussian; this lets forward sample without a network, and training doesn't need to simulate the whole chain.
 
-### 2.3　Boundary cases and limits
+### 2.3 Boundary cases and limits
 
 - $t = 0$: $\bar\alpha_0 = 1$, $x_0$ itself — the forward start point
 - $t = T$ (DDPM uses 1000): we want $\bar\alpha_T \approx 0$, so $x_T \approx \epsilon \sim \mathcal{N}(0, I)$ — the forward endpoint is close to the Gaussian prior
@@ -106,13 +106,13 @@ $$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 - \bar\alpha_t}\, \epsilon$$
 
 ## §3 DDPM Reverse Process & Training
 
-### 3.1　The premise that reverse is Gaussian
+### 3.1 The premise that reverse is Gaussian
 
 In theory $q(x_{t-1} | x_t)$ is not Gaussian (it depends on the entire data distribution). But when $\beta_t$ is small enough, the reverse conditional is **approximately** Gaussian (Feller 1949 / Sohl-Dickstein 2015), so we parametrize:
 
 $$p_\theta(x_{t-1} | x_t) = \mathcal{N}\!\left(x_{t-1};\; \mu_\theta(x_t, t),\; \Sigma_\theta(x_t, t)\right)$$
 
-### 3.2　ELBO derivation
+### 3.2 ELBO derivation
 
 DDPM optimizes the evidence lower bound (analogous to a VAE):
 
@@ -133,7 +133,7 @@ where:
 
 $$\tilde\mu_t(x_t, x_0) = \frac{\sqrt{\bar\alpha_{t-1}} \beta_t}{1 - \bar\alpha_t} x_0 + \frac{\sqrt{\alpha_t}(1-\bar\alpha_{t-1})}{1-\bar\alpha_t} x_t, \quad \tilde\beta_t = \frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\beta_t$$
 
-### 3.3　Simplifying to $L_\text{simple}$ (mandatory derivation)
+### 3.3 Simplifying to $L_\text{simple}$ (mandatory derivation)
 
 Substitute $x_0 = (x_t - \sqrt{1-\bar\alpha_t}\epsilon) / \sqrt{\bar\alpha_t}$ into $\tilde\mu_t$:
 
@@ -153,7 +153,7 @@ $$\boxed{\; L_\text{simple}(\theta) = \mathbb{E}_{t \sim \mathcal{U}\{1,\dots,T\
 
 > ✅ **Why does dropping the coefficient still work?** — Ho 2020's empirical observation: the unweighted version effectively **upweights low-SNR (high $t$) loss**, which in turn improves sample quality. The cost: $\log$-likelihood is no longer the ELBO lower bound — so "good FID" ≠ "good likelihood". Improved DDPM (Nichol-Dhariwal 2021) later introduces a hybrid loss $L_\text{hybrid} = L_\text{simple} + \lambda L_\text{vlb}$ ($\lambda = 0.001$), simultaneously learning $\Sigma_\theta$.
 
-### 3.4　Equivalent prediction targets (memorize)
+### 3.4 Equivalent prediction targets (memorize)
 
 Given $x_t = \sqrt{\bar\alpha_t} x_0 + \sqrt{1-\bar\alpha_t}\epsilon$, the three mainstream parametrizations are linearly invertible:
 
@@ -170,13 +170,13 @@ $$
 
 ## §4 Schedule: linear / cosine / EDM
 
-### 4.1　Linear (Ho 2020)
+### 4.1 Linear (Ho 2020)
 
 $$\beta_t = \beta_\text{start} + \frac{t-1}{T-1}(\beta_\text{end} - \beta_\text{start}), \quad \beta_\text{start} = 10^{-4},\; \beta_\text{end} = 0.02$$
 
 $T = 1000$. Simple and stable, but the end-SNR isn't strictly zero ($\bar\alpha_T \approx 4 \times 10^{-5}$, SNR $\approx 4 \times 10^{-5}$, while an ideal prior wants this closer to 0).
 
-### 4.2　Cosine (Nichol-Dhariwal 2021)
+### 4.2 Cosine (Nichol-Dhariwal 2021)
 
 $$\bar\alpha_t = \frac{f(t)}{f(0)}, \quad f(t) = \cos^2\!\left(\frac{(t/T) + s}{1 + s} \cdot \frac{\pi}{2}\right), \quad s = 0.008$$
 
@@ -184,7 +184,7 @@ $\beta_t = 1 - \bar\alpha_t / \bar\alpha_{t-1}$ (then clip to $[0, 0.999]$ for n
 
 > ✅ **Why is the cosine schedule better?** — A linear schedule adds noise too fast in the low-$t$ region, so the model spends most of its time "training" on already-pure-noise regions (and learns nothing). Cosine adds noise slowly at low $t$, faster in the middle, and reaches near-zero SNR at the end. Improved DDPM experiments: cosine improves FID on ImageNet 64 by about 20% vs linear.
 
-### 4.3　EDM σ-schedule (Karras 2022)
+### 4.3 EDM σ-schedule (Karras 2022)
 
 EDM reparametrizes the $\beta$ schedule into a $\sigma$ schedule (directly using $\sigma$ as time). At sampling:
 
@@ -196,7 +196,7 @@ Defaults: $\sigma_\text{min} = 0.002$, $\sigma_\text{max} = 80$, $\rho = 7$. **$
 
 ## §5 Score-based view
 
-### 5.1　Score and score matching (Hyvärinen 2005)
+### 5.1 Score and score matching (Hyvärinen 2005)
 
 Define $s(x) = \nabla_x \log p(x)$. If we learn $s_\theta \approx s$, we can sample via **Langevin dynamics**:
 
@@ -208,7 +208,7 @@ $$\mathbb{E}_p\left[\|s_\theta(x)\|^2 + 2 \operatorname{tr}(\nabla_x s_\theta(x)
 
 But $\operatorname{tr}(\nabla_x s_\theta)$ is too expensive in high dimensions (Hessian trace).
 
-### 5.2　Denoising Score Matching (Vincent 2011)
+### 5.2 Denoising Score Matching (Vincent 2011)
 
 For each data point $x_0$, add noise $\tilde x = x_0 + \sigma \epsilon$ and define the perturbed distribution $p_\sigma(\tilde x) = \int p(x_0) \mathcal{N}(\tilde x; x_0, \sigma^2 I) dx_0$. Vincent 2011 proved:
 
@@ -224,7 +224,7 @@ $$\boxed{\; L_\text{DSM}(\theta) = \mathbb{E}_{x_0, \sigma, \epsilon}\left\| \si
 
 This is exactly the NCSN / SMLD training objective (up to a weight).
 
-### 5.3　Tweedie's formula (mandatory derivation)
+### 5.3 Tweedie's formula (mandatory derivation)
 
 **Statement**: for additive Gaussian noise $x_t = x_0 + \sigma_t \epsilon$ (VE view, $\epsilon \sim \mathcal{N}(0,I)$):
 
@@ -244,7 +244,7 @@ $$\sigma_t^2 \nabla_{x_t} \log p_t(x_t) = \mathbb{E}[x_0 | x_t] - x_t \quad \Rig
 
 > ✅ **Tweedie is the "Rosetta Stone" linking all diffusion parametrizations** — the denoiser network's optimal output (MMSE estimator) is the score plus an identity map. All conversions among $\epsilon$-pred / score-pred / $x_0$-pred / $v$-pred are one-line rearrangements of Tweedie.
 
-### 5.4　NCSN / SMLD (Song-Ermon 2019)
+### 5.4 NCSN / SMLD (Song-Ermon 2019)
 
 **Noise-Conditional Score Network**: train a shared network $s_\theta(x, \sigma)$ that does DSM at multiple noise levels $\sigma_1 > \sigma_2 > \dots > \sigma_L$ simultaneously. Sampling uses **annealed Langevin dynamics**: first Langevin at large $\sigma_1$ (explore the whole space), then decay to $\sigma_L$ (refine details).
 
@@ -256,7 +256,7 @@ Run $T$ Langevin steps at each $\sigma_i$, then switch to the next $\sigma_{i+1}
 
 ## §6 Score SDE: unified framework + Probability Flow ODE
 
-### 6.1　Forward SDE
+### 6.1 Forward SDE
 
 Song et al. 2021 (ICLR) write all diffusions as a **forward SDE**:
 
@@ -270,7 +270,7 @@ $$dx = f(x, t)\, dt + g(t)\, dW$$
 
 VP-SDE satisfies $\text{Var}[x_t] \le 1$ (variance preserving); VE-SDE has unbounded variance growth (variance exploding).
 
-### 6.2　Reverse SDE (Anderson 1982)
+### 6.2 Reverse SDE (Anderson 1982)
 
 For any forward SDE, there exists a **reverse-time SDE**:
 
@@ -278,7 +278,7 @@ $$\boxed{\; dx = \left[f(x, t) - g^2(t)\, \nabla_x \log p_t(x)\right] dt + g(t)\
 
 where $d\bar W$ is a reverse-time Wiener process. **Sampling**: start from $x_T \sim p_T$ (close to prior), then integrate to $t = 0$ with an SDE solver (Euler-Maruyama / predictor-corrector).
 
-### 6.3　Probability Flow ODE (bridge to FM)
+### 6.3 Probability Flow ODE (bridge to FM)
 
 **Key theorem** (Song et al. 2021, "Score-Based Generative Modeling through SDEs"): the following deterministic ODE shares all marginals $p_t$ with the reverse SDE:
 
@@ -310,7 +310,7 @@ $$\frac{\partial p_t}{\partial t} = -\nabla \cdot \left[\left(f - \tfrac{1}{2} g
 
 This is exactly the continuity equation for the ODE $dx/dt = f - \frac{1}{2} g^2 \nabla \log p_t$ — so their $p_t$ agree.
 
-### 6.4　Advantages of the ODE view
+### 6.4 Advantages of the ODE view
 
 | Advantage | Description |
 |---|---|
@@ -323,11 +323,11 @@ This is exactly the continuity equation for the ODE $dx/dt = f - \frac{1}{2} g^2
 
 ## §7 DDIM: Non-Markovian forward → deterministic sampler
 
-### 7.1　Motivation
+### 7.1 Motivation
 
 DDPM ancestral sampling must walk all $T = 1000$ steps (a Markov chain). Can we **sample with fewer steps** without retraining? DDIM (Song et al. 2020 arXiv / ICLR 2021) gives a "yes" — the core is making forward non-Markovian while preserving **the same marginal $q(x_t | x_0)$ as DDPM**.
 
-### 7.2　Non-Markovian forward
+### 7.2 Non-Markovian forward
 
 DDIM defines a family of forward distributions, controlled by a parameter $\eta \in [0, 1]$:
 
@@ -337,7 +337,7 @@ where $\sigma_t^2 = \eta^2 \cdot \tilde\beta_t = \eta^2 \cdot \frac{1-\bar\alpha
 
 **Key property** (DDIM Theorem 1): under this forward, **$q(x_t | x_0)$ is still $\mathcal{N}(\sqrt{\bar\alpha_t} x_0, (1-\bar\alpha_t) I)$** — identical to DDPM! So we can **directly use a DDPM-trained $\epsilon_\theta$** for DDIM sampling.
 
-### 7.3　DDIM sampling formula
+### 7.3 DDIM sampling formula
 
 Substitute $x_0 \to \hat x_0 = (x_t - \sqrt{1-\bar\alpha_t}\, \epsilon_\theta(x_t, t)) / \sqrt{\bar\alpha_t}$:
 
@@ -347,7 +347,7 @@ $$\boxed{\; x_{t-1} = \sqrt{\bar\alpha_{t-1}}\, \hat x_0 + \sqrt{1 - \bar\alpha_
 - **$\eta = 1$ (walking the full $T$ steps)**: $\sigma_t = \sqrt{\tilde\beta_t}$, degenerates to standard DDPM ancestral sampling; under fewer skipped steps $S < T$ it only matches DDPM variance order, not a strict 1000-step DDPM equivalent
 - Intermediate $\eta \in (0, 1)$: tunable stochasticity
 
-### 7.4　Skip steps (few-step sampling)
+### 7.4 Skip steps (few-step sampling)
 
 You don't have to step $t \to t-1$; you can skip: pick a sub-sequence $\tau_0 < \tau_1 < \dots < \tau_S = T$ and do:
 
@@ -359,11 +359,11 @@ Classic baseline: $S = 50$ DDIM steps achieve FID close to 1000-step DDPM on Ima
 
 ## §8 EDM: Karras 2022 Design Space
 
-### 8.1　Motivation
+### 8.1 Motivation
 
 Karras 2022 ("Elucidating the Design Space of Diffusion-Based Generative Models") decomposes all diffusion design knobs (parametrization, loss weighting, sampler, schedule) and sweeps each, arriving at SOTA recipes: CIFAR-10 FID 1.79 (35 NFE), ImageNet 64 FID 1.36.
 
-### 8.2　Preconditioning (mandatory derivation)
+### 8.2 Preconditioning (mandatory derivation)
 
 EDM adopts the **VE view**: $x = x_0 + \sigma \epsilon$ with $\epsilon \sim \mathcal{N}(0, I)$, treating $\sigma$ directly as the noise level (no $\alpha$).
 
@@ -397,7 +397,7 @@ $$c_\text{skip}(\sigma) = \frac{\sigma_\text{data}^2}{\sigma^2 + \sigma_\text{da
 
 **Time encoding**: $c_\text{noise}(\sigma) = \frac{1}{4} \ln \sigma$ (log-scale, covering the wide dynamic range $\sigma \in [\sigma_\text{min}, \sigma_\text{max}]$).
 
-### 8.3　Training loss
+### 8.3 Training loss
 
 EDM uses a weighted L2:
 
@@ -407,7 +407,7 @@ The weight is $\lambda(\sigma) = (\sigma^2 + \sigma_\text{data}^2) / (\sigma \cd
 
 **Training $\sigma$ sampling**: $\ln \sigma \sim \mathcal{N}(P_\text{mean}, P_\text{std}^2)$, defaults $P_\text{mean} = -1.2$, $P_\text{std} = 1.2$ (concentrates $\sigma$ around $0.3$ — the "hardest to learn" SNR region, swept by Karras).
 
-### 8.4　Heun 2nd-order sampler
+### 8.4 Heun 2nd-order sampler
 
 EDM sampling defaults to **Heun 2nd-order ODE** + optional stochastic churn. The VE-SDE's probability flow ODE, with $f = 0, g(t) = \sqrt{d\sigma^2/dt}$:
 
@@ -433,7 +433,7 @@ else:
 
 ## §9 High-order samplers: DPM-Solver / DPM-Solver++
 
-### 9.1　Motivation
+### 9.1 Motivation
 
 DDIM is first-order ODE Euler. **DPM-Solver** (Lu et al. 2022 NeurIPS) exploits the **semi-linear structure** of the diffusion ODE for high-order expansion. Rewriting the **probability flow ODE** under VP-SDE with $\epsilon$-pred:
 
@@ -443,7 +443,7 @@ where $f(t) = -\frac{1}{2}\beta(t)$, $g(t) = +\frac{1}{2}\beta(t)/\sqrt{1-\bar\a
 
 Integrate the linear part **exactly** (exponential integrator) and Taylor-expand the rest.
 
-### 9.2　DPM-Solver-2 / 3 (core idea)
+### 9.2 DPM-Solver-2 / 3 (core idea)
 
 Let $\lambda_t = \log(\sqrt{\bar\alpha_t} / \sqrt{1-\bar\alpha_t})$ (log-SNR), use $\lambda$ as time. Rewrite the ODE as:
 
@@ -457,7 +457,7 @@ Taylor-expand $\hat\epsilon_\theta$ in $\lambda$ to order $k$, **integrate the l
 
 10-15 NFE reaches the same quality as 50 NFE DDIM.
 
-### 9.3　DPM-Solver++ (CFG-friendly variant, Lu et al. 2023)
+### 9.3 DPM-Solver++ (CFG-friendly variant, Lu et al. 2023)
 
 The original DPM-Solver is unstable under CFG ($\epsilon_\theta$ amplified by CFG goes out-of-distribution, and Taylor-expansion error blows up). DPM-Solver++ switches to **$x_0$-prediction**:
 
@@ -467,7 +467,7 @@ $$x_t = \frac{\sigma_t}{\sigma_s} x_s + \sigma_t \int_{\lambda_s}^{\lambda_t} e^
 
 15-20 NFE under CFG=7 gives quality close to 100-NFE DDIM. One of the default samplers in SDXL / SD3.
 
-### 9.4　Sampler comparison
+### 9.4 Sampler comparison
 
 > 💡 **Common sampler cheat sheet** — ordered by NFE / quality / compatibility (image generation).
 
@@ -487,7 +487,7 @@ $$x_t = \frac{\sigma_t}{\sigma_s} x_s + \sigma_t \int_{\lambda_s}^{\lambda_t} e^
 
 ## §10 Conditioning: Classifier Guidance & CFG
 
-### 10.1　Classifier Guidance (Dhariwal-Nichol 2021)
+### 10.1 Classifier Guidance (Dhariwal-Nichol 2021)
 
 Train a separate classifier $p_\phi(c | x_t)$ on noisy data, then apply Bayes:
 
@@ -499,7 +499,7 @@ $$\tilde\epsilon = \epsilon_\theta(x_t, t) - w \sqrt{1-\bar\alpha_t}\, \nabla_{x
 
 > ⚠️ **Drawbacks of classifier guidance** — (a) needs an extra noisy classifier (engineering overhead); (b) classifier gradients tend toward "adversarial" behavior, degenerating away from the training distribution; (c) unfriendly to continuous conditions like text-to-image. CFG fully supplants it.
 
-### 10.2　Classifier-Free Guidance (Ho-Salimans 2022)
+### 10.2 Classifier-Free Guidance (Ho-Salimans 2022)
 
 **Training**: with probability $p_\text{drop}$ (typically 0.1), replace $c$ with $\emptyset$ (null embedding), so the same net learns both conditional and unconditional:
 
@@ -515,7 +515,7 @@ $$\tilde\epsilon = (1 + w)\, \epsilon_\theta(x_t, t, c) - w\, \epsilon_\theta(x_
 
 > ⚠️ **Two CFG $w$ conventions** — the original Ho-Salimans 2022 paper has $\tilde\epsilon = \epsilon_\text{uncond} + (1+w)(\epsilon_\text{cond} - \epsilon_\text{uncond})$, so $w = 0$ is unguided and $w > 0$ is amplified. HuggingFace / SD UIs commonly use $w' = w + 1$, so $w' = 1$ is unguided and $w' = 7.5$ is the common amplified value. **State the convention in interview code**.
 
-### 10.3　Geometric meaning of CFG
+### 10.3 Geometric meaning of CFG
 
 CFG is equivalent to pulling the sampling trajectory toward the "conditional gradient" direction:
 
@@ -527,7 +527,7 @@ The second term is the "conditional score difference", which pushes samples towa
 
 ## §11 Production: from LDM to FLUX
 
-### 11.1　Latent Diffusion (LDM, Rombach 2022 CVPR)
+### 11.1 Latent Diffusion (LDM, Rombach 2022 CVPR)
 
 **Core idea**: run diffusion in VAE latent space rather than pixel space.
 
@@ -537,7 +537,7 @@ The second term is the "conditional score difference", which pushes samples towa
 
 **Stable Diffusion (SD)** = LDM + CLIP text encoder + UNet on $64 \times 64 \times 4$ latent — at the time the most practical open-source T2I model.
 
-### 11.2　SDXL (Podell et al. 2023 arXiv / ICLR 2024 spotlight)
+### 11.2 SDXL (Podell et al. 2023 arXiv / ICLR 2024 spotlight)
 
 Main improvements from SD 1.5 to SDXL:
 - **Larger UNet**: params from ~860M to ~2.6B, more cross-attn layers
@@ -546,7 +546,7 @@ Main improvements from SD 1.5 to SDXL:
 - **Multi-scale / multi-aspect-ratio training**: native support for 1024×1024 + multiple aspect ratios
 - **MicroConditioning**: feed original resolution, crop offset, aspect ratio as conditions to the UNet
 
-### 11.3　DiT (Peebles-Xie 2023 ICCV)
+### 11.3 DiT (Peebles-Xie 2023 ICCV)
 
 **Replace the UNet with a pure Transformer**:
 - Patch the latent (e.g., $2 \times 2$) into a token sequence
@@ -555,7 +555,7 @@ Main improvements from SD 1.5 to SDXL:
 
 DiT experiments: better scaling laws than the UNet, FID decreases steadily with parameters. SD3 / FLUX / Sora are all in the DiT family.
 
-### 11.4　SD3 (Esser 2024 ICML) — diffusion replaced by Rectified Flow
+### 11.4 SD3 (Esser 2024 ICML) — diffusion replaced by Rectified Flow
 
 Two key SD3 changes:
 1. **Rectified Flow replaces DDPM**: training objective becomes $\|v_\theta - (x_1 - x_0)\|^2$ (FM framework)
@@ -563,14 +563,14 @@ Two key SD3 changes:
 
 Why switch to RF? Esser 2024 ablations: **linear paths have straighter trajectories than cosine paths** → better few-step sampling; logit-normal $t$ sampling emphasizes mid-noise and improves quality.
 
-### 11.5　FLUX.1 (Black Forest Labs 2024)
+### 11.5 FLUX.1 (Black Forest Labs 2024)
 
 Inherits SD3 + MM-DiT with major updates:
 - 12B parameters (open-source dev version)
 - **Guidance-distilled**: CFG distilled into a single forward, no 2× CFG forwards at inference
 - **Adversarial training** late-stage fine-tune (like SD3-Turbo / ADD), 4-step generation
 
-### 11.6　ControlNet (Zhang 2023 ICCV)
+### 11.6 ControlNet (Zhang 2023 ICCV)
 
 Adds a **trainable copy** + **zero-conv** connections to a frozen SD UNet:
 
@@ -592,11 +592,11 @@ Original UNet (frozen)                   Control signal (canny / depth / pose)
 
 ## §12 Distillation: 1-step / Few-step generation
 
-### 12.1　Progressive Distillation (Salimans-Ho 2022)
+### 12.1 Progressive Distillation (Salimans-Ho 2022)
 
 Iterative distillation: student one step $\approx$ teacher two steps; distill for $\log_2 N$ rounds to compress $N$ steps to 1. **Key**: halve each round, keeping distribution drift controlled.
 
-### 12.2　Consistency Models (Song 2023 ICML)
+### 12.2 Consistency Models (Song 2023 ICML)
 
 **Idea**: directly learn a network $f_\theta(x_t, t)$ such that for **all $t$**:
 
@@ -621,7 +621,7 @@ with $c_\text{skip}, c_\text{out}$ designed so that $f_\theta \equiv x$ at $\sig
 
 > ⚠️ **CT (Consistency Training) vs CD (Consistency Distillation)** — CT is fully from scratch (no teacher; apply consistency loss directly to $x_0 + \sigma_n \epsilon$ vs $x_0 + \sigma_{n+1} \epsilon$); CD distills with a pretrained teacher. Quality-wise CD > CT; recent ICT (Song 2024) brings CT close to CD.
 
-### 12.3　LCM / LCM-LoRA (Luo 2023)
+### 12.3 LCM / LCM-LoRA (Luo 2023)
 
 **Latent Consistency Model**: apply Consistency Models to latent diffusion (SD 1.5 / SDXL):
 - Teacher = pretrained SD (DDIM as ODE solver)
@@ -629,7 +629,7 @@ with $c_\text{skip}, c_\text{out}$ designed so that $f_\theta \equiv x$ at $\sig
 
 **LCM-LoRA**: package LCM training as a LoRA adapter — a single LoRA file lets any SD 1.5 / SDXL fine-tune generate in 4 steps. **Huge ecosystem value**: users don't need to swap base models.
 
-### 12.4　Adversarial Diffusion Distillation (ADD) — SDXL-Turbo / SD3-Turbo (Sauer 2023/2024)
+### 12.4 Adversarial Diffusion Distillation (ADD) — SDXL-Turbo / SD3-Turbo (Sauer 2023/2024)
 
 **ADD training objective**:
 
@@ -642,7 +642,7 @@ $$L_\text{ADD} = L_\text{adv}(\text{student}) + \lambda L_\text{distill}(\text{s
 
 ## §13 The bridge to Flow Matching
 
-### 13.1　Score vs vector field — same information, different parametrization
+### 13.1 Score vs vector field — same information, different parametrization
 
 Inside the VP-SDE / VE-SDE framework, FM learning $v$ and score-based learning $s$ are **two parametrizations of the same information**:
 
@@ -656,7 +656,7 @@ Substitute $x_0 = (x_t - \sigma_t \epsilon)/\alpha_t$ and rearrange: $v_\theta$ 
 
 **In practice**: for any Gaussian path with $\alpha(t), \sigma(t)$, the three quantities $\{\epsilon_\theta, s_\theta, v_\theta\}$ are fully equivalent. So training DDPM / score-based / FM on VP/VE paths is the same task.
 
-### 13.2　Why did SD3 / FLUX switch to Rectified Flow?
+### 13.2 Why did SD3 / FLUX switch to Rectified Flow?
 
 **Rectified Flow path**: $x_t = (1-t) x_0 + t x_1$ (linear noise→data interpolation), $v_t = x_1 - x_0$.
 
@@ -670,7 +670,7 @@ Substitute $x_0 = (x_t - \sigma_t \epsilon)/\alpha_t$ and rearrange: $v_\theta$ 
 
 > 💡 **One-sentence SD3 ablation conclusion** — "Under the same DiT backbone, RF + logit-normal $t$ improves FID on ImageNet 256 by about 0.5-1.0 over VP + uniform $t$; on T2I tasks, GenEval text alignment is significantly better."
 
-### 13.3　DDPM/DDIM/EDM/RF/CM full picture
+### 13.3 DDPM/DDIM/EDM/RF/CM full picture
 
 ```
                 Training objective    Sampling                Typical NFE
@@ -1173,7 +1173,7 @@ Saying only "RF is faster than DDPM" without knowing why; not knowing reflow + d
 
 > ⚠️ **Pedagogical version** — emphasizes the math; for production use `diffusers` / EDM official implementations, which include mixed precision / EMA / DDP / VAE / xformers / fused kernels.
 
-### A.1　DDPM forward $q(x_t | x_0)$ + simplified loss
+### A.1 DDPM forward $q(x_t | x_0)$ + simplified loss
 
 ```python
 import math
@@ -1235,7 +1235,7 @@ def ddpm_simple_loss(model: nn.Module, sched: DDPMSchedule, x0: torch.Tensor):
     return F.mse_loss(eps_pred, noise)
 ```
 
-### A.2　DDPM ancestral sampling
+### A.2 DDPM ancestral sampling
 
 ```python
 @torch.no_grad()
@@ -1262,7 +1262,7 @@ def ddpm_sample(model, sched: DDPMSchedule, shape, device, x_T=None):
     return x
 ```
 
-### A.3　DDIM sampling (with $\eta$)
+### A.3 DDIM sampling (with $\eta$)
 
 ```python
 @torch.no_grad()
@@ -1311,7 +1311,7 @@ def ddim_sample(
     return x0_hat
 ```
 
-### A.4　Classifier-Free Guidance training + sampling
+### A.4 Classifier-Free Guidance training + sampling
 
 ```python
 class ConditionedEpsNet(nn.Module):
@@ -1364,7 +1364,7 @@ def ddim_sample_cfg(model, sched, shape, device, cond, guidance_scale=7.5, num_s
     return x0_hat
 ```
 
-### A.5　EDM preconditioning + Heun 2nd-order sampler
+### A.5 EDM preconditioning + Heun 2nd-order sampler
 
 ```python
 class EDMDenoiser(nn.Module):
@@ -1434,7 +1434,7 @@ def edm_heun_sample(D: EDMDenoiser, shape, sigmas: torch.Tensor, device):
     return x
 ```
 
-### A.6　Probability Flow ODE simple Euler solver
+### A.6 Probability Flow ODE simple Euler solver
 
 ```python
 @torch.no_grad()
@@ -1461,7 +1461,7 @@ def pf_ode_sample_euler(eps_model, sched: DDPMSchedule, shape, device, num_steps
     return x0_hat
 ```
 
-### A.7　Sanity-check output (pedagogical version)
+### A.7 Sanity-check output (pedagogical version)
 
 Run a 64×64 ImageNet subset toy setup, 2-layer UNet baseline, sched=cosine, T=1000:
 

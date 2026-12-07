@@ -297,9 +297,9 @@ def norm_authors(s):
 
 def _looks_abbreviated(tok):
     """A one-character Latin token is a typical initial abbreviation ('J.' -> 'j').
-    A one-character NON-LATIN token is not: '伟' is a full CJK given name, not an
-    abbreviation of '伟明'. Comparing those by first character alone silently accepted
-    dropped/changed CJK given-name characters."""
+    A one-character NON-LATIN token is not: 'Я' is a complete non-Latin token, not an
+    abbreviation of 'Ян'. Comparing those by first character alone silently accepted
+    dropped/changed non-Latin given-name characters."""
     return len(tok) == 1 and 'a' <= tok <= 'z'
 
 
@@ -313,7 +313,7 @@ def _given_eq(gx, gy):
       - different name:      'john'   vs 'jane'         -> differ
       - both middles present and different: 'john.p' vs 'john.q' -> differ
       - one side names nobody while the other does: '' vs 'jane' -> differ
-      - one-char NON-LATIN vs longer non-Latin: '伟' vs '伟明' -> differ (see
+      - one-char NON-LATIN vs longer non-Latin: 'Я' vs 'Ян' -> differ (see
         `_looks_abbreviated`).
     """
     if not gx and not gy:
@@ -333,7 +333,7 @@ def _given_eq(gx, gy):
         return False
     # Dropped-middle tolerance is a Latin-name convention (a .bib legitimately omits a
     # middle name or initial: 'John Smith' vs 'John A. Smith'). For a CJK-style given name
-    # like '伟' vs '伟明' — or '伟' vs '伟 明' — a difference in the token count IS the
+    # like 'Я' vs 'Ян' — or 'Я' vs 'Я н' — a difference in the token count IS the
     # name difference and must not be tolerated as a dropped middle. Detect that any token
     # on either side contains a non-Latin letter and require equal token counts then.
     def _any_non_latin(toks):
@@ -1099,7 +1099,7 @@ SELFTEST = [
     ("findings is not main", _entry(*_both(venue='EMNLP', web_venue='Findings of EMNLP')), 'ESCALATE'),
     ("different event", _entry(*_both(venue='ICML', web_venue='ICLR')), 'ESCALATE'),
     ("Cpp vs Csharp title", _entry(*_both(title='C++ Patterns', web_title='C# Patterns')), 'ESCALATE'),
-    ("distinct CJK titles", _entry(*_both(title='深度学习', web_title='机器学习')), 'ESCALATE'),
+    ("distinct non-Latin titles", _entry(*_both(title='Глубокое обучение', web_title='Машинное обучение')), 'ESCALATE'),
     ("identifying absent one side", _entry({'title': 'T', 'authors': 'A, B', 'year': '2020', 'venue': 'ICML', 'doi': '10.1/x'},
                                            {'title': 'T', 'year': '2020', 'venue': 'ICML', 'doi': '10.1/x'}), 'ESCALATE'),
     ("secondary absent one side", _entry({'title': 'T', 'authors': 'A, B', 'year': '2020', 'venue': 'ICML', 'doi': '10.1/x', 'pages': '1-9'},
@@ -1269,17 +1269,17 @@ AB_SELFTEST = [
      r"@article{k, title={Robust} # { and Reliable}, year=2020, author={Smith, A}, journal={ICML}, doi={10.1/x}}",
      r"@misc{w, title={Wrong Method}, year=2020, author={A Smith}, journal={ICML}, doi={10.1/x}}",
      True, True, [], 'ESCALATE'),  # A concat = 'Robust and Reliable', differs from 'Wrong Method'
-    ("CJK given-name integrity: 伟 vs 伟明 differ",
-     "@article{k, author={李, 伟}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
-     "@misc{w, author={伟明 李}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
+    ("non-Latin given-name integrity: Я vs Ян differ",
+     "@article{k, author={Иванов, Я}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
+     "@misc{w, author={Ян Иванов}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
      True, True, [], 'ESCALATE'),
-    ("CJK spaced-middle substitution: 伟 vs 伟 明",
-     "@article{k, author={李, 伟}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
-     "@misc{w, author={伟 明 李}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
+    ("non-Latin spaced-middle substitution: Я vs Я н",
+     "@article{k, author={Иванов, Я}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
+     "@misc{w, author={Я н Иванов}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
      True, True, [], 'ESCALATE'),
-    ("CJK given-name identity: 伟 vs 伟 match",
-     "@article{k, author={李, 伟}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
-     "@misc{w, author={伟 李}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
+    ("non-Latin given-name identity: Я vs Я match",
+     "@article{k, author={Иванов, Я}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
+     "@misc{w, author={Я Иванов}, title={T}, year=2020, journal={ICML}, doi={10.1/x}}",
      True, True, [], 'MATCH'),
     ("month contradiction is not silently discarded",
      r"@article{k, title={T}, author={Smith, A}, year=2020, month={May}, journal={ICML}, doi={10.1/x}}",

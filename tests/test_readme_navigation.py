@@ -9,7 +9,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("filename", ["README.md", "README_CN.md"])
+@pytest.mark.parametrize("filename", ["README.md"])
 def test_numbered_subsections_match_parent_section(filename):
     section = None
     in_fence = False

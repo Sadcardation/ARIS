@@ -20,7 +20,7 @@
 
 ## §1 Why This Is the Biggest Paradigm Shift of 2024-2026
 
-### 1.1　From train-time scaling to test-time scaling
+### 1.1 From train-time scaling to test-time scaling
 
 The 2020-2023 scaling laws (Kaplan, Hoffmann/Chinchilla): **performance ∝ log(params × data × FLOPs)**—but this is **training-time compute**. Once a model is trained, inference compute is fixed (one forward pass).
 
@@ -35,7 +35,7 @@ Two anomalies appeared in 2024:
 
 Think of LLMs as a **policy + value** combination (like AlphaZero); inference is an MCTS-like search process.
 
-### 1.2　Core components of reasoning models
+### 1.2 Core components of reasoning models
 
 ```
 
@@ -77,7 +77,7 @@ Different reasoning model lines essentially make choices among these three compo
 
 ## §2 CoT Evolution: from Wei 2022 to o1
 
-### 2.1　Chain-of-Thought (Wei et al., NeurIPS 2022, arXiv 2201.11903)
+### 2.1 Chain-of-Thought (Wei et al., NeurIPS 2022, arXiv 2201.11903)
 
 Core finding: **few-shot prompts that demonstrate "step-by-step reasoning"** trigger emergent reasoning ability on large models (>62B PaLM); GSM8K jumps from 18% → 57%.
 
@@ -92,7 +92,7 @@ Key points:
 - **Emergence**: on small models, CoT actually **degrades** (noise exceeds signal)
 - Kojima et al. 2022 "Let's think step by step" later showed zero-shot CoT also works
 
-### 2.2　Self-Consistency (Wang et al. 2022, arXiv 2203.11171)
+### 2.2 Self-Consistency (Wang et al. 2022, arXiv 2203.11171)
 
 Observation: CoT decoding is stochastic (temperature > 0); sampling the same problem multiple times yields different reasoning paths, but **the correct answer usually appears more often** (if the model is capable enough).
 
@@ -107,7 +107,7 @@ Result: GSM8K +17.9% (Wang et al.'s reported PaLM-540B number).
 
 > ⚠️ **Common bug** — must perform **answer extraction normalization** before voting (strip units, simplify fractions, normalize integers). Otherwise "1/2" and "0.5" get counted as different answers, splitting the majority.
 
-### 2.3　Tree of Thoughts (Yao et al., NeurIPS 2023, arXiv 2305.10601)
+### 2.3 Tree of Thoughts (Yao et al., NeurIPS 2023, arXiv 2305.10601)
 
 Upgrade CoT from a **chain** to a **tree**: each node is a "thought" (one reasoning step); from the root, BFS/DFS expands multiple candidate children, **the LLM scores them itself** ("is this step promising?"), keeping top-k.
 
@@ -129,7 +129,7 @@ Game of 24 (use 4 numbers + arithmetic ops to get 24):
 
 > 💡 **The essential difference between ToT and CoT** — CoT is **autoregressive decoding** (one path); ToT is **deliberate search** (multiple paths + explicit backtracking + evaluator). The former is fast but easily trapped by early errors; the latter is slow but can escape local optima.
 
-### 2.4　From ToT to long-CoT (o1 / R1 route)
+### 2.4 From ToT to long-CoT (o1 / R1 route)
 
 ToT requires an external search framework (recursive prompting + state management). **o1 / R1 take a different route**: they **train search into the policy itself**—a single long CoT, but the model learns on its own to:
 - "wait, let me reconsider..."
@@ -140,7 +140,7 @@ These backtracking / reflection tokens are rare in base models; only via **repea
 
 ## §3 PRM vs ORM: Two Routes for Reasoning Verifiers
 
-### 3.1　Definition
+### 3.1 Definition
 
 | Dimension | ORM (Outcome Reward Model) | PRM (Process Reward Model) |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ These backtracking / reflection tokens are rare in base models; only via **repea
 | Advantages | cheap to label (only ground-truth answer needed) | dense signal; can localize wrong steps |
 | Disadvantages | sparse reward, hard credit assignment | expensive labeling; step boundary hard to define |
 
-### 3.2　PRM800K (Lightman et al. 2023, arXiv 2305.20050)
+### 3.2 PRM800K (Lightman et al. 2023, arXiv 2305.20050)
 
 OpenAI human-labeled 800K step-level labels on the MATH dataset: each step is `positive` / `neutral` / `negative`.
 
@@ -168,7 +168,7 @@ $$\text{score}(\text{trace}) = \prod_{t} p_\phi(\ell_t = +\mid s_{\leq t}) \quad
 
 > ✅ **Key finding** — Lightman 2023 reported: using PRM800K as verifier in best-of-1024, achieves 78% on MATH test (vs 72% ORM, 70% majority vote). **PRM > ORM > self-consistency**, but at the cost of 800K human annotations.
 
-### 3.3　Math-Shepherd (Wang et al. 2023, arXiv 2312.08935) — auto-labeling step labels
+### 3.3 Math-Shepherd (Wang et al. 2023, arXiv 2312.08935) — auto-labeling step labels
 
 Human labels are expensive; how to scale? Math-Shepherd's idea: **use MCTS rollouts to estimate each step's "potential correctness rate"**.
 
@@ -185,13 +185,13 @@ Train PRM with Math-Shepherd labels: MSE regression or BCE classification. Mistr
 
 > 💡 **Implicit assumption of MCTS-labels** — the base model must have non-trivial success rate on the task (otherwise all rollouts fail and all labels are 0). So PRM training requires the base model to solve at least some problems—this is a bootstrap problem.
 
-### 3.4　Generative PRM and Critic LM
+### 3.4 Generative PRM and Critic LM
 
 After 2024, "generative verifiers" became popular: treat PRM as **next-token-prediction** ("is this step correct? yes/no"), directly reusing the LLM architecture without a separate reward head. Representative work: Generative Verifiers (Zhang et al. 2024, arXiv 2408.15240). Advantage: can leverage in-context reasoning for scoring, more accurate than scalar-head PRM.
 
 ## §4 Best-of-N + Verifier: The Most Naive Test-Time Scaling
 
-### 4.1　Formula
+### 4.1 Formula
 
 Given prompt $x$, policy $\pi$, verifier $V$, sample count $N$:
 
@@ -206,7 +206,7 @@ Reality: the verifier is imperfect, so BoN's saturation curve is far below the o
 - On **hard problems**, BoN keeps improving up to N=64 / 128
 - **Compute-optimal**: hard problem → increase N; easy problem → greedy
 
-### 4.2　Best-of-N + PRM code
+### 4.2 Best-of-N + PRM code
 
 ```python
 import torch
@@ -245,7 +245,7 @@ def best_of_n_prm(
 
 > ⚠️ **PRM aggregation choice** — Lightman 2023 experiments: **min** and **prod** are close on BoN; **mean** is significantly worse (high-scoring steps mask low-scoring wrong steps). Production typically uses **min**—intuition: "trace strength is determined by its weakest link".
 
-### 4.3　Self-Consistency code
+### 4.3 Self-Consistency code
 
 ```python
 from collections import Counter
@@ -301,7 +301,7 @@ def self_consistency(
 
 ## §5 The RL Route: PPO → GRPO
 
-### 5.1　Vanilla PPO recap (Schulman et al. 2017)
+### 5.1 Vanilla PPO recap (Schulman et al. 2017)
 
 For each token $t$, policy gradient with clipping:
 
@@ -316,7 +316,7 @@ where
 2. Critic training on long-CoT is hard to converge (reward is extremely sparse, only final answer right/wrong)
 3. GAE requires token-level value estimation; on long-CoT (4K+ tokens), each token's value estimate is very noisy
 
-### 5.2　GRPO (Shao et al. 2024, DeepSeekMath, arXiv 2402.03300)
+### 5.2 GRPO (Shao et al. 2024, DeepSeekMath, arXiv 2402.03300)
 
 Core idea: **use group statistics to replace the critic**.
 
@@ -336,7 +336,7 @@ $$\boxed{\;A_i = \frac{r_i - \text{mean}(\mathbf{r})}{\text{std}(\mathbf{r}) + \
 - **No value network needed**: directly saves half memory + doubles compute; the critic on long-CoT is hard to learn anyway (sparse reward + long episodes)
 - **Stability comes from group size $G$**: larger $G$ → lower advantage estimation variance; DeepSeek-R1 uses $G \approx 16$
 
-### 5.3　GRPO advantage computation code
+### 5.3 GRPO advantage computation code
 
 ```python
 import torch
@@ -402,7 +402,7 @@ def grpo_loss(
 - **When all $G$ rewards are identical (all wrong or all correct)**, `std = 0` and $r_i - \mu \equiv 0$; after adding `eps`, advantage = 0 → policy-gradient term zeros out; but the KL regularization term still exists, so total loss degenerates to `kl_beta * KL` (still pulling policy back to reference). In production, usually skip such prompts (data filtering) to avoid signal-less updates, or clamp std to a lower bound (e.g., 0.1)
 - **Mask must cover all padding tokens**, otherwise padded log-probs pollute the loss
 
-### 5.4　Why GRPO is sample efficient (L3 frequently-asked)
+### 5.4 Why GRPO is sample efficient (L3 frequently-asked)
 
 Observation: R1 paper's publicly disclosed ~800K samples (≈ 600k reasoning + 200k non-reasoning) is the **Stage 3 rejection sampling + SFT data**, not RL prompt count; R1 Stage 2 reasoning RL prompt count is not strictly disclosed, but overall training compute (~147K H800-hours) is still significantly less than contemporary RLHF (InstructGPT used millions of human preference pairs); GRPO is the core algorithmic contribution.
 
@@ -416,7 +416,7 @@ R1 training GPU hours ≈ 147K H800-hours (DeepSeek public number)—two orders 
 
 ## §6 Complete DeepSeek-R1-Zero / R1 Pipeline
 
-### 6.1　R1-Zero: extreme experiment of pure RL without SFT
+### 6.1 R1-Zero: extreme experiment of pure RL without SFT
 
 **Only assumption**: the base model (DeepSeek-V3-Base, 671B MoE) already has basic language + math capability.
 
@@ -436,7 +436,7 @@ R1 training GPU hours ≈ 147K H800-hours (DeepSeek public number)—two orders 
 
 **Problem**: R1-Zero's output has **readability issues**—reasoning process language mixed (Chinese + English + math symbols jumping around), sometimes not paragraphed, hard for humans to read. So R1 added subsequent stages.
 
-### 6.2　R1's complete 4-stage pipeline
+### 6.2 R1's complete 4-stage pipeline
 
 | Stage | Input | Method | Goal |
 | --- | --- | --- | --- |
@@ -450,7 +450,7 @@ R1 training GPU hours ≈ 147K H800-hours (DeepSeek public number)—two orders 
 - **Stage 3 = generalization injection**, transferring reasoning capability learned from math/code RL to non-verifiable domains (writing, dialogue, QA)
 - **Stage 4 = safety + helpfulness alignment**, equivalent to closing RLHF
 
-### 6.3　R1-Distill: distilling R1 into smaller models
+### 6.3 R1-Distill: distilling R1 into smaller models
 
 DeepSeek used Stage 3 data (600K reasoning samples) to do **pure SFT** (no RL) on Qwen2.5-{1.5B, 7B, 14B, 32B} and Llama3-{8B, 70B}, producing the R1-Distill series.
 
@@ -467,7 +467,7 @@ DeepSeek used Stage 3 data (600K reasoning samples) to do **pure SFT** (no RL) o
 
 ## §7 Test-Time Scaling: Snell 2024 and s1 Budget Forcing
 
-### 7.1　Core conclusions of Snell et al. 2024 (arXiv 2408.03314)
+### 7.1 Core conclusions of Snell et al. 2024 (arXiv 2408.03314)
 
 Question: under fixed inference FLOPs, how to allocate optimally?
 
@@ -487,7 +487,7 @@ $$\text{Compute}_\text{optimal}(x) = \arg\min_{(\theta, N)} \mathbb{E}[L(\pi_\th
 - $\theta$ = model size, $N$ = test-time samples / beam width
 - Practical heuristic from the paper: on problems where base model pass@1 > 30%, adding N is more cost-effective than adding parameters
 
-### 7.2　s1: Simple Test-Time Scaling (Muennighoff et al. Feb 2025, arXiv 2501.19393)
+### 7.2 s1: Simple Test-Time Scaling (Muennighoff et al. Feb 2025, arXiv 2501.19393)
 
 The simplest reasoning model: **1000-sample SFT + budget forcing inference control**.
 
@@ -521,7 +521,7 @@ Result: on AIME 2024, s1-32B (with budget forcing) = 56.7%, **exceeds o1-preview
 - Equivalent to forcing the model to stay in "thinking mode" for more reasoning path samples
 - Failure case: when base model has never seen reflection patterns, content after "Wait" is garbage—s1's 1K SFT data already implicitly contains reflection patterns
 
-### 7.3　Sequential vs Parallel test-time compute
+### 7.3 Sequential vs Parallel test-time compute
 
 | Dimension | Parallel (BoN, Self-Consistency) | Sequential (long CoT, s1 budget forcing, o1) |
 | --- | --- | --- |
@@ -535,7 +535,7 @@ Snell 2024 reports: **parallel is more cost-effective for easy problems; sequent
 
 ## §8 MCTS for Reasoning: rStar Series
 
-### 8.1　PUCT formula (AlphaGo / AlphaZero origin)
+### 8.1 PUCT formula (AlphaGo / AlphaZero origin)
 
 At node $s$, for each action $a$, PUCT score:
 
@@ -549,7 +549,7 @@ $$\boxed{\;U(s, a) = Q(s, a) + c_\text{puct} \cdot \pi(a \mid s) \cdot \frac{\sq
 
 Intuition: actions with fewer visits + favored by policy + currently high value are preferred.
 
-### 8.2　rStar (Microsoft Research, arXiv 2408.06195) key idea
+### 8.2 rStar (Microsoft Research, arXiv 2408.06195) key idea
 
 Treat LLM as policy + value plugged into MCTS:
 - **State**: current partial reasoning $s_{<t}$
@@ -558,7 +558,7 @@ Treat LLM as policy + value plugged into MCTS:
 
 **rStar-Math (arXiv 2501.04519)** goes further: use **MCTS rollouts to auto-label process labels** (similar idea to Math-Shepherd), train a process preference model (PPM), then policy + PPM self-evolve for four rounds. Qwen2.5-Math-7B on MATH: 58.8 → 90.0, approaching o1-preview.
 
-### 8.3　Simplified MCTS for reasoning pseudocode
+### 8.3 Simplified MCTS for reasoning pseudocode
 
 ```python
 import math
@@ -649,7 +649,7 @@ def mcts_search(prompt: str, policy_lm, verifier, n_simulations: int = 100, k: i
 
 > ⚠️ **The real cost of MCTS for LLM** — The above pseudocode assumes `policy_lm.sample_next_steps` is a cheap op; in reality, each expansion is **one full LLM forward pass** (generating dozens of tokens + scoring). 100 simulations × 4 children = 400 LLM calls, 100-400× slower than a single greedy decode. This is why deployment in practice uses long-CoT (o1/R1) more often than MCTS—internalizing search into the policy.
 
-### 8.4　PRM-Guided Beam Search (lighter alternative)
+### 8.4 PRM-Guided Beam Search (lighter alternative)
 
 Instead of full MCTS, keep only top-$b$ partial traces, scoring each step with PRM:
 
@@ -697,7 +697,7 @@ def prm_beam_search(
 
 ## §9 Full Landscape of Reasoning Models
 
-### 9.1　Comparison table of mainstream reasoning models (as of 2026)
+### 9.1 Comparison table of mainstream reasoning models (as of 2026)
 
 | Model | Vendor | Released | Training paradigm | Inference control | Openness |
 | --- | --- | --- | --- | --- | --- |
@@ -712,7 +712,7 @@ def prm_beam_search(
 | **rStar-Math** | Microsoft | 2025-01 | MCTS + PPM self-evolution | explicit MCTS at inference | partly open |
 | **DeepSeek-Prover-V2** | DeepSeek | 2025-04 | subgoal decomposition + Lean 4 + RL | Lean formal verification | fully open |
 
-### 9.2　Selection decision tree (frequently asked in interviews)
+### 9.2 Selection decision tree (frequently asked in interviews)
 
 ```
 
@@ -730,7 +730,7 @@ Deployment budget?
 └── Low (greedy or BoN=8) ─→ R1-Distill-1.5B + best-of-N with verifier
 ```
 
-### 9.3　Does CoT really reflect reasoning? (deep question)
+### 9.3 Does CoT really reflect reasoning? (deep question)
 
 Classic controversy: the echo of **Attention is not Explanation** (Jain & Wallace 2019) for CoT—does the reasoning shown reflect the model's internal computation?
 
@@ -743,7 +743,7 @@ Evidence:
 
 ## §10 25 Frequently-Asked Interview Questions (L1 must-know / L2 advanced / L3 top labs)
 
-Ranked from the perspective of top lab interviewers simulated by gpt-5.5 xhigh.
+Ranked from the perspective of top lab interviewers simulated by an external reviewer.
 
 ### L1 Must-Know (any LLM position will ask)
 

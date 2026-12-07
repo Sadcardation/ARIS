@@ -13,14 +13,8 @@ Ready-to-use templates for each ARIS workflow. Copy, fill in your content, and r
 | [PAPER_PLAN_TEMPLATE.md](PAPER_PLAN_TEMPLATE.md) | Workflow 3 | Pre-made outline to skip planning phase |
 | [CLAUDE_MD_TEMPLATE.md](CLAUDE_MD_TEMPLATE.md) | All Workflows | Project dashboard with Pipeline Status — create once per project |
 | [MANIFEST_TEMPLATE.md](MANIFEST_TEMPLATE.md) | All Workflows | Output tracking manifest — auto-maintained by skills |
-
-### Chinese Templates (中文模板)
-
-| Template | For Workflow | What to do |
-|----------|-------------|------------|
-| [RESEARCH_BRIEF_TEMPLATE_CN.md](RESEARCH_BRIEF_TEMPLATE_CN.md) | Workflow 1 | 研究简报中文模板 |
-| [IDEA_CANDIDATES_TEMPLATE_CN.md](IDEA_CANDIDATES_TEMPLATE_CN.md) | Workflow 1 | Idea 候选池中文模板 |
-| [EXPERIMENT_PLAN_TEMPLATE_CN.md](EXPERIMENT_PLAN_TEMPLATE_CN.md) | Workflow 1.5 | 实验计划中文模板 |
+| [MODELS_CONFIG_TEMPLATE.json](MODELS_CONFIG_TEMPLATE.json) | All Workflows | External role-based model routing config (`~/.aris/models.json`) |
+| [MODEL_POLICY_TEMPLATE.md](MODEL_POLICY_TEMPLATE.md) | All Workflows | Host-level model policy snippet for Antigravity / Codex / Claude Code |
 
 ### Patent Templates (`/patent-pipeline`)
 

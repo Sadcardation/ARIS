@@ -3,8 +3,8 @@
   "source": "docs/ARIS_INTRO.md",
   "source_sha256": "7757b71ab1b1bacc6a4df7c7dc1909d74acd17542bfe815ee6a25522a908d0eb",
   "output": "docs/ARIS_INTRO.html",
-  "author": "Ruofeng Yang (杨若峰), Shanghai Jiao Tong University",
-  "reviewer": "codex gpt-5.5 xhigh, fresh thread per run (never codex-reply)",
+  "author": "Ruofeng Yang, Shanghai Jiao Tong University",
+  "reviewer": "configured external Codex reviewer, fresh thread per run (never codex-reply)",
   "verdict": "PASS",
   "checks": {
     "source_hash_match": "pass",
@@ -56,8 +56,8 @@
       "run": 5,
       "verdict": "WARN",
       "thread_id": "019e3c1c-0c52-7f02-8756-c92a0d251004",
-      "issue": "W2's new 🔁 callout rendered as plain <blockquote> not styled callout (emoji not in callout-prefix map); residual 'Six workflows'/'六大工作流' wording in TL;DR and CN section",
-      "fix": "Added 🔁 (+ 🌱 / 📚 / 🧬) to _CALLOUT_PREFIX_MAP in render_html.py; updated TL;DR + CN section to 'Seven workflows (W1/W1.5/W2/W3/W4/W5/W6)' / '七条工作流'"
+      "issue": "W2's new 🔁 callout rendered as plain <blockquote> not styled callout (emoji not in callout-prefix map); residual 'Six workflows' wording in TL;DR",
+      "fix": "Added 🔁 (+ 🌱 / 📚 / 🧬) to _CALLOUT_PREFIX_MAP in render_html.py; updated TL;DR to 'Seven workflows (W1/W1.5/W2/W3/W4/W5/W6)'"
     },
     {
       "run": 6,

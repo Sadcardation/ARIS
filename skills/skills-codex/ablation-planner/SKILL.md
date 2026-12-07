@@ -27,11 +27,15 @@ Read available project files to build the full picture:
 - Confirmed and intended claims (from `/result-to-claim` output or project notes)
 - Available compute resources (from server notes, run configs, or user-provided budget)
 
-### Step 2: Codex Designs Ablations
+### Step 2: Design Ablations (per configured `ablation_design` role)
+
+First resolve `--role ablation_design` via `reviewer_route.py` (per [reviewer-backends.md](../shared-references/reviewer-backends.md), checking `.aris/models.json` → `~/.aris/models.json` → default):
+- If `backend == "local"`: design the ablation plan directly in the main executor agent (do **not** call Codex/GPT) using the exact criteria below.
+- Otherwise, invoke the resolved `backend`, `model`, and `effort` (the block below shows the built-in `backend=codex` fallback):
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     You are a rigorous ML reviewer planning ablation studies.

@@ -344,7 +344,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "prompt": {"type": "string", "description": "The *initial user prompt* to start the Codex conversation."},
-                "model": {"type": "string", "description": "Optional override for the model name (e.g. 'gpt-6-astra', 'gpt-5.5')."},
+                "model": {"type": "string", "description": "Optional override for the model name (resolved from models.json / reviewer_route.py)."},
                 "config": {
                     "type": "object",
                     "additionalProperties": True,

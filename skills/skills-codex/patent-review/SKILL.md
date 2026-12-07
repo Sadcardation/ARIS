@@ -1,6 +1,6 @@
 ---
 name: patent-review
-description: "Get an external patent examiner review of a patent application. Use when user says \"专利审查\", \"patent review\", \"审查意见\", \"examiner review\", or wants critical feedback on patent claims and specification."
+description: "Get an external patent examiner review of a patent application. Use when user says \"patent review\", \"examiner review\", or wants critical feedback on patent claims and specification."
 argument-hint: "[patent-directory-or-scope]"
 allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -23,10 +23,9 @@ Get a multi-round patent examiner review of the patent application based on: **$
 Adapted from `/research-review`. The reviewer persona is a patent examiner, not a paper reviewer.
 
 ## Constants
-
-- `REVIEWER_MODEL = gpt-6-astra` — Model used via Codex MCP
+- `REVIEWER_MODEL` (resolved via `reviewer_route.py`) — Model used via Codex MCP
 - `REVIEW_ROUNDS = 2` — Number of review rounds
-- `EXAMINER_PERSONA = "patent-examiner"` — GPT-6-Astra persona
+- `EXAMINER_PERSONA = "patent-examiner"` — the configured reviewer persona
 
 ## Prerequisites
 
@@ -61,7 +60,7 @@ Send to `REVIEWER_MODEL` via `spawn_agent` with xhigh reasoning:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     You are a senior patent examiner at the [USPTO/CNIPA/EPO].

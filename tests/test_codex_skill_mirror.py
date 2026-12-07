@@ -507,7 +507,7 @@ def test_codex_optional_helpers_are_guarded() -> None:
 def test_codex_training_check_defaults_to_interactive_watch() -> None:
     text = read(CODEX_SKILLS / "training-check" / "SKILL.md")
     assert "interactive watch" in text
-    assert "交互式训练监控模式" in text
+    assert "interactive training monitor" in text
     assert "every 30 minutes" in text
     assert "current terminal" in text
     assert "If the context contains `stop_command`, run `stop_command` first." in text

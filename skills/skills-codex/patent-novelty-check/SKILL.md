@@ -1,6 +1,6 @@
 ---
 name: patent-novelty-check
-description: "Assess patent novelty and non-obviousness against prior art. Use when user says \"专利查新\", \"patent novelty\", \"可专利性评估\", \"patentability check\", or wants to evaluate if an invention is patentable."
+description: "Assess patent novelty and non-obviousness against prior art. Use when user says \"patent novelty\", \"patentability check\", or wants to evaluate if an invention is patentable."
 argument-hint: "[invention-description-or-brief-path]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -23,8 +23,7 @@ Assess patentability of: **$ARGUMENTS**
 Adapted from `/novelty-check` for patent legal standards. Research novelty is NOT the same as patent novelty.
 
 ## Constants
-
-- `REVIEWER_MODEL = gpt-6-astra` — Fresh Codex examiner; same-family provisional in the base mirror
+- `REVIEWER_MODEL` (resolved via `reviewer_route.py`) — Fresh Codex examiner; same-family provisional in the base mirror
 - `NOVELTY_STANDARD = patent` — Always use legal patentability standard, not research contribution standard
 
 ## Inputs
@@ -93,7 +92,7 @@ Call `REVIEWER_MODEL` via a dedicated Codex reviewer agent at xhigh reasoning:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     You are a senior patent examiner at the [USPTO/CNIPA/EPO].
@@ -120,8 +119,8 @@ For each target jurisdiction, provide a patentability assessment:
 - Non-obviousness: PASS / FAIL (cite combination if fail)
 
 **Under Article 22 CN Patent Law (CN)**:
-- 新颖性 (Novelty): 通过 / 未通过
-- 创造性 (Inventive Step): 通过 / 未通过
+- Novelty: PASS / FAIL
+- Inventive Step: PASS / FAIL
 
 **Under Article 54/56 EPC (EP)**:
 - Novelty: PASS / FAIL
@@ -147,7 +146,7 @@ Write `patent/NOVELTY_ASSESSMENT.md`:
 [combination analysis with motivation to combine]
 
 ### Review-Independence Metadata
-[summary of GPT-6-Astra examiner feedback]
+[summary of the configured reviewer examiner feedback]
 
 ### Recommended Claim Amendments
 [If claims need modification to overcome prior art, suggest specific amendments]

@@ -1,6 +1,6 @@
 ---
 name: paper-illustration
-description: "Generate publication-quality AI illustrations for academic papers using Gemini image generation. Creates architecture diagrams, method illustrations with Claude-supervised iterative refinement loop. Use when user says \"生成图表\", \"画架构图\", \"AI绘图\", \"paper illustration\", \"generate diagram\", or needs visual figures for papers."
+description: "Generate publication-quality AI illustrations for academic papers using Gemini image generation. Creates architecture diagrams, method illustrations with Claude-supervised iterative refinement loop. Use when user says \"paper illustration\", \"generate diagram\", or needs visual figures for papers."
 argument-hint: "[description-or-method-file] [— style-ref: <source>]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, mcp__codex__codex, mcp__codex__codex-reply, WebSearch
 ---
@@ -141,42 +141,42 @@ Sources accepted: local TeX dir / file, local PDF, arXiv id, http(s) URL. Overle
 - **No crossings** — Reorganize layout to avoid arrow crossings
 - **CORRECT DIRECTION** — Arrows must point to the RIGHT target!
 
-### Visual Appeal (科研风格 - Professional Academic Style)
+### Visual Appeal (Professional Academic Style)
 
-**目标：既不保守也不花哨，找到平衡点**
+**Goal: balanced visual polish — neither bare nor flashy**
 
-#### ✅ 应该有的视觉元素：
-- **Subtle gradient fills** — 淡雅的渐变填充（同色系从浅到深），不是炫彩
-- **Rounded corners** — 圆角矩形（6-10px radius），现代感但不夸张
-- **Clear visual hierarchy** — 通过大小、颜色深浅区分层次
-- **Consistent color coding** — 统一的配色方案（3-4种主色）
-- **Internal structure** — 大模块内部显示子组件（如Encoder内部的layer结构）
-- **Professional typography** — 清晰的标签，适当的字号层次
+#### ✅ Desired Visual Elements:
+- **Subtle gradient fills** — soft single-hue light-to-deep fills, never garish
+- **Rounded corners** — rounded rectangles (6-10px radius), clean and modern
+- **Clear visual hierarchy** — convey structure via size and tonal depth
+- **Consistent color coding** — unified 3-4 color palette
+- **Internal structure** — show sub-components inside major modules (e.g., layer stack inside an Encoder)
+- **Professional typography** — crisp labels with clear font-size hierarchy
 
-#### ✅ 配色建议（学术专业）：
-- **Inputs**: 柔和的绿色系 (#10B981 / #34D399)
-- **Encoders**: 专业的蓝色系 (#2563EB / #3B82F6)
-- **Fusion**: 优雅的紫色系 (#7C3AED / #8B5CF6)
-- **Outputs**: 温暖的橙色系 (#EA580C / #F97316)
-- **Arrows**: 黑色或深灰 (#333333 / #1F2937)
-- **Background**: 纯白 (#FFFFFF)，不要花纹
+#### ✅ Recommended Academic Palette:
+- **Inputs**: soft green (#10B981 / #34D399)
+- **Encoders**: crisp blue (#2563EB / #3B82F6)
+- **Fusion**: muted purple (#7C3AED / #8B5CF6)
+- **Outputs**: warm orange (#EA580C / #F97316)
+- **Arrows**: black or dark charcoal (#333333 / #1F2937)
+- **Background**: pure white (#FFFFFF), no patterns
 
-#### ❌ 要避免的过度装饰：
-- ❌ Rainbow color schemes (彩虹配色)
-- ❌ Heavy drop shadows (重阴影效果)
-- ❌ 3D effects / perspective (3D透视)
-- ❌ Excessive gradients (夸张的多色渐变)
-- ❌ Clip art / cartoon icons (卡通图标)
-- ❌ Decorative patterns in background (背景花纹)
-- ❌ Glowing effects (发光效果)
-- ❌ Too many small icons (过多小图标)
+#### ❌ Over-Decoration to Avoid:
+- ❌ Rainbow color schemes
+- ❌ Heavy drop shadows
+- ❌ 3D effects / perspective
+- ❌ Excessive multi-color gradients
+- ❌ Clip art / cartoon icons
+- ❌ Decorative background patterns
+- ❌ Glowing effects
+- ❌ Too many small decorative icons
 
-#### ✓ 理想的视觉效果：
-- 一眼看上去**专业、清晰**
-- 有**适度的视觉吸引力**，但不抢眼
-- 符合**CVPR/NeurIPS论文**的审美标准
-- **打印友好**（灰度模式下也能清晰辨认）
-- 像**精心设计**的学术图表，而不是PPT模板
+#### ✓ Target Visual Standard:
+- Looks **clean and professional** at a glance
+- **Measured visual polish** without distracting clutter
+- Meets **CVPR/NeurIPS** publication aesthetics
+- **Print-friendly** (clearly legible in grayscale)
+- Looks like a **crafted academic figure**, not a generic slide template
 
 ### What to AVOID (CRITICAL)
 - ❌ Rainbow color schemes (too many colors)
@@ -231,27 +231,27 @@ Claude's task:
 ```
 Create a PROFESSIONAL, VISUALLY APPEALING publication-quality academic diagram following CVPR/ICLR/NeurIPS standards.
 
-## Visual Style: 科研风格 (Academic Professional Style)
-### 目标：平衡 — 既不保守也不花哨
+## Visual Style: Academic Professional Style
+### Goal: Balanced — Neither Plain nor Flashy
 
-#### DO (应该有):
-- **Subtle gradients** — 同色系淡雅渐变（如 #2563EB → #3B82F6），不是多色炫彩
-- **Rounded corners** — 圆角矩形（6-10px），现代感
-- **Clear visual hierarchy** — 通过大小、深浅区分层次
-- **Internal structure** — 大模块内显示子组件结构
-- **Consistent color coding** — 统一的3-4色方案
-- **Professional polish** — 精致但不夸张
+#### DO:
+- **Subtle gradients** — soft same-hue gradients (e.g., #2563EB -> #3B82F6), never rainbow
+- **Rounded corners** — rounded rectangles (6-10px radius)
+- **Clear visual hierarchy** — distinguish levels via size and shading
+- **Internal structure** — show sub-blocks inside major components
+- **Consistent color coding** — coherent 3-4 color scheme
+- **Professional polish** — refined without excess
 
-#### DON'T (不要有):
-- ❌ Rainbow/multi-color gradients (彩虹渐变)
-- ❌ Heavy drop shadows (重阴影)
-- ❌ 3D effects / perspective (3D效果)
-- ❌ Glowing effects (发光效果)
-- ❌ Excessive decorative icons (过多装饰图标)
-- ❌ Plain boring rectangles (完全平淡的方块)
+#### DON'T:
+- ❌ Rainbow/multi-color gradients
+- ❌ Heavy drop shadows
+- ❌ 3D effects / perspective
+- ❌ Glowing effects
+- ❌ Excessive decorative icons
+- ❌ Plain unadorned wireframe rectangles
 
-#### 理想效果：
-像顶会论文中精心设计的架构图 — 专业、清晰、有适度的视觉吸引力
+#### Target Result:
+Like a carefully crafted top-venue architecture diagram — clean, legible, and visually balanced
 
 ## Figure Type
 [Architecture Diagram / Pipeline / Comparison / etc.]
@@ -402,7 +402,7 @@ Ensure compliance with:
 1. **Color Palette**: Use professional academic colors (green for inputs, blue for encoders, purple for fusion, orange for outputs)
 2. **Arrow Standards**: Thick (5-6px), black/dark gray, clear arrowheads, all labeled
 3. **Font Standards**: Sans-serif, minimum 14pt, readable in print
-4. **Visual Appeal (科研风格)**:
+4. **Visual Appeal (Academic Style)**:
    - ✅ Subtle same-color gradients, rounded corners (6-10px), internal structure visible
    - ❌ NO heavy shadows, NO glowing effects, NO rainbow gradients
 
@@ -581,19 +581,19 @@ Check EACH block:
 - [ ] Labels are readable (not too small)
 - [ ] Labels correctly describe the data flowing
 
-#### E. Visual Appeal (科研风格 - Balanced Academic Style) (any failure = score ≤ 8)
-- [ ] **有适度视觉吸引力** — 有subtle渐变或圆角，但不夸张
-- [ ] **不是平淡方块** — 有一定设计感
-- [ ] **不过度装饰** — 没有重阴影、发光效果、彩虹配色
-- [ ] **专业学术风格** — 像CVPR论文中的图表，不是PPT模板
-- [ ] **Internal structure visible** — 大模块内部显示子组件结构
-- [ ] **Color palette: 3-4种协调色** — 不是彩虹，也不是纯黑白
+#### E. Visual Appeal (Balanced Academic Style) (any failure = score ≤ 8)
+- [ ] **Measured visual appeal** — subtle shading or rounded corners, never loud
+- [ ] **Not plain wireframes** — intentional visual design
+- [ ] **Not over-decorated** — no heavy shadows, glow effects, or rainbow palettes
+- [ ] **Academic style** — publication-ready like a CVPR/NeurIPS figure, not a slide deck
+- [ ] **Internal structure visible** — sub-components rendered inside major blocks
+- [ ] **Color palette: 3-4 harmonious colors** — neither rainbow nor plain monochrome
 
 #### E2. Visual Appeal - RED FLAGS (immediate score ≤ 7 if found)
-- [ ] **NO heavy drop shadows** (重阴影 = too flashy)
-- [ ] **NO glowing effects** (发光效果 = too flashy)
-- [ ] **NO rainbow gradients** (彩虹渐变 = unprofessional)
-- [ ] **NO excessive decorative icons** (过多装饰图标 = distracting)
+- [ ] **NO heavy drop shadows** (too flashy)
+- [ ] **NO glowing effects** (too flashy)
+- [ ] **NO rainbow gradients** (unprofessional)
+- [ ] **NO excessive decorative icons** (distracting)
 
 #### F. Layout & Flow (any failure = score ≤ 7)
 - [ ] Clean horizontal left-to-right flow
@@ -617,17 +617,17 @@ Check EACH block:
 ### Score: X/10
 
 ### STRICT Score Breakdown Guide:
-- **10**: Perfect. No issues. Publication-ready masterpiece. 视觉风格完美平衡。
-- **9**: Excellent. Minor issues that don't affect understanding. 可以直接使用。
-- **8**: Good but has noticeable issues. 视觉上太平淡或太花哨都需要改进。
-- **7**: Usable but has clear problems. 箭头或内容有问题。
-- **6**: Has arrow direction errors (箭头指向错误) OR missing major components.
+- **10**: Perfect. No issues. Publication-ready with ideally balanced visual style.
+- **9**: Excellent. Minor issues that do not affect understanding; ready to use.
+- **8**: Good but has noticeable issues (too plain or too flashy; needs refinement).
+- **7**: Usable but has clear arrow or content problems.
+- **6**: Has arrow direction errors OR missing major components.
 - **1-5**: Major issues. Unacceptable.
 
-### Visual Style Scoring (视觉风格评分):
-- **太花哨 (Too flashy)**: 重阴影、发光效果、彩虹配色 → score ≤ 7
-- **太平淡 (Too plain)**: 纯黑白方块、无任何视觉设计 → score ≤ 8
-- **恰到好处 (Balanced)**: 适度渐变、圆角、清晰层次 → score 9-10
+### Visual Style Scoring:
+- **Too flashy**: heavy shadows, glow effects, rainbow palettes -> score <= 7
+- **Too plain**: bare black-and-white boxes with no visual hierarchy -> score <= 8
+- **Balanced**: subtle shading, rounded corners, clear hierarchy -> score 9-10
 
 ### Verdict
 [ ] ACCEPT (score ≥ 9 AND all critical checks pass)

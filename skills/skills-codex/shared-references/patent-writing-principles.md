@@ -26,9 +26,9 @@ Use this reference when `claims-drafting`, `specification-writing`, or `inventio
 
 Every patent application must satisfy three fundamental requirements:
 
-1. **Novelty** (新颖性): The invention must be new -- not anticipated by a single prior art reference.
-2. **Inventive Step / Non-obviousness** (创造性): The invention must not be obvious to a person skilled in the art (POSITA) based on prior art.
-3. **Industrial Applicability / Utility** (实用性): The invention must be capable of being made or used in industry.
+1. **Novelty**: The invention must be new -- not anticipated by a single prior art reference.
+2. **Inventive Step / Non-obviousness**: The invention must not be obvious to a person skilled in the art (POSITA) based on prior art.
+3. **Industrial Applicability / Utility**: The invention must be capable of being made or used in industry.
 
 ### The Written Description Requirement
 
@@ -104,12 +104,12 @@ This multiplies the scope of protection without requiring separate applications.
 ### Section Structure (Universal)
 
 1. **Title**: Concise, matches broadest claim scope, no trademark names, no "improved" or "new"
-2. **Technical Field** (技术领域): 1-2 paragraphs identifying the technical domain
-3. **Background** (背景技术): Prior art and its deficiencies -- NOT a literature review, but specific technical shortcomings that the invention addresses
-4. **Summary** (发明内容): Problem-Solution-Advantage triple
-5. **Brief Description of Drawings** (附图说明): One sentence per figure
-6. **Detailed Description** (具体实施方式): Detailed embodiments with reference numerals
-7. **Abstract** (摘要): Jurisdiction-specific word limits
+2. **Technical Field**: 1-2 paragraphs identifying the technical domain
+3. **Background**: Prior art and its deficiencies -- NOT a literature review, but specific technical shortcomings that the invention addresses
+4. **Summary**: Problem-Solution-Advantage triple
+5. **Brief Description of Drawings**: One sentence per figure
+6. **Detailed Description**: Detailed embodiments with reference numerals
+7. **Abstract**: Jurisdiction-specific word limits
 
 ### Language Rules for Specifications
 
@@ -192,6 +192,6 @@ If a term has a meaning specific to your invention:
 
 ### Jurisdiction-Specific Terminology
 
-- **CN**: Use standard patent Chinese. "所述" (said/the), "其特征在于" (characterized in that), "一种...的方法/装置" (a method/apparatus for...)
+- **CN (CNIPA)**: Follow CNIPA two-part claim structure ("characterized in that", explicit antecedent basis with "said/the", and standard preamble "A method/apparatus for...").
 - **US**: Use standard patent English. "comprising", "configured to", "in communication with"
 - **EP**: Follow EPO Guidelines for Examination. Two-part claim form mandatory.

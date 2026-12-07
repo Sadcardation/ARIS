@@ -61,7 +61,10 @@ DEFAULT_MODEL = os.environ.get("GEMINI_REVIEW_MODEL", "")
 DEFAULT_SYSTEM = os.environ.get("GEMINI_REVIEW_SYSTEM", "")
 DEFAULT_BACKEND = os.environ.get("GEMINI_REVIEW_BACKEND", "api")
 DEFAULT_TIMEOUT_SEC = int(os.environ.get("GEMINI_REVIEW_TIMEOUT_SEC", "600"))
-DEFAULT_API_MODEL = os.environ.get("GEMINI_REVIEW_API_MODEL", "gemini-3.8-flash")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _model_defaults import resolve_mcp_defaults
+
+DEFAULT_API_MODEL, _ = resolve_mcp_defaults("gemini-review-api", env_var="GEMINI_REVIEW_API_MODEL")
 DEFAULT_AGY_PRINT_TIMEOUT = os.environ.get("GEMINI_REVIEW_AGY_PRINT_TIMEOUT", f"{DEFAULT_TIMEOUT_SEC}s")
 MAX_STATUS_WAIT_SECONDS = int(os.environ.get("GEMINI_REVIEW_MAX_STATUS_WAIT_SECONDS", "30"))
 AGY_APP_DATA_DIR = Path(

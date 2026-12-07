@@ -1,6 +1,6 @@
 ---
 name: specification-writing
-description: "Write the full patent specification from claims and invention disclosure. Use when user says \"撰写说明书\", \"write specification\", \"写说明书\", \"patent description\", or wants to draft the complete patent specification."
+description: "Write the full patent specification from claims and invention disclosure. Use when user says \"write specification\", \"patent description\", or wants to draft the complete patent specification."
 argument-hint: "[claims-path]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Skill, WebSearch, WebFetch, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -23,8 +23,7 @@ Write the patent specification based on: **$ARGUMENTS**
 Adapted from `/paper-write` for patent specifications. The specification supports the claims -- it is not a paper.
 
 ## Constants
-
-- `REVIEWER_MODEL = gpt-6-astra` — External reviewer for specification quality
+- `REVIEWER_MODEL` (resolved via `reviewer_route.py`) — External reviewer for specification quality
 - `JURISDICTION = "auto"` — Inherit from pipeline or detect from args; `CN`, `US`, `EP`, `ALL`
 - `OUTPUT_FORMAT = "markdown"` — Markdown drafts; converted to filing format by `/jurisdiction-format`
 - `OUTPUT_DIR = "patent/"` — Base output directory
@@ -59,21 +58,21 @@ patent/specification/
 └── abstract.md
 ```
 
-### Step 2: Write Title (发明名称)
+### Step 2: Write Title
 
 - Must match the broadest claim scope
 - No trademarks, no "improved" or "new" or "novel"
-- CN format: "一种[领域]的[技术主题]" or "[领域]的[技术主题]装置"
+- CNIPA format: "Method for [Technical Subject] in [Field]" or "[Technical Subject] Apparatus for [Field]"
 - US/EP format: "[Technical topic] for [purpose]" or "[Technical topic] and method thereof"
 - Keep concise (CN: typically under 25 characters; US: under 500 characters)
 
-### Step 3: Write Technical Field (技术领域)
+### Step 3: Write Technical Field
 
 1-2 paragraphs identifying the technical domain:
 - "The present invention relates to [broad field], and more particularly to [specific area]."
-- CN: "本发明涉及[技术领域]，具体涉及[具体领域]。"
+- CNIPA: "The present invention relates to [technical field], and in particular to [specific subfield]."
 
-### Step 4: Write Background (背景技术)
+### Step 4: Write Background
 
 This is NOT a literature review. It directly sets up the problem.
 
@@ -84,30 +83,30 @@ Structure:
 4. DO NOT admit the prior art is "superior" or "better"
 5. DO NOT cite specific patent numbers unless they are known prior art (citations go in IDS for US, or Background section for CN)
 
-CN format: "背景技术" section describing existing technology and its shortcomings.
+CNIPA format: Background Technology section describing existing technology and its shortcomings.
 
-### Step 5: Write Summary (发明内容)
+### Step 5: Write Summary
 
 Three parts, directly mirroring INVENTION_DISCLOSURE.md:
 
-**Technical Problem (要解决的技术问题)**:
+**Technical Problem**:
 - State the problem derived from background deficiencies
-- CN: "本发明要解决的技术问题是..."
+- CNIPA: "The technical problem to be solved by the present invention is..."
 
-**Technical Solution (技术方案)**:
+**Technical Solution**:
 - Describe how the invention solves the problem
 - Must provide support for ALL claim elements
 - Start from the broadest claim and describe the core inventive concept
-- CN: "为解决上述技术问题，本发明采用的技术方案是：..."
-- **NO formulas, NO mathematical derivations, NO circuit models** — these belong in 具体实施方式, not 发明内容
+- CNIPA: "To solve the above technical problem, the technical solution adopted by the present invention is..."
+- **NO formulas, NO mathematical derivations, NO circuit models** — these belong in Detailed Description of Embodiments, not Summary of Invention
 
-**Advantages (有益效果)**:
+**Advantages**:
 - Benefits derived from the structural/technical features (qualitative reasoning)
-- CN: "本发明的有益效果是：..."
+- CNIPA: "The beneficial effects of the present invention are..."
 - **NO specific numerical results** (e.g., "detection limit 70μm", "response time 105ms") — these are experimental findings, not invention properties
-- Frame advantages structurally: "由于采用了...结构，因此具有...效果"
+- Frame advantages structurally: "Because the disclosed structure incorporates ..., it achieves ..."
 
-### Step 6: Write Brief Description of Drawings (附图说明)
+### Step 6: Write Brief Description of Drawings
 
 Invoke `/figure-description` as a sub-skill if user has provided figures:
 ```
@@ -117,10 +116,10 @@ Invoke `/figure-description` as a sub-skill if user has provided figures:
 If no user figures, describe what figures should exist based on the claims.
 
 Format:
-- CN: "图1是...的示意图；图2是...的流程图；"
+- CNIPA: "FIG. 1 is a schematic diagram of ...; FIG. 2 is a flowchart of ...;"
 - US: "FIG. 1 is a block diagram showing...; FIG. 2 is a flowchart illustrating..."
 
-### Step 7: Write Detailed Description (具体实施方式)
+### Step 7: Write Detailed Description
 
 Invoke `/embodiment-description` as a sub-skill:
 ```
@@ -133,7 +132,7 @@ This section must:
 - Support every claim element with explicit description
 - Include variations and alternatives for broader claim interpretation
 
-### Step 8: Write Abstract (摘要)
+### Step 8: Write Abstract
 
 Jurisdiction-specific word limits:
 
@@ -169,7 +168,7 @@ Call `REVIEWER_MODEL` via a dedicated Codex reviewer agent at xhigh reasoning:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     You are a patent examiner reviewing a specification for completeness.

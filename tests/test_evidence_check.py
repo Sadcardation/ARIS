@@ -135,9 +135,9 @@ def test_no_false_verified_unicode_delimiters():
         ("20",  "range 10—20 ok",   False),  # U+2014 EM DASH
         ("1",   "n 1 234.5 x",      False),  # U+2009 THIN SPACE grouping
         ("234.5", "n 1 234.5 x",    False),
-        ("1",   "id 1，000 x",        False),  # U+FF0C FULLWIDTH COMMA
-        ("1",   "t 1：2 x",           False),  # U+FF1A FULLWIDTH COLON
-        ("2",   "t 1／2 x",           False),  # U+FF0F FULLWIDTH SLASH
+        ("1",   "id 1\uff0c000 x",    False),  # U+FF0C FULLWIDTH COMMA
+        ("1",   "t 1\uff1a2 x",       False),  # U+FF1A FULLWIDTH COLON
+        ("2",   "t 1\uff0f2 x",       False),  # U+FF0F FULLWIDTH SLASH
         ("1",   "n 1 000 x",         False),  # U+00A0 NBSP grouping
     ]
     with tempfile.TemporaryDirectory() as d:

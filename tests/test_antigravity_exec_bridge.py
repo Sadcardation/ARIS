@@ -1,4 +1,4 @@
-"""验证 Antigravity 桥接的真实 stdio 接线、会话固定设置和失败语义。"""
+"""Verify real stdio wiring, session pinning, and failure semantics of the Antigravity bridge."""
 
 import json
 import os
@@ -235,7 +235,7 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(self.log.exists())
 
     def test_stdin_prompt_and_permission_flags(self):
-        prompt = "数据\n" * 40000
+        prompt = "data-\u03b1\n" * 40000
         r = self.client.call(1, "antigravity", {"prompt": prompt})["result"]
         self.assertNotIn("isError", r)
         call = self.calls()[0]

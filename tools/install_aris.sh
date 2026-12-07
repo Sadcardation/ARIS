@@ -1490,6 +1490,7 @@ Manifest: \`$ARIS_DIR_NAME/$MANIFEST_NAME\` (lists every skill ARIS installed an
 For ARIS workflows, prefer the project-local skills under \`$SKILLS_REL/\` over global skills.
 Do not modify or delete files inside any skill that is a symlink (symlinks point into \`$ARIS_REPO\`).
 Update with: \`bash $ARIS_REPO/tools/install_aris.sh\`  (re-runnable; reconciles new/removed skills).
+Model routing: resolve \`reviewer_deep\`, \`reviewer_regular\`, \`ideation\`, \`ablation_design\`, and \`writer\` via \`$ARIS_REPO/tools/reviewer_route.py\` (reading \`.aris/models.json\` → \`~/.aris/models.json\` → \`reviewer.json\`) instead of hardcoded \`SKILL.md\` model literals; execute \`\"backend\": \"local\"\` non-reviewer roles directly in the main executor.
 $BLOCK_END"
 
     # Compute new content

@@ -1,8 +1,7 @@
 ---
 name: interview-cheatsheet
-description: "Generate a long-form Chinese interview-prep cheat sheet on a specific ML/LLM topic — formulas with derivations, from-scratch PyTorch code, comparison tables, and 高频面试题 (L1 必会 / L2 进阶 / L3 顶级 lab). Use when the user says '写面试 cheat sheet', '写一份 X 教程', '帮我准备 Y 面试题', '出一份 X 速查', or wants a detailed Chinese tutorial on a specific ML topic."
-argument-hint: '<topic> [--effort balanced|max] [--byline "Name (姓名), Affiliation"] [--commit false]'
-allowed-tools: Bash(*), Read, Write, Edit, spawn_agent, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
+description: "Generate a long-form interview-prep cheat sheet on a specific ML/LLM topic — formulas with derivations, from-scratch PyTorch code, comparison tables, and high-frequency interview questions (L1 Essential / L2 Intermediate / L3 Top-Lab). Use when the user says 'interview cheatsheet', 'write an interview guide', 'prep interview questions', or wants a detailed tutorial on a specific ML topic."
+argument-hint: allowed-tools: Bash(*), Read, Write, Edit, spawn_agent, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
 
 # /interview-cheatsheet — long-form Chinese ML/LLM interview prep
@@ -18,7 +17,7 @@ allowed-tools: Bash(*), Read, Write, Edit, spawn_agent, mcp__antigravity__antigr
 > to reviewer-bearing children. Generation workers are unchanged.
 
 
-Generate one comprehensive Chinese cheat sheet per invocation: formulas + derivations + from-scratch code + 分层面试题. Output receives a fresh selected math/code review before rendering; same-family positives remain provisional. **Detect-only by default: never auto-commits.**
+Generate one comprehensive English ML/LLM interview cheat sheet per invocation: formulas + derivations + from-scratch code + tiered interview questions. Output receives a fresh selected math/code review before rendering; same-family positives remain provisional. **Detect-only by default: never auto-commits.**
 
 ## Inputs
 
@@ -33,14 +32,14 @@ Generate one comprehensive Chinese cheat sheet per invocation: formulas + deriva
 
 ```
 ## §0 TL;DR — callout intro line + a short list of key takeaways
-## §1 直觉 — why this matters; analogy; one-paragraph mental model
-## §2 核心公式 — main formula + derivation (variance / scaling / boundary)
-## §3 实现细节 — a focused, runnable from-scratch PyTorch example
-## §4-7 变体 / 工程实践 / 常见 bug — variants, comparison tables, footguns
-## §8 复杂度 / 资源 — time + memory complexity
-## §9 与相关方法对比 — placement in the ecosystem
-## §10 高频面试题 — L1 必会 / L2 进阶 / L3 顶级 lab as relevant, with <details><summary> collapsible answers
-## §A 附录 (optional) — sanity-check output, reference list
+## §1 Intuition — why this matters; analogy; one-paragraph mental model
+## §2 Core Formulas — main formula + derivation (variance / scaling / boundary)
+## §3 Implementation Details — a focused, runnable from-scratch PyTorch example
+## §4-7 Variants / Engineering Practice / Common Pitfalls — variants, comparison tables, footguns
+## §8 Complexity / Resources — time + memory complexity
+## §9 Comparison with Related Methods — placement in the ecosystem
+## §10 High-Frequency Interview Questions — L1 Essential / L2 Intermediate / L3 Top-Lab as relevant, with <details><summary> collapsible answers
+## §A Appendix (optional) — sanity-check output, reference list
 ```
 
 Use this as a coverage guide, not a required section count: combine or omit sections that do not serve the topic, and add sections for substantive gaps. Select questions that test distinct concepts; do not pad any difficulty tier.
@@ -51,20 +50,20 @@ Use this as a coverage guide, not a required section count: combine or omit sect
 |---|---|---|
 | Heading format `## §N Title` with **space after §N** | Older versions had `§0TL;DR` glued | `## §0 TL;DR Cheat Sheet` |
 | Math in table cells: use `\lvert ... \rvert` not `\|...\|` | `\|` inside markdown table = cell separator → row break | `$\text{score}_{ij} - m \cdot \lvert i-j \rvert$` |
-| Callouts with body list: **split** into callout intro line + separate list | Otherwise the list's first item is swallowed by the callout, then items 2..N restart numbering at 1 | `> 💡 **Sampler 选择** — 按 NFE/质量排序如下。`<br/>`- Euler …`<br/>`- Heun …` |
-| Callout prefixes only: `💡` `⚠️` `✅` `❌` (others won't get class) | renderer maps these to `callout-info/warn/good/bad` | `> ⚠️ **FP16 overflow** — 即使除了 √d_k …` |
+| Callouts with body list: **split** into callout intro line + separate list | Otherwise the list's first item is swallowed by the callout, then items 2..N restart numbering at 1 | `> 💡 **Sampler Choice** — ordered by NFE vs. quality.`<br/>`- Euler ...`<br/>`- Heun ...` |
+| Callout prefixes only: `💡` `⚠️` `✅` `❌` (others won't get class) | renderer maps these to `callout-info/warn/good/bad` | `> ⚠️ **FP16 overflow** — even after dividing by sqrt(d_k) ...` |
 | Math: `$...$` inline, `$$...$$` display, `$$\boxed{...}$$` for key boxes | MathJax CDN; literal in source | — |
 | Code: ```python fences, **real PyTorch that would run** | reviewer will check executability | — |
 | Personal-info banlist: owner's institution/lab/center names, degree-program affiliations, private server aliases, job-search context, `/Users/...` paths, specific lab/company names | reviewer flags as FAIL | byline goes via `--author` at render time, not in body |
-| Language: Chinese primary, English technical terms in-place | matches established cheat-sheet style | "softmax 饱和", "vector field" |
+| Language: concise technical English | matches established English cheat-sheet style | "softmax saturation", "vector field" |
 
 ### Eyebrow / subtitle / title naming
 
 | Field | Pattern |
 |---|---|
 | `--eyebrow` | `Interview Prep · <Topic>` |
-| `--subtitle` | one Chinese sentence describing scope (e.g. `公式推导 + From-Scratch 代码 + 分层面试题（L1 必会 · L2 进阶 · L3 顶级 lab）`) |
-| `--title` | `<Topic> 面试 Cheat Sheet` or `<Topic> Quick Reference` |
+| `--subtitle` | one sentence describing scope (e.g. `Derivations + From-Scratch PyTorch + Tiered Interview Q&A (L1 Essential / L2 Intermediate / L3 Top-Lab)`) |
+| `--title` | `<Topic> Interview Cheat Sheet` or `<Topic> Quick Reference` |
 | `--lang` | `zh-CN` |
 
 ### Slug
@@ -89,7 +88,7 @@ Write directly to `docs/tutorials/<slug>_tutorial.md`. Follow the style guide an
 
 ### Step 3 — Fresh selected math/code review (Codex default xhigh; same-family stays provisional)
 
-Invoke `spawn_agent` with `model: gpt-6-astra`, `reasoning_effort: xhigh`, and a fresh thread. Do not reuse prior reviewer context.
+Invoke `spawn_agent` with `model: REVIEWER_MODEL`, `reasoning_effort: xhigh`, and a fresh thread. Do not reuse prior reviewer context.
 
 Reviewer prompt:
 
@@ -138,7 +137,7 @@ Resolve `RENDER_HTML` using [the renderer’s Tool Location instructions](../ren
 python3 "$RENDER_HTML" docs/tutorials/<slug>_tutorial.md \
   --template academic \
   --out docs/tutorials/<slug>_tutorial.html \
-  --title "<Topic> 面试 Cheat Sheet" \
+  --title "<Topic> Interview Cheat Sheet" \
   --subtitle "<one-line scope summary>" \
   --eyebrow "Interview Prep · <Topic>" \
   --author "<byline>" \
@@ -207,7 +206,7 @@ Do **NOT** `git add` / `git commit` / `git push`. Report:
 After the tutorial passes, optionally append a row to `docs/tutorials/README.md`:
 
 ```
-| **<Topic> 面试 Cheat Sheet** | [`<slug>_tutorial.md`](<slug>_tutorial.md) | [`<slug>_tutorial.html`](https://wanshuiyin.github.io/Auto-claude-code-research-in-sleep/tutorials/<slug>_tutorial.html) | <one-line topic list> |
+| **<Topic> Interview Cheat Sheet** | [`<slug>_tutorial_en.md`](<slug>_tutorial_en.md) | [`<slug>_tutorial_en.html`](https://wanshuiyin.github.io/Auto-claude-code-research-in-sleep/tutorials/<slug>_tutorial_en.html) | <one-line topic list> |
 ```
 
 Suggest the row to the user but let them edit it in themselves if they want to curate.

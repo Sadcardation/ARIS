@@ -17,7 +17,7 @@ base Codex review remains provisional. A completed positive cross-family
 review can support accepted semantic assurance; deterministic checks retain
 their mechanical scope.
 
-Rule of thumb: **Fan-out is 火力 (firepower); the jury is 裁判席 (the
+Rule of thumb: **Fan-out is firepower; the jury is the bench (the
 bench). Subagents GENERATE candidates; they NEVER score them.** Fan-out
 multiplies how much breadth you can cover per unit time. It does not, and
 must not, change *who renders the verdict*. The verdict stays a single,
@@ -81,7 +81,7 @@ rules:
 | Who runs it | Same-family subagents (Codex shards) | Selected reviewer: same-family stays provisional; accepted semantic judgment requires completed positive cross-family review |
 | Allowed to judge quality? | **No.** Generate only. | **Yes.** That is its only job. |
 | Failure if violated | None (it's just more candidates) | Invariant breach: model judges its own family's output |
-| Analogy | 火力 — fire more shots | 裁判席 — the bench that rules |
+| Analogy | Firepower — fire more shots | The bench — the jury that rules |
 
 The decoupling is the whole point. A subagent that both generates a
 candidate *and* decides whether it is good has collapsed the two
@@ -273,7 +273,7 @@ rejection points and adjudicates each. There is **no `Agent` tool** in
 its `allowed-tools`; the "fan" is the decomposition into per-point
 obligations, run sequentially with context reset between threads. The
 jury here is same-family/provisional in the base mirror — both threads are
-Codex/GPT-5.5, and **the skill code computes the
+Codex, and **the skill code computes the
 final verdict from per-point counts; the codex thread is forbidden from
 emitting the top-level verdict** (`Verdict is computed by the skill, not
 by the adjudicator`). Generation (the attack, the per-point

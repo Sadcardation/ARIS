@@ -51,7 +51,7 @@ The production stack decomposes into 5 **orthogonal, swappable** modules:
 
 ## §2 LDM Core: VAE Compression + Latent Diffusion
 
-### 2.1　LDM loss (Rombach et al. 2022 CVPR)
+### 2.1 LDM loss (Rombach et al. 2022 CVPR)
 
 A pretrained KL-VAE gives encoder $\mathcal{E}: \mathbb{R}^{H\times W\times 3} \to \mathbb{R}^{h\times w\times c}$ and decoder $\mathcal{D}$ satisfying $\mathcal{D}(\mathcal{E}(x)) \approx x$ (perceptual reconstruction), with $h = H/f$ and downsample factor $f \in \{4, 8, 16\}$; the SD family uses $f=8$.
 
@@ -61,7 +61,7 @@ $$\boxed{\;\mathcal{L}_\text{LDM} = \mathbb{E}_{z_0, \epsilon, t, c}\left[\,\big
 
 with $z_0 = \mathcal{E}(x)$, $z_t = \sqrt{\bar\alpha_t}\, z_0 + \sqrt{1-\bar\alpha_t}\,\epsilon$, and $\tau_\theta(c)$ the text encoder output.
 
-### 2.2　Why $f=8$ is the sweet spot
+### 2.2 Why $f=8$ is the sweet spot
 
 Rombach 2022 Table 8 ablation:
 
@@ -74,7 +74,7 @@ Rombach 2022 Table 8 ablation:
 
 **Key insight**: VAE reconstruction quality is an upper bound — no matter how strong the latent diffusion model is, it cannot produce images the VAE cannot decode. So larger $f$ is not always better; balance "compression ratio" vs "reconstruction ceiling".
 
-### 2.3　VAE's "small KL" detail
+### 2.3 VAE's "small KL" detail
 
 The SD VAE is a **KL-VAE, not a VQ-VAE** — its latent is a **continuous Gaussian** with a tiny KL term (~$10^{-6}$ magnitude), effectively an AE with mild regularization. Rombach 2022 Appendix explains: too strong a KL would collapse the latent to a pure Gaussian, losing structural information.
 
@@ -82,7 +82,7 @@ The SD VAE is a **KL-VAE, not a VQ-VAE** — its latent is a **continuous Gaussi
 
 ## §3 SD 1.x → SDXL → SD3 → FLUX Lineage
 
-### 3.1　SD 1.x / 2.x (Stability AI 2022)
+### 3.1 SD 1.x / 2.x (Stability AI 2022)
 
 - **U-Net 860M parameters**: cross-attention is placed at three downsample levels of latent resolution 64 / 32 / 16 + corresponding upsample blocks + middle block (SD v1 config `attention_resolutions = [4, 2, 1]`, DS=1/2/4 i.e. 64/32/16; the deepest DS=8 i.e. 8×8 downsample/upsample block only has ResBlocks without transformer, but the middle block at 8×8 does have transformer); text comes from CLIP-L (`openai/clip-vit-large-patch14`, 768-d), providing 77 token embeddings
 
@@ -92,7 +92,7 @@ The SD VAE is a **KL-VAE, not a VQ-VAE** — its latent is a **continuous Gaussi
 
 - 2.x switches to OpenCLIP-H/14 (stronger and cleaner license) and fine-tunes at 768²
 
-### 3.2　SDXL (Podell et al. 2024 ICLR)
+### 3.2 SDXL (Podell et al. 2024 ICLR)
 
 Three key upgrades:
 
@@ -106,7 +106,7 @@ Three key upgrades:
 
 > ✅ **Size conditioning training effect** — SDXL Table 1: without size conditioning, the model sees 512² LAION images and treats "low-res feel" as a data prior, producing blurry outputs at 1024² inference; with size conditioning, filling `(1024, 1024)` at inference tells the model "I want 1024 quality", **significantly reducing blur / blocky artifacts**. Crop conditioning analogously fixes LAION's center-crop bias.
 
-### 3.3　SD3 (Esser et al. 2024 ICML)
+### 3.3 SD3 (Esser et al. 2024 ICML)
 
 Two core changes:
 
@@ -131,7 +131,7 @@ Text and image tokens are **concatenated into a single sequence** for joint self
 
 Compared to SD 1.x/SDXL **cross-attention**: image queries unidirectionally read text K/V, **text is never updated**. MM-DiT lets text be updated by image (opening the "image → text" flow); empirically text alignment improves noticeably.
 
-### 3.4　FLUX.1 (Black Forest Labs 2024)
+### 3.4 FLUX.1 (Black Forest Labs 2024)
 
 12B-parameter MM-DiT v2, with the main differences:
 
@@ -146,7 +146,7 @@ Compared to SD 1.x/SDXL **cross-attention**: image queries unidirectionally read
 
 > 💡 **Parallel attention** — Standard transformer block: `y = x + Attn(LN(x)); y = y + MLP(LN(y))`. Parallel block: `y = x + Attn(LN(x)) + MLP(LN(x))`, the two branches computed in parallel and summed. **Benefit**: on GPU, attn and MLP kernels can be overlapped, and weight fusion is cleaner; a slight expressivity loss is typically compensated by scale.
 
-### 3.5　Parallel open-source lineage
+### 3.5 Parallel open-source lineage
 
 - **PixArt-α / Σ** (Chen et al. 2024): DiT-XL/2 + T5 text, emphasizing "training cost only 12% of SDXL" — small but capable.
 
@@ -160,7 +160,7 @@ Compared to SD 1.x/SDXL **cross-attention**: image queries unidirectionally read
 
 ## §4 DiT Architecture and AdaLN-Zero (Must-Know)
 
-### 4.1　DiT block (Peebles & Xie 2023 ICCV)
+### 4.1 DiT block (Peebles & Xie 2023 ICCV)
 
 DiT adapts the ViT block for diffusion: each block is conditioned by $c = \text{embed}(t) + \text{embed}(\text{class})$.
 
@@ -192,7 +192,7 @@ Input tokens x_l (shape [B, N, D]),  condition c (shape [B, D])
    Output x_{l+1}
 ```
 
-### 4.2　AdaLN-Zero derivation ("why is the gate initialized to 0")
+### 4.2 AdaLN-Zero derivation ("why is the gate initialized to 0")
 
 DiT's actual form (Peebles & Xie 2023, Eqn. (5)–(6)): condition $c$ goes through a single MLP that produces $(\beta_1, \gamma_1, \alpha_1, \beta_2, \gamma_2, \alpha_2)$, and the normalization uses **(1 + gamma)** rather than `gamma` directly:
 
@@ -214,7 +214,7 @@ Note that $\gamma, \beta$ themselves have zero gradient at step 0 (their downstr
 
 Compare naive initialization (standard random $\alpha \neq 0$): early blocks already produce large-variance outputs; stacked over 24-32 layers, activations explode and training diverges. AdaLN-Zero is the key design enabling DiT to scale.
 
-### 4.3　Time embedding
+### 4.3 Time embedding
 
 $$\text{TimeEmbed}(t) = \text{MLP}\!\left(\text{SinusoidalEmb}(t)\right),\quad \text{SinusoidalEmb}(t)_{2i} = \sin\!\left(t / 10000^{2i/D}\right)$$
 
@@ -222,7 +222,7 @@ Even/odd positions use sin / cos, similar to Transformer positional encoding. $t
 
 ## §5 SD Inference Loop + CFG (Core Code)
 
-### 5.1　CFG formula
+### 5.1 CFG formula
 
 At training, with probability $p_\text{drop} \approx 0.1$, replace $c$ with null (empty text embedding or zero embedding) so a single network learns both conditional and unconditional branches. At inference:
 
@@ -232,7 +232,7 @@ $s$ is the guidance scale; SD 1.x typically $s \in [5, 12]$; SDXL $s \approx 5$-
 
 **Under v-prediction / RF** the form is identical, replacing $\hat\epsilon$ with $\hat v$.
 
-### 5.2　SD inference loop (core 40 lines)
+### 5.2 SD inference loop (core 40 lines)
 
 ```python
 import torch
@@ -286,7 +286,7 @@ def sd_sample(unet, vae, text_encoder, tokenizer, scheduler,
 
 ## §6 ControlNet and IP-Adapter: Conditioning Extensions
 
-### 6.1　ControlNet architecture (Zhang et al. 2023 ICCV)
+### 6.1 ControlNet architecture (Zhang et al. 2023 ICCV)
 
 **Problem**: injecting edge / depth / pose and other structural conditions into a pretrained SD is too costly from scratch, and full fine-tuning destroys text-to-image capability.
 
@@ -318,7 +318,7 @@ def sd_sample(unet, vae, text_encoder, tokenizer, scheduler,
 
 - **At training**: original SD encoder/decoder are frozen; only trainable copy + zero-conv + hint encoder are trained
 
-### 6.2　Zero-conv gradient derivation (L3 must-ask)
+### 6.2 Zero-conv gradient derivation (L3 must-ask)
 
 Zero-conv layer: $y = W \star x + b$, $W = 0, b = 0$, so $y = 0$; adding to the main skip equals "adding nothing", so forward is identity.
 
@@ -344,7 +344,7 @@ $x_j$ (the zero-conv input, from the trainable copy output) is nonzero, $\partia
 
 > ✅ **Why this is elegant** — naive random initialization of the trainable copy lets an "undertrained copy" contaminate backbone signal early, destroying SD capability (catastrophic forgetting). The zero-conv guarantees a **clean warm start** — gradient flows immediately through zero-conv's own path (one step to break zero), then the trainable copy follows; **decouple first, integrate later**.
 
-### 6.3　Hint encoding + zero-conv (core 50 lines)
+### 6.3 Hint encoding + zero-conv (core 50 lines)
 
 ```python
 import torch
@@ -390,7 +390,7 @@ class ControlNetBlock(nn.Module):
 
 > ⚠️ **Common misconception** — zero-conv is not dropout, not LoRA, not BatchNorm. It's an **initialization strategy**: weight=0 simultaneously achieves "identity forward + nonzero gradient".
 
-### 6.4　T2I-Adapter (Mou et al. 2024) comparison
+### 6.4 T2I-Adapter (Mou et al. 2024) comparison
 
 ControlNet's trainable copy is heavy (~half of SD's parameters). T2I-Adapter's idea is a **pure adapter**:
 
@@ -401,7 +401,7 @@ ControlNet's trainable copy is heavy (~half of SD's parameters). T2I-Adapter's i
 | Quality | Higher (strong structure follow) | Slightly weaker (but adequate) |
 | Inference speed | Slow (dual encoders) | Nearly free |
 
-### 6.5　IP-Adapter (Ye et al. 2023)
+### 6.5 IP-Adapter (Ye et al. 2023)
 
 **IP-Adapter uses a reference image for conditioning, preserving identity / style across generations**. The core is **Decoupled Cross-Attention**:
 
@@ -436,7 +436,7 @@ ControlNet's trainable copy is heavy (~half of SD's parameters). T2I-Adapter's i
 
 Total parameters ~22M (projector ~10M + new K/V projections per layer ~12M total), ~1% of full SD.
 
-### 6.6　Decoupled Cross-Attention (core 45 lines)
+### 6.6 Decoupled Cross-Attention (core 45 lines)
 
 ```python
 import torch
@@ -494,7 +494,7 @@ class DecoupledCrossAttention(nn.Module):
 
 > 💡 **Why decoupled beats concat** — a naive idea is to **concat** image embeddings to text embeddings (variable-length sequence with a single cross-attn). But IP-Adapter Table 4 shows concat significantly degrades text alignment (CLIP-Score drop) — because Q shares the **same softmax** over K_txt and K_img; whichever has more tokens (typically image) hogs attention. Decoupled uses **two independent softmax outputs summed linearly**, with no crowding — the better engineering choice.
 
-### 6.7　InstantID / PuLID / PhotoMaker
+### 6.7 InstantID / PuLID / PhotoMaker
 
 **The goal** for all is single-reference-image identity-preserving text-to-image. Mainstream approaches:
 
@@ -508,7 +508,7 @@ Common thread: **ID-relevant signal** goes through dedicated adapters; **ID-irre
 
 ## §7 Personalization: DreamBooth / Textual Inversion / LoRA / Custom Diffusion
 
-### 7.1　Textual Inversion (Gal et al. 2023 ICLR)
+### 7.1 Textual Inversion (Gal et al. 2023 ICLR)
 
 **Train only one token embedding, leave the model untouched**:
 
@@ -522,7 +522,7 @@ $$e_{S^*}^* = \arg\min_{e} \mathbb{E}_{z, \epsilon, t}\left[\|\epsilon - \epsilo
 
 **Pros**: extremely lightweight, no catastrophic forgetting; **Cons**: limited expressivity (one embedding can't capture complex concepts).
 
-### 7.2　DreamBooth (Ruiz et al. 2023 CVPR)
+### 7.2 DreamBooth (Ruiz et al. 2023 CVPR)
 
 Two core ingredients:
 
@@ -536,7 +536,7 @@ The second term is "class-prior preservation" — use the model's **own generate
 
 > ⚠️ **Failure modes without prior preservation** — (i) **Language drift**: the model shifts the "dog" concept entirely toward the sks-specific shape; (ii) **Concept bleed**: every `dog` prompt produces an sks dog; (iii) **Overfitting**: ~5 training images are memorized, and different prompts produce near-identical outputs. **Production practice**: DreamBooth must use prior preservation or LoRA-DreamBooth (more stable).
 
-### 7.3　LoRA (Hu et al. 2022 ICLR)
+### 7.3 LoRA (Hu et al. 2022 ICLR)
 
 **Core math**: instead of fine-tuning $W \in \mathbb{R}^{d \times k}$ directly, learn a **low-rank delta**:
 
@@ -546,7 +546,7 @@ Typically $A$ is initialized $\mathcal{N}(0, \sigma^2)$, $B$ is initialized to 0
 
 **Parameter savings**: $W$ has $d \cdot k$ params; LoRA has $r(d + k)$. On SD's U-Net cross-attn, one $W_K$ is $D \times d_\text{text}$ (e.g., $1280 \times 2048 = 2.6M$); with $r = 8$, LoRA is $8(1280 + 2048) = 26K$ — **100× fewer**.
 
-### 7.4　LoRA injection into nn.Linear (core 40 lines)
+### 7.4 LoRA injection into nn.Linear (core 40 lines)
 
 ```python
 import torch
@@ -602,11 +602,11 @@ def inject_lora(model, target_module_names=("to_q", "to_k", "to_v"),
 
 > 💡 **LoRA on attention QKV vs MLP** — empirically on SD-class models, **placing LoRA on Q/K/V/O of attention yields more gains than on MLP** (attention is the bottleneck of text-image cross-modal interaction; tuning these directly changes conditioning behavior). For LLMs it's the opposite: MLP carries more knowledge → MoE LoRA also often goes in the FFN. SDXL LoRA default coverage: `to_q`, `to_k`, `to_v`, `to_out.0` + some convs (e.g., `conv1`, `conv2` in ResBlocks).
 
-### 7.5　DreamBooth + LoRA = LoRA-DreamBooth
+### 7.5 DreamBooth + LoRA = LoRA-DreamBooth
 
 In practice **pure DreamBooth is rare** (full-train is too heavy); the mainstream is LoRA-DreamBooth: inject LoRA only into the Q/K/V/O of attention, with prior preservation. Files ~50-200MB, single-card 30 minutes, much more reproducible than pure DreamBooth.
 
-### 7.6　DreamBooth training step (core 35 lines)
+### 7.6 DreamBooth training step (core 35 lines)
 
 ```python
 import torch
@@ -648,7 +648,7 @@ def dreambooth_train_step(unet, vae, text_encoder, scheduler,
     return loss
 ```
 
-### 7.7　HyperDreamBooth / Custom Diffusion comparison
+### 7.7 HyperDreamBooth / Custom Diffusion comparison
 
 - **HyperDreamBooth** (Ruiz et al. 2024): use a hypernetwork to directly predict per-reference-image LoRA weights, enabling **inference-time personalization** (~5 seconds vs DreamBooth's ~10-minute training).
 
@@ -664,7 +664,7 @@ def dreambooth_train_step(unet, vae, text_encoder, scheduler,
 
 ## §8 Image Editing: SDEdit / InstructPix2Pix / Prompt-to-Prompt
 
-### 8.1　SDEdit (Meng et al. 2022 ICLR)
+### 8.1 SDEdit (Meng et al. 2022 ICLR)
 
 **Idea**: image editing = "add partial noise to the input image → reverse back guided by the prompt".
 
@@ -692,7 +692,7 @@ def dreambooth_train_step(unet, vae, text_encoder, scheduler,
 
 - Common range 0.3–0.8 for the right balance
 
-### 8.2　SDEdit core code
+### 8.2 SDEdit core code
 
 ```python
 import torch
@@ -741,7 +741,7 @@ def sdedit_sample(unet, vae, text_encoder, tokenizer, scheduler,
     return ((vae.decode(z).sample.clamp(-1, 1) + 1) / 2)
 ```
 
-### 8.3　InstructPix2Pix (Brooks et al. 2023 CVPR)
+### 8.3 InstructPix2Pix (Brooks et al. 2023 CVPR)
 
 **Instruction-style editing**: "add a hat to the dog". Training data is synthesized via GPT-3 + Prompt-to-Prompt (pairwise (source, instruction, target) tuples), used to fine-tune SD 1.x. Architecture:
 
@@ -751,7 +751,7 @@ def sdedit_sample(unet, vae, text_encoder, tokenizer, scheduler,
 
 $$\hat\epsilon = \hat\epsilon(\emptyset, \emptyset) + s_I [\hat\epsilon(c_I, \emptyset) - \hat\epsilon(\emptyset, \emptyset)] + s_T [\hat\epsilon(c_I, c_T) - \hat\epsilon(c_I, \emptyset)]$$
 
-### 8.4　Prompt-to-Prompt (Hertz et al. 2023 ICLR)
+### 8.4 Prompt-to-Prompt (Hertz et al. 2023 ICLR)
 
 **Training-free editing**: achieves "change words but keep structure" by **manipulating cross-attention maps**.
 
@@ -765,13 +765,13 @@ Suitable for "swap one word", "add adjective", and "reweight emphasis" types of 
 
 ## §9 Distillation: Few-Step Sampling
 
-### 9.1　LCM / LCM-LoRA (Luo et al. 2023)
+### 9.1 LCM / LCM-LoRA (Luo et al. 2023)
 
 **Latent Consistency Model**: distill latent diffusion into a **Consistency Model** (Song et al. 2023), letting a single-step prediction $f_\theta(z_t, t)$ directly yield $z_0$ — compressing 50 steps to 4-8.
 
 **LCM-LoRA**: package this distillation as a **LoRA**. Base SDXL/SDXL-1.0 + a ~200MB LCM-LoRA = 4-step generation. Zero-shot plug-in, **stacks with personalization LoRA**.
 
-### 9.2　SDXL-Turbo: ADD (Sauer et al. 2024 ECCV) / SD3-Turbo: LADD (Sauer et al. 2024)
+### 9.2 SDXL-Turbo: ADD (Sauer et al. 2024 ECCV) / SD3-Turbo: LADD (Sauer et al. 2024)
 
 **SDXL-Turbo = ADD (Adversarial Diffusion Distillation, arXiv 2311.17042 / ECCV 2024)**; **SD3-Turbo = LADD (Latent Adversarial Diffusion Distillation, arXiv 2403.12015)** — two distinct methods. ADD uses a pixel-space vision encoder as discriminator; LADD moves to a latent-space discriminator that scales to the SD3 model.
 
@@ -791,7 +791,7 @@ Suitable for "swap one word", "add adjective", and "reweight emphasis" types of 
 
 ADD is one of the SOTA few-step distillation routes; FLUX schnell is based on similar ideas ("timestep distillation" + adversarial).
 
-### 9.3　DMD / DMD2 / Hyper-SD short table
+### 9.3 DMD / DMD2 / Hyper-SD short table
 
 | Method | Core |
 |---|---|
@@ -816,7 +816,7 @@ ADD is one of the SOTA few-step distillation routes; FLUX schnell is based on si
 
 > ⚠️ **Numbers in this section are rough estimates** — training A100-hours, inference seconds, and peak memory come from community estimates and individual public reports. Accuracy depends on batch size / sequence implementation / optimizer / memory strategy; in interviews, state up front "these are order-of-magnitude estimates, not official figures".
 
-### 11.1　Training side (order-of-magnitude estimates)
+### 11.1 Training side (order-of-magnitude estimates)
 
 | Model | Params | Training data | Training compute (order-of-magnitude) |
 |---|---|---|---|
@@ -825,7 +825,7 @@ ADD is one of the SOTA few-step distillation routes; FLUX schnell is based on si
 | SD3 | 2B / 8B MM-DiT (largest 8B) | internal ~1B | undisclosed (≫ SDXL) |
 | FLUX.1 | 12B MM-DiT | internal | undisclosed (massive) |
 
-### 11.2　Inference side (rough, implementation-dependent)
+### 11.2 Inference side (rough, implementation-dependent)
 
 **SD 1.5 512×512 (native resolution, latent 64×64×4)**:
 
@@ -851,7 +851,7 @@ ADD is one of the SOTA few-step distillation routes; FLUX schnell is based on si
 
 - 28 steps ≈ 12-15 s (A100); H100 ~5-7 s
 
-### 11.3　Memory footprint cheat sheet
+### 11.3 Memory footprint cheat sheet
 
 | Component | Estimate |
 |---|---|
@@ -862,7 +862,7 @@ ADD is one of the SOTA few-step distillation routes; FLUX schnell is based on si
 
 ## §12 Comparisons with Related Methods
 
-### 12.1　Diffusion family vs other generative models
+### 12.1 Diffusion family vs other generative models
 
 | Family | Speed | Quality | Training stability |
 |---|---|---|---|
@@ -872,7 +872,7 @@ ADD is one of the SOTA few-step distillation routes; FLUX schnell is based on si
 | Autoregressive (DALL-E, Parti) | medium (token by token) | medium (DALL-E 1) / high (Parti) | high |
 | Hybrid (Muse) | medium (few-step parallel token) | medium-high | medium |
 
-### 12.2　Internal routes within diffusion
+### 12.2 Internal routes within diffusion
 
 | Route | Representation | Training objective | Representative |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 ---
 name: grant-proposal
-description: "Draft a structured grant proposal from research ideas and literature. Supports KAKENHI (Japan), NSF (US), NSFC (China, including 面上/青年/优青/杰青/海外优青/重点), ERC (EU), DFG (Germany), SNSF (Switzerland), ARC (Australia), NWO (Netherlands), and generic formats. Use when user says \"write grant\", \"grant proposal\", \"申請書\", \"write KAKENHI\", \"科研費\", \"基金申请\", \"写基金\", \"NSF proposal\", or wants to turn research ideas into a funding application."
+description: "Draft a structured grant proposal from research ideas and literature. Supports KAKENHI (Japan), NSF (US), NSFC (General/Young/Excellent/Distinguished/Overseas/Key), ERC (EU), DFG (Germany), SNSF (Switzerland), ARC (Australia), NWO (Netherlands), and generic formats. Use when user says \"write grant\", \"grant proposal\", \"write KAKENHI\", \"NSF proposal\", or wants to turn research ideas into a funding application."
 ---
 
 # Grant Proposal: From Research Ideas to Fundable Application
@@ -43,7 +43,7 @@ Grant proposals argue for **future work** (feasibility + potential), not complet
 
 - **GRANT_TYPE = `KAKENHI`** — Default grant type. Supported: `KAKENHI`, `NSF`, `NSFC`, `ERC`, `DFG`, `SNSF`, `ARC`, `NWO`, `GENERIC`. Override via argument (e.g., `/grant-proposal "topic — NSF"`).
 - **GRANT_SUBTYPE = `auto`** — Sub-type within the grant agency. Examples: KAKENHI `Start-up`/`Wakate`/`Kiban-B`; NSFC `Youth`/`Excellent-Youth`/`Distinguished`/`Overseas`/`Key`; NSF `CAREER`/`CRII`/`Standard`. Auto-detected from argument or defaults to the most common sub-type.
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via a secondary Codex agent for proposal review. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`).
+- **REVIEWER_MODEL** (resolved from `.aris/models.json` / `~/.aris/models.json` via `reviewer_route.py`) — Model used via a secondary Codex agent for proposal review. For `backend=codex`, use an OpenAI model (resolved via `reviewer_route.py` / `models.json`).
 - **OUTPUT_FORMAT = `markdown`** — Output format. Supported: `markdown`, `latex`. LaTeX uses grant-specific templates when available.
 - **MAX_REVIEW_ROUNDS = 2** — Maximum external review-revise cycles before finalizing.
 - **OUTPUT_DIR = `grant-proposal/`** — Directory for generated proposal files.
@@ -58,11 +58,11 @@ Grant proposals argue for **future work** (feasibility + potential), not complet
 
 | Field | Detail |
 |-------|--------|
-| **Sections** | 研究目的 (Research Objective), 研究計画・方法 (Plan & Methods), 準備状況 (Preparation Status), 人権の保護 (Ethics, if applicable) |
-| **Sub-types** | 基盤研究 A/B/C (Kiban), 若手研究 (Wakate), 研究活動スタート支援 (Start-up), 国際共同研究 (International), 学術変革領域 (Transformative), 挑戦的研究 (Challenging), DC1/DC2 (doctoral) |
+| **Sections** | Research Objective, Research Plan & Methods, Preparation Status, Ethics / Human Rights Protection (if applicable) |
+| **Sub-types** | Kiban A/B/C (Scientific Research), Wakate (Early-Career), Research Activity Start-up, International Collaborative, Transformative Research Areas, Challenging Research, DC1/DC2 (Doctoral) |
 | **Language** | Japanese (English technical terms acceptable) |
-| **Review criteria** | 学術的重要性 (academic significance), 独創性 (originality), 研究計画の妥当性 (plan feasibility), 研究遂行能力 (PI capability) |
-| **Cultural norms** | Explicit yearly milestones (Year 1 / Year 2), budget justification integrated into plan, emphasize 社会的意義 (societal significance), concrete expected outputs (papers, datasets), reference KAKEN database for related funded projects |
+| **Review criteria** | Academic significance, originality, plan feasibility, PI capability |
+| **Cultural norms** | Explicit yearly milestones (Year 1 / Year 2), budget justification integrated into plan, emphasize societal significance, concrete expected outputs (papers, datasets), reference KAKEN database for related funded projects |
 
 ### NSF (US)
 
@@ -74,15 +74,15 @@ Grant proposals argue for **future work** (feasibility + potential), not complet
 | **Review criteria** | Intellectual Merit, Broader Impacts |
 | **Cultural norms** | Aim-based structure (Aim 1/2/3), preliminary data strongly expected, broader impacts must be concrete and specific (not generic "benefit society"), Results from Prior Support section |
 
-### NSFC (China — 国家自然科学基金)
+### NSFC (National Natural Science Foundation of China)
 
 | Field | Detail |
 |-------|--------|
-| **Sections** | 立项依据 (Rationale & Significance), 研究内容 (Content), 研究目标 (Objectives), 研究方案 (Plan & Methods), 可行性分析 (Feasibility), 创新性 (Innovation Points), 预期成果 (Expected Outcomes), 研究基础 (PI Foundation & Track Record) |
-| **Sub-types** | 面上项目 (General Program) — emphasis on scientific problem and research accumulation; 青年基金 (Young Scientists Fund) — age ≤35, emphasis on independence and growth potential; 优秀青年基金/优青 (Excellent Young Scientists) — age ≤38, emphasis on outstanding achievements; 杰出青年基金/杰青 (Distinguished Young Scientists) — age ≤45, emphasis on international-leading level; 海外优青 (Overseas Excellent Young Scientists) — emphasis on overseas experience and return contribution plan; 重点项目 (Key Program) — emphasis on systematic in-depth research |
+| **Sections** | Rationale & Significance, Research Content, Objectives, Research Plan & Methods, Feasibility Analysis, Innovation Points, Expected Outcomes, PI Foundation & Track Record |
+| **Sub-types** | General Program — emphasis on scientific problem and research accumulation; Young Scientists Fund — age <=35, emphasis on independence and growth potential; Excellent Young Scientists — age <=38, emphasis on outstanding achievements; Distinguished Young Scientists — age <=45, emphasis on international-leading level; Overseas Excellent Young Scientists — emphasis on overseas experience and return contribution plan; Key Program — emphasis on systematic in-depth research |
 | **Language** | Chinese |
-| **Review criteria** | 科学意义 (scientific significance), 创新性 (innovation), 可行性 (feasibility), 研究队伍 (team qualification) |
-| **Cultural norms** | Heavy emphasis on 国际前沿 (international frontier) positioning, detailed feasibility analysis, explicit citation of applicant's prior publications, 研究基础 section is critical for demonstrating PI capability |
+| **Review criteria** | Scientific significance, innovation, feasibility, team qualification |
+| **Cultural norms** | Heavy emphasis on international-frontier positioning, detailed feasibility analysis, explicit citation of applicant's prior publications, and a strong PI Foundation & Track Record section |
 
 ### ERC (EU — European Research Council)
 
@@ -166,8 +166,8 @@ On completion, set `"status": "completed"`.
 Parse `$ARGUMENTS` to extract:
 
 1. **Research direction/idea** — may reference existing files or be a freeform description
-2. **Grant type** — detect from keywords (e.g., "科研費"→KAKENHI, "NSF"→NSF, "国自然"→NSFC, "基金"→NSFC)
-3. **Grant sub-type** — detect from keywords (e.g., "Start-up", "若手", "青年", "CAREER", "优青", "海外优青")
+2. **Grant type** — detect from keywords (e.g., "KAKENHI"->KAKENHI, "NSF"->NSF, "NSFC"->NSFC, "ERC"->ERC)
+3. **Grant sub-type** — detect from keywords (e.g., "Start-up", "Wakate", "Young", "CAREER", "General", "Key")
 4. **Overrides** — output format, language, review rounds
 
 Then gather context from the project directory:
@@ -299,7 +299,7 @@ Timeline: [timeline]
 ```
 
 **What this does:**
-- GPT-6-Astra xhigh acts as a grant review panelist (not a paper reviewer)
+- the configured reviewer acts as a grant review panelist (not a paper reviewer)
 - Evaluates aims independence, narrative arc, risk identification, timeline realism
 - Identifies the single biggest reviewer concern
 - Provides actionable fixes ranked by severity
@@ -315,7 +315,7 @@ Apply structural feedback before proceeding to drafting.
 - Aim 2: [title] — Risk: MEDIUM
 - Aim 3: [title] — Risk: LOW
 - Timeline: [summary]
-- Reviewer feedback: [key points from GPT-6-Astra]
+- Reviewer feedback: [key points from the reviewer]
 
 Proceed to section drafting? Or adjust the structure?
 ```
@@ -356,9 +356,9 @@ Draft each section according to the grant type template. Write **complete prose*
 
 Grant proposals benefit greatly from clear diagrams. Generate the following figures using SVG or matplotlib (save to `grant-proposal/figures/`):
 
-1. **全体構成図 / Overview Diagram** — Show the relationship between aims (Aim 1 → Aim 2 → Aim 3), shared resources (participants, stimuli, pipeline), and outputs. This is the single most important figure.
-2. **実験パラダイム図 / Experimental Paradigm** — Visual schematic of each paradigm (stimulus timing, conditions, EEG recording).
-3. **年次計画 / Timeline Gantt Chart** — Year-by-year (or H1/H2) milestones with deliverables.
+1. **Overview Diagram** — Show the relationship between aims (Aim 1 → Aim 2 → Aim 3), shared resources (participants, stimuli, pipeline), and outputs. This is the single most important figure.
+2. **Experimental Paradigm Diagram** — Visual schematic of each paradigm (stimulus timing, conditions, EEG recording).
+3. **Timeline Gantt Chart** — Year-by-year (or H1/H2) milestones with deliverables.
 
 For AI-generated publication-quality figures, invoke `/paper-illustration`:
 
@@ -372,9 +372,9 @@ For simpler diagrams (flowcharts, Gantt charts), generate clean SVG or matplotli
 
 ```
 🎨 The following figures would strengthen this proposal:
-1. 全体構成図 / Overview — aims relationship + shared resources
-2. 実験パラダイム図 / Paradigm — stimulus timing + conditions
-3. 年次計画 / Gantt — timeline with milestones
+1. Overview — aims relationship + shared resources
+2. Paradigm — stimulus timing + conditions
+3. Gantt — timeline with milestones
 
 Which should I generate? (e.g., "1 and 3", "all", "skip")
 ```
@@ -384,11 +384,11 @@ Which should I generate? (e.g., "1 and 3", "all", "skip")
 #### Grant-Specific Drafting Guidelines
 
 **KAKENHI:**
-- Write in formal Japanese academic style (である調, not です/ます調)
-- Use 「」for Japanese quotations, bold for emphasis
-- Structure: 研究の学術的背景 → 研究期間内に何をどこまで明らかにするか → 本研究の学術的な特色・独創性
-- Include explicit 年次計画 (yearly plan) with concrete milestones
-- Emphasize 社会的意義 (societal significance)
+- Write in formal academic style appropriate for KAKENHI review panels
+- Use standard academic quotation marks and bold for emphasis
+- Structure: Scientific Background -> What Will Be Clarified Within the Grant Period -> Academic Distinction & Originality
+- Include an explicit yearly plan with concrete milestones
+- Emphasize societal significance
 - Reference related KAKEN-funded projects to show awareness of the field
 
 **NSF:**
@@ -400,10 +400,10 @@ Which should I generate? (e.g., "1 and 3", "all", "skip")
 
 **NSFC:**
 - Write in formal Chinese academic style
-- 立项依据 must position work at 国际前沿 (international frontier)
-- 创新性 section must list numbered innovation points (创新点)
-- 研究基础 must cite PI's own publications (with IF and citations if possible)
-- 可行性分析 must address: technical feasibility, team capability, time feasibility, equipment/conditions
+- Rationale & Significance must position the work at the international frontier
+- Innovation section must list numbered, falsifiable innovation points
+- PI Foundation & Track Record must cite the PI's own publications (with venue and citations if possible)
+- Feasibility Analysis must address: technical feasibility, team capability, time feasibility, and equipment/conditions
 
 **ERC:**
 - Write a compelling "high-risk/high-gain" narrative
@@ -428,7 +428,7 @@ Invoke `/research-review` on the complete draft for grant-type-specific evaluati
 ```
 
 **What this does:**
-- GPT-6-Astra xhigh acts as a grant review panelist
+- the configured reviewer acts as a grant review panelist
 - Scores each section 1-5 using agency-specific criteria
 - Identifies fatal flaws and recommends funding/revisions/rejection
 - Provides ranked action items for improvement
@@ -444,7 +444,7 @@ If `/research-review` is invoked (preferred), it handles the external review int
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     Review this complete [GRANT_TYPE] [GRANT_SUBTYPE] proposal draft.
@@ -555,7 +555,7 @@ Before declaring done:
 - Language: [language]
 - Aims: [N] aims covering [summary]
 - Timeline: [N] years
-- Review score: [summary from GPT-6-Astra]
+- Review score: [summary from the reviewer]
 - Output: grant-proposal/GRANT_PROPOSAL.md
 
 Files saved to grant-proposal/. Please review and customize:
@@ -581,7 +581,7 @@ What would you like to do next?
 - **Aims must be independently valuable.** If Aim 2 fails, Aim 1 and Aim 3 should still produce publishable results.
 - **Preliminary data de-risks.** Include any pilot results, existing datasets, or prior publications that demonstrate feasibility.
 - **Reviewer-facing structure.** Bold key sentences. Use numbered lists for clarity. Make the reviewer's job easy.
-- **Cultural norms matter.** KAKENHI expects 社会的意義; NSF expects Broader Impacts; NSFC expects 国际前沿 positioning. Missing these is a red flag for reviewers.
+- **Cultural norms matter.** KAKENHI expects societal significance; NSF expects Broader Impacts; NSFC expects international-frontier positioning. Missing these is a red flag for reviewers.
 - **Feishu notifications are optional.** If `~/.codex/feishu.json` exists, send `checkpoint` at each phase transition and `pipeline_done` at final output. If absent, skip silently.
 
 ## Parameter Pass-Through
@@ -601,7 +601,7 @@ Parameters can be passed inline with `—` separator. They flow to sub-skills wh
 | `max review rounds` | 2 | External review cycles | — |
 | `sources` | all | Literature sources | → `/research-lit` |
 | `arxiv download` | false | Download arXiv PDFs | → `/research-lit` |
-| `reviewer model` | gpt-6-astra | Codex review model | → reviewer agent |
+| `reviewer model` | `<from models.json>` | Codex review model | → reviewer agent |
 | `auto proceed` | false | Skip checkpoints | — |
 
 ## Composing with Other Skills

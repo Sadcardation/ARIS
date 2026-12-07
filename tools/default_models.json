@@ -1,0 +1,55 @@
+{
+  "comment": "Single repo-level fallback defaults for ARIS tools and MCP servers. Override globally in ~/.aris/models.json (or $ARIS_MODELS_CONFIG) or per-project in .aris/models.json.",
+  "backend_defaults": {
+    "codex": {
+      "model": "gpt-6-astra",
+      "effort_deep": "ultra",
+      "effort_regular": "xhigh"
+    },
+    "antigravity": {
+      "model": "gemini-4-argon-high",
+      "effort": "high"
+    },
+    "antigravity-exec": {
+      "model": "gemini-3.8-flash-high",
+      "effort": "high"
+    },
+    "grok": {
+      "model": "grok-4.7",
+      "effort": "xhigh"
+    },
+    "claude-code": {
+      "model": null,
+      "effort": null
+    },
+    "llm-chat": {
+      "model": "gpt-6.1-sol",
+      "effort": null
+    },
+    "gemini-review-api": {
+      "model": "gemini-3.8-flash",
+      "effort": null
+    },
+    "minimax-chat": {
+      "model": "MiniMax-M3",
+      "effort": null
+    }
+  },
+  "codex_fallback": [
+    {
+      "backend": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "xhigh"
+    },
+    {
+      "backend": "codex",
+      "model": "gpt-5.6-sol",
+      "effort": "xhigh"
+    },
+    {
+      "backend": "codex",
+      "model": "gpt-5.5",
+      "effort": "xhigh"
+    }
+  ]
+}

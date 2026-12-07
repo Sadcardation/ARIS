@@ -14,8 +14,7 @@ description: "Get a deep critical review of research from a fresh Codex agent or
 Get a multi-round critical review of research work from an external LLM with maximum reasoning depth.
 
 ## Constants
-
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via a secondary Codex agent, reasoning effort `ultra` (deep-audit tier). Must be an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`)
+- REVIEWER_MODEL (resolved via `reviewer_route.py`) — Model used via a secondary Codex agent, reasoning effort `ultra` (deep-audit tier). Must be an OpenAI model (resolved via `reviewer_route.py` / `models.json`)
 - **REVIEWER_BACKEND = `codex`** — Default: a fresh Codex reviewer at the deep-audit tier (`ultra`). Resolve `— reviewer:`, project `.aris/reviewer.json`, then this default using `reviewer_route.py` (`--host codex --tier deep`), per [reviewer-backends.md](../shared-references/reviewer-backends.md). Gemini/Antigravity, Grok, and Claude Code use that contract at every call below; legacy `oracle-pro` rules remain in `reviewer-routing.md`.
 
 ## Context: $ARGUMENTS
@@ -40,7 +39,7 @@ the review workspace. The native Codex example uses ultra reasoning:
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: ultra
   message: |
     [Original research question, author claims, specific questions, and primary
@@ -139,7 +138,7 @@ Save a trace for every reviewer call following `../shared-references/review-trac
 
 ## Key Rules
 
-- For the default Codex route, use `model: gpt-6-astra` + `reasoning_effort: ultra` (deep-audit tier; capability fallback per `reviewer-routing.md`, never below `xhigh`). Other selected routes use their resolved model/effort.
+- For the default Codex route, use `model: REVIEWER_MODEL` + `reasoning_effort: ultra` (deep-audit tier; capability fallback per `reviewer-routing.md`, never below `xhigh`). Other selected routes use their resolved model/effort.
 - Provide comprehensive context and primary files in Round 1; require artifact-grounded verification. An unreadable file is missing evidence.
 - Be honest about weaknesses — hiding them leads to worse feedback
 - Push back on criticisms you disagree with, but accept valid ones

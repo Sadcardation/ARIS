@@ -22,7 +22,7 @@
 
 ## §1 Intuition & why distillation is needed
 
-### 1.1　Sampling cost is diffusion's Achilles' heel
+### 1.1 Sampling cost is diffusion's Achilles' heel
 
 | Model / sampler | Typical NFE | 1024² image latency (A100 fp16) |
 |---|---|---|
@@ -36,13 +36,13 @@
 
 **Production typically requires** < 0.5 s (real-time chat) or < 1 s (mobile), and native diffusion is far over budget. Distillation is not an "optional optimization" — it's **a necessary step to deploy diffusion**.
 
-### 1.2　Why naive few-step doesn't work
+### 1.2 Why naive few-step doesn't work
 
 Change 50-step DDIM to 4-step uniform DDIM: the sampler's $\Delta t$ grows large, and **first-order Euler error $O(\Delta t)$ blows up sharply**, with high-frequency details collapsing and visible noise residue. Even with EDM Heun 2nd-order, 4-step typically has FID > 15 and is far from usable. **Root cause**: the teacher's ODE trajectory is curved (VP/VE path), and 4 steps can only approximate it with a coarse polyline.
 
 > 💡 **Core distillation idea** — not changing the sampler, not lowering precision — but **retraining a student** that learns to "jump directly from any $x_t$ to $x_0$" (CM view) or "match the teacher's output distribution" (DMD view) or "produce images that fool the discriminator" (ADD view). The three views correspond to the three major schools.
 
-### 1.3　Distillation vs accelerated samplers: fundamental difference
+### 1.3 Distillation vs accelerated samplers: fundamental difference
 
 | | Accelerated samplers (DDIM / DPM-Solver / Heun) | Distillation (CM / DMD / ADD) |
 |---|---|---|
@@ -53,7 +53,7 @@ Change 50-step DDIM to 4-step uniform DDIM: the sampler's $\Delta t$ grows large
 
 **Complementary relationship**: production pipelines typically follow **"first pick the sampler type → then distill"** — e.g., SD3 uses RF (Euler-friendly) + LADD to distill to 4 steps; FLUX uses RF + LADD-schnell to distill to 1-4 steps.
 
-### 1.4　Convention used throughout
+### 1.4 Convention used throughout
 
 | Symbol | Meaning |
 |---|---|
@@ -71,7 +71,7 @@ Change 50-step DDIM to 4-step uniform DDIM: the sampler's $\Delta t$ grows large
 
 ## §2 Consistency Models family
 
-### 2.1　Consistency Models (CM, Song et al. 2023 ICML, arXiv:2303.01469)
+### 2.1 Consistency Models (CM, Song et al. 2023 ICML, arXiv:2303.01469)
 
 **Core definition**: consistency function $f: (x_t, t) \mapsto x_{\sigma_\min}$ is **self-consistent** along PF-ODE trajectories —
 
@@ -98,7 +98,7 @@ $$\boxed{\;\mathcal{L}_\text{CD}(\theta) = \mathbb{E}\left[\lambda(t_n)\, d\!\Bi
 
 > 💡 **Key difference CD vs CT** — CD (Consistency **Distillation**) uses a pretrained teacher $v_\phi$ to compute $\hat x_{t_n}$; CT (Consistency **Training**) has no teacher and uses $\hat x_{t_n} = x_0 + t_n \epsilon$ (the same noise sample with different noise levels). CD with LPIPS + EMA reaches FID 3.55 on CIFAR-10; CT only reaches 8.7 — until iCT caught up.
 
-### 2.2　Derive the consistency loss from PF-ODE (mandatory derivation)
+### 2.2 Derive the consistency loss from PF-ODE (mandatory derivation)
 
 Consider PF-ODE $\frac{dx}{dt} = v_\phi(x_t, t)$ (teacher). The consistency definition requires self-consistency along trajectories $f_\theta(x_{t+\Delta t}, t+\Delta t) = f_\theta(x_t, t)$. First-order Taylor expansion (along the trajectory):
 
@@ -114,7 +114,7 @@ $$\mathcal{L}_\text{CD} \approx \mathbb{E}\|f_\theta(x_{t_{n+1}}, t_{n+1}) - f_{
 
 > ⚠️ **Can't drop the EMA anchor** — if both sides use $\theta$, the loss degenerates to $\|f_\theta - f_\theta\| = 0$ and **the network gets no signal**. EMA provides a "past self" as supervision, similar to BYOL's collapse-prevention mechanism. The iCT paper (§2.3) proves you can **remove EMA** under suitable noise schedule + pseudo-Huber loss — this is one of iCT's core contributions.
 
-### 2.3　iCT / Improved Techniques (Song-Dhariwal 2023, arXiv:2310.14189)
+### 2.3 iCT / Improved Techniques (Song-Dhariwal 2023, arXiv:2310.14189)
 
 CT (Consistency Training) originally had quality far below CD. iCT improves four things:
 
@@ -133,7 +133,7 @@ CT (Consistency Training) originally had quality far below CD. iCT improves four
 
 **Results**: iCT achieves **1-step FID 2.51 / 2-step FID 2.24** on CIFAR-10 (paper abstract numbers), and **doesn't depend on a teacher** — fully opening the ceiling for from-scratch consistency training.
 
-### 2.4　sCM / TrigFlow (Lu-Song 2024 OpenAI, arXiv:2410.11081)
+### 2.4 sCM / TrigFlow (Lu-Song 2024 OpenAI, arXiv:2410.11081)
 
 **Problem**: discrete-time CM has two big ailments — (i) discretization error (larger $N$ is more accurate but slower) and (ii) various hyperparameters (noise schedule / EMA decay / loss curriculum) that are finicky to tune.
 
@@ -168,7 +168,7 @@ The warmup $r: 0 \to 1$ **only opens the second term**; at $r=0$ the term $-\cos
 
 **Results**: 1.5B parameters, ImageNet 512×512 **2-step FID 1.88**, within 10% of the best diffusion baseline — first time CM hits top-tier numbers at large-scale high-res.
 
-### 2.5　CTM / Consistency Trajectory Models (Kim et al. 2024 ICLR, arXiv:2310.02279)
+### 2.5 CTM / Consistency Trajectory Models (Kim et al. 2024 ICLR, arXiv:2310.02279)
 
 **Problem**: CM can only map $(x_t, t) \to x_{\sigma_\min}$ (trajectory endpoint); cannot jump to intermediate points; step count is fixed.
 
@@ -189,7 +189,7 @@ $$\mathcal{L}_\text{CTM} = \mathbb{E}\Big[d\big(G_\theta(x_t, t, s),\; \text{ODE
 
 **Results**: CIFAR-10 1-step FID 1.73, ImageNet 64 1.92 — SOTA. **Core contribution**: turns step count from "hard-coded" to "runtime selectable".
 
-### 2.6　LCM / Latent Consistency Models (Luo et al. 2023, arXiv:2310.04378)
+### 2.6 LCM / Latent Consistency Models (Luo et al. 2023, arXiv:2310.04378)
 
 **LCM = CM on latent diffusion** (SD 1.5 / SDXL). Three improvements:
 
@@ -199,7 +199,7 @@ $$\mathcal{L}_\text{CTM} = \mathbb{E}\Big[d\big(G_\theta(x_t, t, s),\; \text{ODE
 
 **Results**: 4-step SD-XL generation, FID close to 50-step SDXL (same base model).
 
-### 2.7　LCM-LoRA (Luo et al. 2023, arXiv:2311.05556)
+### 2.7 LCM-LoRA (Luo et al. 2023, arXiv:2311.05556)
 
 **Core idea**: the LCM-trained "weight difference" $\Delta \theta = \theta_\text{LCM} - \theta_\text{SD}$ can be parametrized as a LoRA —
 
@@ -209,7 +209,7 @@ Only train $A, B$ (~22M params / SDXL); merge as $W' = W + \alpha B A$.
 
 > ✅ **Ecosystem value of LCM-LoRA** — the SD 1.5 / SDXL ecosystem has tens of thousands of fine-tuned models (DreamShaper / RealisticVision / various character LoRAs). LCM-LoRA **doesn't require retraining each base model**; users just attach LCM-LoRA + their own LoRA and generate in 4 steps. This is why LCM is far more ubiquitous in production than DMD/ADD.
 
-### 2.8　TCD / Trajectory Consistency Distillation (Zheng et al. 2024, arXiv:2402.19159)
+### 2.8 TCD / Trajectory Consistency Distillation (Zheng et al. 2024, arXiv:2402.19159)
 
 **TCD = LCM + trajectory-aware** improvements. Two main contributions:
 
@@ -218,7 +218,7 @@ Only train $A, B$ (~22M params / SDXL); merge as $W' = W + \alpha B A$.
 
 **Practical effect**: low-NFE (4 step) quality is higher than LCM; **at high NFE (8+ step) it's even more detailed than the teacher itself** (the stochastic sampling adds expressivity).
 
-### 2.9　rCM / Score-Regularized Continuous-Time CM (2025, arXiv:2510.08431)
+### 2.9 rCM / Score-Regularized Continuous-Time CM (2025, arXiv:2510.08431)
 
 > 📍 **One of the latest CM works at the time of writing (2025-2026)** — rCM = "Score-Regularized Continuous-Time Consistency Model", arXiv:2510.08431 verified.
 
@@ -230,7 +230,7 @@ Only train $A, B$ (~22M params / SDXL); merge as $W' = W + \alpha B A$.
 
 ## §3 Distribution Matching Distillation (DMD family)
 
-### 3.1　DMD core: reverse-KL via score gap (Yin et al. 2024 CVPR, arXiv:2311.18828)
+### 3.1 DMD core: reverse-KL via score gap (Yin et al. 2024 CVPR, arXiv:2311.18828)
 
 **Problem view**: student $G_\theta$ maps noise directly to image; we want its **output distribution $p_\text{fake}$ to match the teacher distribution $p_\text{real}$**. Directly optimize the gradient of $\text{KL}(p_\text{fake} \| p_\text{real})$ —
 
@@ -251,7 +251,7 @@ $$
 
 where $x_t = \alpha_t G_\theta(z) + \sigma_t \epsilon$. **Auxiliary regression loss**: DMD v1 also adds $\mathbb{E}\|G_\theta(z) - \text{ODE-solver}^\text{teacher}(z)\|^2$ (teacher-pair supervision) to keep the student from drifting — but this requires pre-generating a large pool of teacher pairs, **expensive and mode-limited**; DMD2 drops this term.
 
-### 3.2　Deriving the DMD gradient from reverse-KL (mandatory derivation)
+### 3.2 Deriving the DMD gradient from reverse-KL (mandatory derivation)
 
 Let student $G_\theta(z) \mapsto x$ with $z \sim \mathcal{N}(0, I)$. The fake distribution is $p_\text{fake}^\theta(x) = G_\theta \# \mathcal{N}(0, I)$ (push-forward).
 
@@ -273,7 +273,7 @@ $$\nabla_\theta \text{KL} = -\mathbb{E}_z\!\left[(\nabla_x \log p_\text{real} - 
 
 > 💡 **DMD vs CM fundamental difference** — CM is **trajectory matching** (make the student reproduce the teacher ODE solution); DMD is **distribution matching** (make the two distributions have equal scores everywhere). **CM requires step alignment (noise schedules align), DMD does not** — DMD's student can be any differentiable generator architecture.
 
-### 3.3　DMD2 (Yin et al. 2024 NeurIPS, arXiv:2405.14867)
+### 3.3 DMD2 (Yin et al. 2024 NeurIPS, arXiv:2405.14867)
 
 **Four improvements**:
 
@@ -296,7 +296,7 @@ $$\mathcal{L}_D = \mathbb{E}_{x \sim p_\text{data}, t}\!\left[\text{softplus}(-D
 
 **Results**: ImageNet 64 1-step FID **1.28** (DMD v1 was 2.62), **the first time one-step diffusion surpassed GANs**. Production: DMD2-SDXL produces 1-step 1024×1024 megapixel images.
 
-### 3.4　Statistical-physics intuition for the score gap
+### 3.4 Statistical-physics intuition for the score gap
 
 The reverse-KL "score gap" $s_\text{real} - s_\text{fake}$ physically corresponds to the **force difference between two Gibbs distributions** —
 
@@ -306,7 +306,7 @@ Treating the student as a particle, $s_\text{real} - s_\text{fake}$ is the "forc
 
 ## §4 Adversarial Distillation (ADD / LADD family)
 
-### 4.1　ADD / SDXL-Turbo (Sauer et al. 2023, arXiv:2311.17042)
+### 4.1 ADD / SDXL-Turbo (Sauer et al. 2023, arXiv:2311.17042)
 
 **Stability AI 2023.11, making SDXL produce 512² images in 1 step**. Two supervisions:
 
@@ -325,7 +325,7 @@ $$\boxed{\;\mathcal{L}_\text{ADD} = \mathcal{L}_\text{adv}^G(\theta, \psi) + \la
 
 **Results**: SDXL-Turbo at **512×512** does 1-step in ~100ms/image (A100), CLIP score on par with 4-step SDXL; at **1024×1024** quality is limited on SDXL-Turbo and addressed by later **LADD / SD3-Turbo / Lightning**.
 
-### 4.2　LADD / SD3-Turbo (Sauer et al. 2024, arXiv:2403.12015)
+### 4.2 LADD / SD3-Turbo (Sauer et al. 2024, arXiv:2403.12015)
 
 **Problem**: ADD computes distill loss in pixel space and uses DINOv2 D — unfriendly to **high resolution (1024+) and latent diffusion**; pixel decoding is expensive and DINOv2's input resolution is limited to 224 / 518.
 
@@ -345,7 +345,7 @@ $$\boxed{\;\mathcal{L}_\text{ADD} = \mathcal{L}_\text{adv}^G(\theta, \psi) + \la
 - **SD3-Turbo** = SD3 8B + LADD → 4-step 1024² rivals multi-step SD3
 - **FLUX.1-schnell** = FLUX 12B + LADD → 1-4 step 1024² generation (Apache 2.0 open source)
 
-### 4.3　SDXL-Lightning (Lin et al. 2024, arXiv:2402.13929)
+### 4.3 SDXL-Lightning (Lin et al. 2024, arXiv:2402.13929)
 
 ByteDance's open-source SDXL distillation, with **progressive + adversarial** two-pronged design:
 
@@ -355,7 +355,7 @@ ByteDance's open-source SDXL distillation, with **progressive + adversarial** tw
 
 **Results**: SDXL 1024² selectable at 1-step / 2-step / 4-step, **open-source LoRA form** (similar to LCM-LoRA), ecosystem-friendly.
 
-### 4.4　ADD/LADD/Lightning comparison
+### 4.4 ADD/LADD/Lightning comparison
 
 | Method | Discriminator | Distill loss | Application | 1-step quality |
 |---|---|---|---|---|
@@ -368,7 +368,7 @@ ByteDance's open-source SDXL distillation, with **progressive + adversarial** tw
 
 ## §5 Flow / Rectified Flow distillation
 
-### 5.1　Rectified Flow + Reflow route (Liu et al. 2022, arXiv:2209.03003)
+### 5.1 Rectified Flow + Reflow route (Liu et al. 2022, arXiv:2209.03003)
 
 **Rectified Flow path**: $x_t = (1-t) x_0 + t\, x_1$, $x_0 \sim \mathcal{N}(0, I)$ (noise side), $x_1 \sim p_\text{data}$, target $u_t = x_1 - x_0$ (**constant vector**).
 
@@ -384,7 +384,7 @@ Consider the transport cost $\mathbb{E}[\|x_1 - x_0\|^2]$ as coupling. Independe
 
 **InstaFlow (2023, arXiv:2309.06380)**: the first to apply reflow to SD, 1-step generation FID 23.3 (512²).
 
-### 5.2　The "straight-line" limit of reflow
+### 5.2 The "straight-line" limit of reflow
 
 **Ideal limit**: if reflow converges to fully straight, then $v_\theta(t, x) = v_\theta(x)$ (independent of $t$), and 1-step Euler suffices —
 
@@ -392,7 +392,7 @@ $$x_1 = x_0 + 1 \cdot v_\theta(x_0)$$
 
 **In practice**: 1-2 rounds of reflow already make trajectories straight enough to support 4-step Euler matching 50-step quality; full 1-step requires more reflow + adversarial fine-tuning (like SD3-Turbo / FLUX-schnell).
 
-### 5.3　SD3-Turbo / FLUX-schnell = RF + LADD
+### 5.3 SD3-Turbo / FLUX-schnell = RF + LADD
 
 The actual production stack:
 
@@ -407,7 +407,7 @@ SD3-Turbo / FLUX-schnell (1-4 step 1024²)
 
 **Not pure reflow** — LADD provides adversarial fidelity, more stable than pure reflow for high-res production.
 
-### 5.4　Flow-OPD (arXiv:2605.08063, 2026) — **out-of-scope sidebar**
+### 5.4 Flow-OPD (arXiv:2605.08063, 2026) — **out-of-scope sidebar**
 
 > 📍 **Scope clarification** — Flow-OPD's main contribution is **multi-reward RL alignment + on-policy specialist distillation**, **not** few-step inference distillation. It appears here because its name contains "Distillation" and it involves flow models; but the core thread of §2-§4 (CM/DMD/ADD compressing 50 steps to 1-4) differs from Flow-OPD's RL-alignment objective.
 >
@@ -423,7 +423,7 @@ with task-aware weighting $w_k$; this is only a structural sketch — **do not c
 
 **Paper-reported results**: based on SD 3.5 Medium, GenEval 63 → 92, OCR 59 → 94 (see paper Table for details).
 
-### 5.5　Rectified Diffusion / follow-up work
+### 5.5 Rectified Diffusion / follow-up work
 
 > 📍 **Brief mention of related work outside main scope, Rectified Diffusion (arXiv:2410.07303)**
 
@@ -431,7 +431,7 @@ Follow-up work (e.g., Rectified Diffusion) challenges whether straightness is ne
 
 ## §6 CFG distillation
 
-### 6.1　Why CFG must be distilled separately
+### 6.1 Why CFG must be distilled separately
 
 CFG inference:
 
@@ -439,7 +439,7 @@ $$\tilde\epsilon(x, c) = (1 + w) \epsilon_\theta(x, c) - w\, \epsilon_\theta(x, 
 
 **Two forwards per step** (conditional + unconditional), doubling latency. So production CFG-aware models need to **distill CFG into a single forward**.
 
-### 6.2　Guidance Distillation (Meng et al. 2023 CVPR, arXiv:2210.03142)
+### 6.2 Guidance Distillation (Meng et al. 2023 CVPR, arXiv:2210.03142)
 
 **Stage 1 — Guidance distillation**: train a student $\tilde\epsilon_\theta(x, c, w)$ that takes **guidance scale $w$ as an extra condition**, directly outputting the post-CFG score:
 
@@ -451,7 +451,7 @@ where $\tilde\epsilon^*$ is the CFG output obtained by the teacher's two explici
 
 **LCM's CFG-aware design** is inherited from this — feeding $w$ as a condition is the key to LCM-LoRA.
 
-### 6.3　Step-distillation vs trajectory-distillation differences
+### 6.3 Step-distillation vs trajectory-distillation differences
 
 | | Step-distillation (Salimans-Ho 2022) | Trajectory-distillation (CM/CTM) |
 |---|---|---|
@@ -465,7 +465,7 @@ where $\tilde\epsilon^*$ is the CFG output obtained by the teacher's two explici
 
 ## §7 From-scratch PyTorch code
 
-### 7.1　Code 1: Consistency Distillation Loss (CD, base CM)
+### 7.1 Code 1: Consistency Distillation Loss (CD, base CM)
 
 ```python
 import torch
@@ -534,7 +534,7 @@ def update_ema(ema_model, model, decay=0.9999):
             p_ema.data.mul_(decay).add_(p.data, alpha=1 - decay)
 ```
 
-### 7.2　Code 2: iCT (no EMA + Pseudo-Huber + Lognormal + Curriculum)
+### 7.2 Code 2: iCT (no EMA + Pseudo-Huber + Lognormal + Curriculum)
 
 ```python
 def pseudo_huber(a, b, c=0.00054):
@@ -590,7 +590,7 @@ def ict_loss(student, x_0, step, total_steps):
     return loss
 ```
 
-### 7.3　Code 3: sCM Continuous-Time Loss (TrigFlow)
+### 7.3 Code 3: sCM Continuous-Time Loss (TrigFlow)
 
 ```python
 import torch.func as tfunc
@@ -658,7 +658,7 @@ def scm_loss(F_net, x_0, sigma_data=0.5, r_warmup=0.5):
     return loss
 ```
 
-### 7.4　Code 4: DMD Loss (Distribution Matching via Score Gap)
+### 7.4 Code 4: DMD Loss (Distribution Matching via Score Gap)
 
 ```python
 class DMDTrainer:
@@ -737,7 +737,7 @@ class DMDTrainer:
         return loss_G.item(), loss_f.item()
 ```
 
-### 7.5　Code 5: DMD2 Loss (drop regression + GAN + multi-step)
+### 7.5 Code 5: DMD2 Loss (drop regression + GAN + multi-step)
 
 ```python
 class DMD2Trainer(DMDTrainer):
@@ -863,7 +863,7 @@ class DMD2Trainer(DMDTrainer):
         return F.softplus(-d_real).mean() + F.softplus(d_fake).mean()
 ```
 
-### 7.6　Code 6: ADD (Adversarial Diffusion Distillation, SDXL-Turbo style)
+### 7.6 Code 6: ADD (Adversarial Diffusion Distillation, SDXL-Turbo style)
 
 ```python
 import torchvision  # for DINOv2 backbone
@@ -947,7 +947,7 @@ class ADDTrainer:
         return loss_G.item(), loss_D.item()
 ```
 
-### 7.7　Code 7: LCM-LoRA attached to SDXL
+### 7.7 Code 7: LCM-LoRA attached to SDXL
 
 ```python
 # Assume a diffusers-style SDXL pipeline is available
@@ -984,7 +984,7 @@ images = pipe(
 ).images
 ```
 
-### 7.8　Code 8: Reflow (Rectified Flow distillation)
+### 7.8 Code 8: Reflow (Rectified Flow distillation)
 
 ```python
 @torch.no_grad()
@@ -1052,7 +1052,7 @@ def train_with_reflow(v_net, data_loader, num_reflow_rounds=2, device='cuda'):
 
 ## §8 Production Landscape
 
-### 8.1　Mainstream production few-step models list (2024-2026)
+### 8.1 Mainstream production few-step models list (2024-2026)
 
 | Model | Distillation method | Base | Step | Resolution | Open source |
 |---|---|---|---|---|---|
@@ -1068,7 +1068,7 @@ def train_with_reflow(v_net, data_loader, num_reflow_rounds=2, device='cuda'):
 
 > ⚠️ **"Open source" ✅ doesn't mean fully commercially usable** — SDXL-Turbo had a non-commercial early license; FLUX-schnell Apache 2.0 is commercial-OK but FLUX-pro (teacher) is closed-source. Always check the license before production deployment.
 
-### 8.2　Video Distillation status
+### 8.2 Video Distillation status
 
 Video diffusion distillation only started in 2024-2025:
 
@@ -1079,7 +1079,7 @@ Video diffusion distillation only started in 2024-2025:
 
 > 💡 **Difficulty of video distillation** — for static images D looks at single frames; for video D must look at **temporal coherence** — one approach is D taking a video clip as input (3D conv backbone), another is single-frame D + flow-consistency loss combined. Far less engineering experience than image distillation.
 
-### 8.3　Deployment cheat sheet
+### 8.3 Deployment cheat sheet
 
 | Scenario | Recommendation | Reason |
 |---|---|---|
@@ -1091,7 +1091,7 @@ Video diffusion distillation only started in 2024-2025:
 
 ## §9 Failure modes & selection decisions
 
-### 9.1　Common failure modes
+### 9.1 Common failure modes
 
 | Phenomenon | Possible cause | Countermeasure |
 |---|---|---|
@@ -1103,7 +1103,7 @@ Video diffusion distillation only started in 2024-2025:
 | **Wrong pseudo-Huber c** | too small → L1 dominates (non-smooth); too large → degenerates to L2 | iCT paper $c = 0.00054$ (CIFAR), $c \propto \sqrt{D}$ (D=dim) |
 | **JVP NaN** (sCM) | warmup ratio $r$ rises too fast | NCS warmup: $r=0$ for first ~5% steps, then gradually increase |
 
-### 9.2　Selection decision tree
+### 9.2 Selection decision tree
 
 ```
 Q1: What's the base model?
@@ -1126,7 +1126,7 @@ Q4: Does it need diversity?
   └─ Low (fixed prompt) → ADD / Lightning suffice
 ```
 
-### 9.3　Evaluation metrics
+### 9.3 Evaluation metrics
 
 - **FID** (Fréchet Inception Distance): standard image quality + diversity metric; lower is better
 - **CLIP Score** / **CLIPSim**: text-image alignment

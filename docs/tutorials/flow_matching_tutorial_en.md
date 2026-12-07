@@ -51,7 +51,7 @@ Compared to diffusion:
 
 ## §2 Flow Matching Loss
 
-### 2.1　Marginal Flow Matching (theoretical form)
+### 2.1 Marginal Flow Matching (theoretical form)
 
 If we knew $u_t$ (the marginal vector field), we could just regress against it:
 
@@ -59,7 +59,7 @@ $$\mathcal{L}_\text{FM}(\theta) = \mathbb{E}_{t \sim \mathcal{U}[0,1],\; x \sim 
 
 **Problem**: $u_t(x)$ is a marginal obtained by integrating (weighted) all conditional paths — **not directly sampleable**.
 
-### 2.2　Conditional Flow Matching (the practical training objective)
+### 2.2 Conditional Flow Matching (the practical training objective)
 
 Introduce a **conditioning variable** $z$ (e.g. $z = x_1$, or $z = (x_0, x_1)$). Pick a conditional path $p_t(x | z)$ and conditional vector field $u_t(x | z)$ such that marginalizing over $z$ recovers the desired marginal:
 
@@ -71,7 +71,7 @@ $$\boxed{\;\mathcal{L}_\text{CFM}(\theta) = \mathbb{E}_{t,\; z \sim q,\; x \sim 
 
 Each term is **sampleable and computable**. $x \sim p_t(\cdot|z)$ is usually closed-form sampleable (e.g. linear interpolation below).
 
-### 2.3　Key theorem (Lipman et al. 2023, Theorem 2)
+### 2.3 Key theorem (Lipman et al. 2023, Theorem 2)
 
 > ✅ **Gradient equivalence theorem** — under appropriate regularity of $p_t$ and $u_t$, and $p_t > 0$:
 $$\nabla_\theta \mathcal{L}_\text{FM}(\theta) = \nabla_\theta \mathcal{L}_\text{CFM}(\theta)$$
@@ -91,7 +91,7 @@ Let $z = (x_0, x_1)$, $x_0 \sim p_0$, $x_1 \sim p_1$. The conditional path $p_t(
 | **VP cosine** | $\cos\!\left(\frac{\pi t}{2}\right) x_0 + \sin\!\left(\frac{\pi t}{2}\right) x_1$ | $-\frac{\pi}{2}\sin\!\frac{\pi t}{2}\, x_0 + \frac{\pi}{2}\cos\!\frac{\pi t}{2}\, x_1$ | Same family as DDPM cosine schedule (under restrictions) |
 | **VE** | $x_1 + \sigma(1{-}t)\, x_0$, $\sigma$ increasing | $-\sigma'(1{-}t)\, x_0$ | Same family as SMLD/EDM (prior variance must match $\sigma_{\max}^2$) |
 
-### 3.1　Rectified Flow: simplest, most stable, most widely used
+### 3.1 Rectified Flow: simplest, most stable, most widely used
 
 Linear interpolation: $x_t = (1-t) x_0 + t\, x_1$, so $\dot{x}_t = x_1 - x_0$ is **constant** (does not depend on $t$).
 
@@ -103,7 +103,7 @@ The name "OT-CFM" comes from: if $(x_0, x_1)$ is the optimal transport coupling 
 
 > ✅ **Reflow: Rectified Flow's killer feature** — use the learned $v_\theta$ to regenerate $(x_0, x_1)$ pairs (run the ODE from $x_0$ to obtain the corresponding $x_1$), then **train again**. The new trajectories are straighter, and **few-step sampling quality improves dramatically**, enabling 1-step / 2-step generation (InstaFlow et al.).
 
-### 3.2　VP path (same family as DDPM)
+### 3.2 VP path (same family as DDPM)
 
 With $\sigma(t) = \cos\!\frac{\pi t}{2}$ (noise coefficient) and $\alpha(t) = \sin\!\frac{\pi t}{2}$ (data coefficient), satisfying $\sigma^2 + \alpha^2 = 1$ (variance preserving):
 
@@ -113,7 +113,7 @@ Boundaries: $x_t = x_0$ (noise) at $t=0$, $x_t = x_1$ (data) at $t=1$.
 
 This path and DDPM's cosine schedule belong to **the same Gaussian-path family** (continuous limit + time reversal). But strictly speaking they are not "exactly equivalent" — DDPM (Nichol-Dhariwal) has details like $s=0.008$ offset, and DDPM uses the forward-noising convention ($t=0$ is data) while FM uses the reverse ($t=0$ is noise).
 
-### 3.3　VE path (same family as SMLD/EDM)
+### 3.3 VE path (same family as SMLD/EDM)
 
 Following Lipman et al. 2023's conditional VE path:
 
@@ -129,7 +129,7 @@ Boundaries: $x_t \approx x_1 + \sigma_\max\, x_0$ at $t=0$ (noise-dominated), $x
 
 ## §4 Training code framework (PyTorch)
 
-### 4.1　Probability Path abstraction
+### 4.1 Probability Path abstraction
 
 ```python
 import math
@@ -194,7 +194,7 @@ def ve_path(sigma_min: float = 0.01, sigma_max: float = 50.0) -> FlowPath:
     return FlowPath("ve", sample_xt, target_ut)
 ```
 
-### 4.2　Vector field network (pedagogical MLP; production uses U-Net / DiT)
+### 4.2 Vector field network (pedagogical MLP; production uses U-Net / DiT)
 
 ```python
 class SinusoidalTimeEmbed(nn.Module):
@@ -230,7 +230,7 @@ class VectorFieldMLP(nn.Module):
         return self.net(torch.cat([x, self.t_embed(t)], dim=-1))
 ```
 
-### 4.3　CFM Loss
+### 4.3 CFM Loss
 
 ```python
 def cfm_loss(
@@ -269,7 +269,7 @@ def cfm_loss(
     return loss
 ```
 
-### 4.4　Minimal training loop
+### 4.4 Minimal training loop
 
 ```python
 def train_flow_matching(
@@ -391,7 +391,7 @@ This ODE has the same marginal distribution $p_t$ as the SDE at every time.
 $$v_\theta(t, x) = f(x, t) - \tfrac{1}{2} g^2(t)\, s_\theta(t, x)$$
 So under VP/VE paths, FM can be viewed as a score matching equivalent in the ODE viewpoint. **But this fails for Rectified Flow / OT-CFM** (no standard SDE correspondence), where FM is more general vector-field regression.
 
-### 6.1　Velocity ↔ Score ↔ Noise prediction interconversion (must know)
+### 6.1 Velocity ↔ Score ↔ Noise prediction interconversion (must know)
 
 Under VP/VE paths, assuming $x_t = \alpha(t) x_1 + \sigma(t) x_0$ (with $x_0 \sim \mathcal{N}(0, I)$ as the noise direction), the three main prediction targets are linearly interconvertible:
 
@@ -410,7 +410,7 @@ $$s_\theta(t, x_t) = -\epsilon_\theta(t, x_t) / \sigma(t)$$
 
 This is why DDPM (learning $\epsilon$) and score-based (learning $\nabla \log p_t$) are **equivalent parameterizations**. Flow matching learning $v = \alpha' x_1 + \sigma' x_0$ is one such choice, and under RF (linear) it degenerates to $v = x_1 - x_0$.
 
-### 6.2　Correspondence between FM paths and diffusion
+### 6.2 Correspondence between FM paths and diffusion
 
 | FM Path | Equivalent diffusion / SDE | Typical noise schedule |
 | --- | --- | --- |
@@ -419,7 +419,7 @@ This is why DDPM (learning $\epsilon$) and score-based (learning $\nabla \log p_
 | VE | SMLD / EDM | $\sigma_t \in [\sigma_\min, \sigma_\max]$ log-linear |
 | Rectified Flow | No standard non-zero-diffusion noising SDE (except degenerate cases) | Path is a straight line, the "shortest" path |
 
-### 6.3　Why Rectified Flow training / sampling is relatively "stable"
+### 6.3 Why Rectified Flow training / sampling is relatively "stable"
 
 - **Constant target**: $u_t = x_1 - x_0$ does not explicitly depend on $t$ (given $x_0, x_1$), making it numerically easy to fit
 
@@ -431,7 +431,7 @@ This is why DDPM (learning $\epsilon$) and score-based (learning $\nabla \log p_
 
 ## §7 Advanced topics
 
-### 7.1　Reflow (Liu et al. 2022, ICLR)
+### 7.1 Reflow (Liu et al. 2022, ICLR)
 
 The reason Rectified Flow enables few-step generation is the **reflow algorithm**:
 
@@ -445,7 +445,7 @@ The reason Rectified Flow enables few-step generation is the **reflow algorithm*
 
 "Trajectories become straighter" is intuition + empirical observation; the rigorous theorem is monotonicity of transport cost. In practice 1-2 reflow passes make 4-step quality match 50-step (InstaFlow / SD3-Turbo / Flux-Schnell). The limit: completely straight → 1-step generation ($x_1 = x_0 + v_\theta(0, x_0)$).
 
-### 7.2　Conditional Flow Matching (CFG)
+### 7.2 Conditional Flow Matching (CFG)
 
 For conditional generation (e.g. text-to-image), the model takes an extra condition $c$:
 
@@ -459,7 +459,7 @@ $$v_\text{CFG}(t, x, c) = v_\theta(t, x, \emptyset) + s \cdot \left[v_\theta(t, 
 
 $s$ is the guidance scale (typically 1.5-7.5). $s > 1$ amplifies the conditional signal, improving text alignment but reducing diversity.
 
-### 7.3　Logit-normal $t$ (SD3 default)
+### 7.3 Logit-normal $t$ (SD3 default)
 
 SD3 (Esser et al. 2024) finds that **$t \sim \mathcal{U}[0, 1]$ is not optimal**. The middle region ($t \approx 0.5$) has the most difficult target noise-signal ratio. Replace with:
 

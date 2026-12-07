@@ -18,7 +18,7 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, mcp__antigravity__antigra
 > to reviewer-bearing children. Generation workers are unchanged.
 
 
-You are now in **interactive watch** / 交互式训练监控模式.
+You are now in **interactive watch** mode (interactive training monitor).
 
 Keep the current session open and report directly in the current terminal. The user is watching this terminal for updates. By default, run a training health check every 30 minutes, output a concise but complete analysis report after each check, state the next check time, then continue monitoring.
 

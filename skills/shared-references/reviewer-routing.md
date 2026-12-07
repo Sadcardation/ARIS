@@ -4,7 +4,7 @@
 
 The selectable-reviewer contract is authoritative in
 [reviewer-backends.md](reviewer-backends.md): resolve **invocation directive →
-`.aris/reviewer.json` → host default** with `reviewer_route.py`. It supplies the
+`.aris/models.json` / `.aris/reviewer.json` → `~/.aris/models.json` / `~/.aris/reviewer.json` → host default** with `reviewer_route.py`. When `models.json` defines `reviewer_deep`, `reviewer_regular`, or `reviewer_fallback`, those values supersede the built-in `REVIEWER_MODEL` default and fallback chain below. It supplies the
 Antigravity, Grok and local Claude Code protocols, session rules, and acceptance
 requirements. The defaults and legacy routes below apply after that selection.
 A project or invocation choice takes precedence over Copilot host detection.
@@ -15,7 +15,7 @@ depends on the skill and execution environment:
 | Skill | Default backend | Opt-in override |
 |-------|----------------|-----------------|
 | `/auto-review-loop` | **`copilot-native`** when the marker protocol binds the current Copilot CLI root session; otherwise **`codex`** | `codex` / `antigravity` (`gemini`) / `grok` / `claude-code` (`claude`, `claude-review`), plus the legacy routes below; `copilot` retains the custom-agent drive mode |
-| All other reviewer skills | **Codex MCP** (`mcp__codex__codex`), model **`gpt-6-astra`** | `antigravity` / `grok` / `claude-code`, plus `oracle-pro` / `agy` / `manual` |
+| All other reviewer skills | **Codex MCP** (`mcp__codex__codex`), the configured **`REVIEWER_MODEL`** | `antigravity` / `grok` / `claude-code`, plus `oracle-pro` / `agy` / `manual` |
 
 When neither invocation nor project selects a reviewer, `/auto-review-loop` first attempts the
 [native marker protocol](#copilot-cli-native-rubber-duck-default-for-auto-review-loop).
@@ -26,7 +26,7 @@ challenge cannot bind, so the pre-existing Codex default remains unchanged.
 
 Inside a bound Copilot session, the default is the built-in `rubber-duck`
 subagent. Copilot chooses its complementary model dynamically; ARIS never pins
-GPT-5.4 or any other fixed reviewer model. A native verdict may stop the loop
+a fixed model or any other fixed reviewer model. A native verdict may stop the loop
 only when `copilot_native_evidence.py` revalidates one successful nonce-bound
 subagent lifecycle and the host-reported executor/reviewer models are known,
 different families. Missing, unknown, same-family, malformed, or stale evidence
@@ -37,7 +37,7 @@ See the [native Copilot section](#copilot-cli-native-rubber-duck-default-for-aut
 
 ### Codex MCP Tiered Reasoning-Effort Policy
 
-When Codex MCP is the resolved backend (the Claude Code host default outside the bound Copilot case), model **`gpt-6-astra`** (GPT-6-Astra) is used with a **two-tier reasoning-effort policy** (since 2026-07-10; `ultra`/`max` need codex-cli ≥ 0.144.1):
+When Codex MCP is the resolved backend (the Claude Code host default outside the bound Copilot case), the configured **`REVIEWER_MODEL`** (resolved via `reviewer_route.py`) is used with a **two-tier reasoning-effort policy** (since 2026-07-10; `ultra`/`max` need codex-cli ≥ 0.144.1):
 
 | Tier | `model_reasoning_effort` | Which calls |
 |------|--------------------------|-------------|
@@ -52,12 +52,12 @@ When Codex MCP is the resolved backend (the Claude Code host default outside the
 
 ### Codex capability fallback (new reviewer sessions only)
 
-Resolve the reviewer pair on the **first new Codex session of each tier** in a run, then reuse that resolved pair for later sessions of the same tier. Try the declared pair first (`gpt-6-astra` + `ultra` for deep-audit; `gpt-6-astra` + `xhigh` for regular). Then:
+Resolve the reviewer pair on the **first new Codex session of each tier** in a run, then reuse that resolved pair for later sessions of the same tier. If `reviewer_route.py` returns a configured `model`/`effort` and `fallback` list from `.aris/models.json` or `~/.aris/models.json`, try that configured pair first and follow its `fallback` list on explicit capability errors. Otherwise, try the built-in default pair first (`REVIEWER_MODEL` + `REVIEWER_EFFORT` from `reviewer_route.py` (`--tier deep` / `--tier regular`)). Then:
 
-- Only if the call fails **before returning a usable thread** AND the error **explicitly identifies the requested effort as unsupported** (older codex-cli): retry `gpt-6-astra` + `xhigh`. (This step exists only for the deep tier's `ultra` — a regular-tier `xhigh` call skips it; `xhigh` predates 0.144.1.)
-- Only if the error **explicitly identifies `gpt-6-astra` as unknown or unavailable** to this account/plan: retry `gpt-6.1-sol` + `xhigh`, then `gpt-5.6-sol` + `xhigh`, then `gpt-5.5` + `xhigh` (skip redundant intermediate steps). When a complete host model list is available, skip every unlisted model in this fallback chain, including `gpt-6.1-sol`; when no complete host model list is available, fall through them only on the same explicit model-capability error.
+- Only if the call fails **before returning a usable thread** AND the error **explicitly identifies the requested effort as unsupported** (older codex-cli): retry the resolved `REVIEWER_MODEL` at `xhigh`. (This step exists only for the deep tier's `ultra` — a regular-tier `xhigh` call skips it; `xhigh` predates 0.144.1.)
+- Only if the error **explicitly identifies the configured reviewer model as unknown or unavailable** to this account/plan: try each entry in `reviewer_route.py`'s `fallback` list in order (configured via `reviewer_fallback` in `models.json` or `tools/default_models.json`) (skip redundant intermediate steps). When a complete host model list is available, skip every unlisted model in this fallback chain; when no complete host model list is available, fall through them only on the same explicit model-capability error.
 - **NEVER downgrade on** timeout, rate-limit/capacity, authentication, transport/protocol, server, sandbox/tool, context-length, malformed-request, or response-parse errors — a blind downgrade retry there risks double-running (and double-billing) a review that may have gone through.
-- **Never run a verdict-bearing review below `xhigh`.** `gpt-5.4` is available only as an explicit user override for legacy/repro runs — it is NOT part of the automatic chain.
+- **Never run a verdict-bearing review below `xhigh`.** Legacy models are used only when explicitly configured in `models.json` or via inline `--model` override — never via automatic fallback.
 - Replies (`codex-reply`) inherit the successful session's model and effort — pass only the saved `threadId` plus the message.
 - Trace every attempt, the resolved pair, and the fallback reason (see `review-tracing.md`); the trace records the pair that actually ran, not the target pair.
 - If no allowed pair succeeds, emit `REVIEW_UNAVAILABLE` (or, for a mandatory audit gate, `ERROR`) — never a substantive verdict.
@@ -186,7 +186,7 @@ available, its call fails, or cross-family identity cannot be verified, emit
 
 MCP servers are spawned per session: after upgrading codex-cli (e.g. to 0.144.1 for `ultra`/`max`), **restart the Claude Code session** so the `codex` MCP server (`mcp-servers/codex-exec/server.py`, which runs `codex exec`) picks up the new binary — an old server process rejects the new effort enums even though the CLI on disk is new.
 
-## Optional: GPT-5.5 Pro via Oracle
+## Optional: Oracle Pro via Oracle
 
 When the resolved selection is `oracle-pro`, route the review through Oracle
 MCP instead of Codex MCP. This legacy route retains its warning/fallback behavior
@@ -198,7 +198,7 @@ below; the new MCP routes follow [reviewer-backends.md](reviewer-backends.md).
 Resolve invocation, project configuration and host default as described above.
 
 If the resolved backend is `codex`:
-    → Use mcp__codex__codex with model: gpt-6-astra at the tier's effort
+    → Use mcp__codex__codex with model: REVIEWER_MODEL at the tier's effort
       (deep-audit: ultra / regular: xhigh — see the Default table above).
     → This is the DEFAULT. No change from current behavior.
 
@@ -206,7 +206,7 @@ If the resolved backend is `oracle-pro`:
     → Check if mcp__oracle__consult tool is available
     → If available:
         Use mcp__oracle__consult with:
-          model: "gpt-5.5-pro"
+          model: REVIEWER_MODEL
           prompt: [same prompt you would send to Codex]
           files: [file paths for reviewer to read directly]
         Note: Oracle may use API mode (fast, needs OPENAI_API_KEY)
@@ -231,7 +231,7 @@ mcp__oracle__consult:
   prompt: |
     [role + task + output schema]
     Read all listed files directly.
-  model: "gpt-5.5-pro"
+  model: REVIEWER_MODEL
   files:
     - /absolute/path/to/file1
     - /absolute/path/to/file2
@@ -273,7 +273,7 @@ If Oracle is not installed, `— reviewer: oracle-pro` gracefully falls back to 
 
 ### Upstream development & known issues
 
-Oracle MCP is maintained at [`steipete/oracle`](https://github.com/steipete/oracle). When you invoke `— reviewer: oracle-pro` (and especially the `o3-deep-research` / `gpt-5.5-pro` paths), it's worth checking the **[open PRs](https://github.com/steipete/oracle/pulls)** for in-flight fixes that may affect your run — e.g., model routing changes, browser-mode auth fixes, rate-limit handling, or new model alias support. ARIS does not vendor Oracle MCP; you're running the published version from `npm install -g @steipete/oracle`. If a behavior surprises you, the upstream PR queue is the first place to check before opening an issue here.
+Oracle MCP is maintained at [`steipete/oracle`](https://github.com/steipete/oracle). When you invoke `— reviewer: oracle-pro` (and especially the deep-research / pro paths), it's worth checking the **[open PRs](https://github.com/steipete/oracle/pulls)** for in-flight fixes that may affect your run — e.g., model routing changes, browser-mode auth fixes, rate-limit handling, or new model alias support. ARIS does not vendor Oracle MCP; you're running the published version from `npm install -g @steipete/oracle`. If a behavior surprises you, the upstream PR queue is the first place to check before opening an issue here.
 
 ## Selectable Antigravity, Grok and Claude Code reviewers
 
@@ -295,7 +295,7 @@ silently changing providers. Existing legacy fallbacks below retain their own
 contracts.
 
 `antigravity` is the separate Antigravity MCP, with default
-`gemini-4-argon-high` / `high`; `grok` defaults to `grok-4.7` / `xhigh`.
+`<configured-antigravity-model>` / `high`; `grok` defaults to `<configured-grok-model>` / `xhigh`.
 `claude-code` uses its configured CLI provider unless a model is explicitly
 selected, and its bridge has no effort argument. The older `agy` route below
 continues to mean **gemini-review MCP**, not the separate Antigravity MCP.
@@ -622,7 +622,7 @@ Copilot CLI uses custom agent profiles (declared in `.github/agents/` or equival
 
 | Profile name | Pinned model | Model family | File |
 |-------------|-------------|-------------|------|
-| `aris-reviewer-openai` | `gpt-5.4` | `openai` | `.github/agents/aris-reviewer-openai.agent.md` |
+| `aris-reviewer-openai` | `<legacy-model>` | `openai` | `.github/agents/aris-reviewer-openai.agent.md` |
 | `aris-reviewer-claude` | `claude-sonnet-4.5` | `anthropic` | `.github/agents/aris-reviewer-claude.agent.md` |
 
 Both profiles must exist and be loadable by the Copilot CLI (`copilot --agent`). If a profile file is missing, emit `REVIEW_UNAVAILABLE` with the missing profile path — the user must create it before the copilot reviewer can function.
@@ -665,7 +665,7 @@ The auto-review-loop SKILL.md MUST accept `--executor-model <model>` as a parame
   "executor_model_source": "caller-declared",
   "executor_family": "anthropic",
   "reviewer_profile": "aris-reviewer-openai",
-  "requested_reviewer_model": "gpt-5.4",
+  "requested_reviewer_model": "<resolved-model>",
   "reported_reviewer_model": "<model the copilot CLI actually reports using, if available>",
   "reviewer_model_source": "requested",
   "reviewer_family": "openai",
@@ -841,7 +841,7 @@ copilot --agent "$REVIEWER_PROFILE" --model "$REVIEWER_MODEL" \
 | Capability | Codex MCP | Copilot `--agent` + profiles | Status |
 |-----------|-----------|--------------------------|--------|
 | Task spawning | `mcp__codex__codex` | `copilot --agent` subprocess (documented Copilot CLI form) | **Verified** — in Copilot CLI docs |
-| Model pinning | `gpt-6-astra` param | Profile model repeated as subprocess `--model` | **Verified** — prevents Auto-session inheritance |
+| Model pinning | `REVIEWER_MODEL` param | Profile model repeated as subprocess `--model` | **Verified** — prevents Auto-session inheritance |
 | Cross-model family | Configurable (agy, manual, llm-chat) | Router picks opposite-family profile from declared executor model | **Route verified; executor identity unverified** |
 | Thread continuity | `codex-reply` (threadId) | New `copilot --agent` call + `review-stage/REVIEWER_MEMORY.md` artifact | **Verified** — memory-artifact pattern |
 | Reasoning effort control | `xhigh` / `ultra` tiers | Subprocess `--effort xhigh` | **Verified** — capability-gated before review |

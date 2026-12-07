@@ -1,6 +1,6 @@
 ---
 name: idea-creator
-description: Generate and rank research ideas given a broad direction. Use when user says "找idea", "brainstorm ideas", "generate research ideas", "what can we work on", or wants to explore a research area for publishable directions.
+description: Generate and rank research ideas given a broad direction. Use when user says "brainstorm ideas", "generate research ideas", "what can we work on", or wants to explore a research area for publishable directions.
 argument-hint: "[research-direction]"
 allowed-tools: Bash(*), Read, Write, Grep, Glob, WebSearch, WebFetch, Agent(aris-fanout-leaf), Skill, mcp__codex__codex, mcp__codex__codex-reply, mcp__manual_review__review, mcp__manual_review__review_reply, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -27,14 +27,18 @@ Given a broad research direction from the user, systematically generate, validat
 ## Constants
 
 Reviewer overrides apply to Phase 4 and reviewer-bearing children. Phase 2
-brainstorming and native lens workers keep their existing generation model; do
-not pass a selected MCP reviewer model into a native generation call.
+brainstorming resolves `--role ideation` via `reviewer_route.py` (reading
+`.aris/models.json` → `~/.aris/models.json`); when `ideation` resolves to
+`"backend": "local"`, brainstorm directly in the main executor rather than
+delegating to an external model. Native lens workers keep their existing
+generation model; do not pass a selected MCP reviewer model into a native
+generation call.
 
 - **PILOT_MAX_HOURS = 2** — Skip any pilot estimated to take > 2 hours per GPU. Flag as "needs manual pilot".
 - **PILOT_TIMEOUT_HOURS = 3** — Hard timeout: kill pilots exceeding 3 hours. Collect partial results if available.
 - **MAX_PILOT_IDEAS = 3** — Pilot at most 3 ideas in parallel. Additional ideas are validated on paper only.
 - **MAX_TOTAL_GPU_HOURS = 8** — Total GPU budget for all pilots combined.
-- **REVIEWER_MODEL = `gpt-6-astra`** — Default for `backend=codex`; generation keeps its existing model. Review models come from the selected route. For manual review, require a recognized actual reviewer model different from the actual executor family; never infer the executor family from the Claude Code host.
+- **REVIEWER_MODEL** (resolved from `.aris/models.json` / `~/.aris/models.json` via `reviewer_route.py`) — Default for `backend=codex`; generation keeps its existing model. Review models come from the selected route. For manual review, require a recognized actual reviewer model different from the actual executor family; never infer the executor family from the Claude Code host.
 - **REVIEWER_BACKEND = `codex`** — Default: Codex MCP (xhigh). Override with `— reviewer: oracle-pro` for Oracle MCP, or `— reviewer: manual` for Manual Review MCP. If manual-review MCP is unavailable, stop and print the install command; do not fall back to Codex. See `shared-references/reviewer-routing.md`.
 - **OUTPUT_DIR = `idea-stage/`** — All idea-stage outputs go here. Create the directory if it doesn't exist.
 
@@ -261,13 +265,15 @@ near-identical ideas by hypothesis (mechanical similarity only — **never** dro
 one for being "weak"; weakness is a Phase-4 verdict, not a merge step). The
 coverage receipt and deduped union enter Phase 3 together.
 
-### Phase 2: Idea Generation (brainstorm with external LLM)
+### Phase 2: Idea Generation (brainstorm per configured `ideation` role)
 
-Use the selected reviewer backend (see Reviewer Calling Convention) for divergent thinking.
+First resolve `--role ideation` via `reviewer_route.py` (`.aris/models.json` → `~/.aris/models.json` → default).
+- If `backend == "local"`: generate the 8–12 concrete research ideas directly in the main executor agent (do **not** delegate brainstorming to Codex/GPT), then proceed directly to Phase 3.
+- Otherwise, invoke the resolved `backend`, `model`, and `effort` for divergent thinking.
 
 For the `codex` backend, **do not inline the full landscape + gaps prompt**
 once it stops being tiny. Write the full brainstorming request to
-`idea-stage/codex_brainstorm_bundle.md`, then keep the MCP prompt short:
+`idea-stage/codex_brainstorm_bundle.md`, then keep the MCP prompt short (using the model and effort returned by `reviewer_route.py` in place of the fallback defaults below):
 
 ```
 mcp__codex__codex:
@@ -282,8 +288,8 @@ Run the bundle through **two reviewer models** and take the union — the two
 fail differently as generators, and the union keeps either model's taste from
 capping the pool:
 
-1. Once with the default reviewer model (`gpt-6-astra` today), as above.
-2. Once more with `model: "gpt-6.1-sol"` — same `xhigh` effort, same bundle, a
+1. Once with the default reviewer model (`REVIEWER_MODEL`), as above.
+2. Once more with `model: REVIEWER_FALLBACK_MODEL` — same `xhigh` effort, same bundle, a
    fresh thread. This is another GPT model, not cross-family acceptance; if it
    equals the chosen primary model, skip the duplicate second generation. Save
    the IDs of sessions actually created; Phase 4's triage follow-up goes to the

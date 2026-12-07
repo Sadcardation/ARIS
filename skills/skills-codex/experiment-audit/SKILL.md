@@ -1,6 +1,6 @@
 ---
 name: experiment-audit
-description: "Audit experiment integrity before claiming results. Uses fresh-agent GPT-6-Astra review (same-family provisional in the base Codex mirror) to check for fake ground truth, score normalization fraud, phantom results, and insufficient scope. Use when user says \"审计实验\", \"check experiment integrity\", \"audit results\", \"实验诚实度\", or after experiments complete before writing claims."
+description: "Audit experiment integrity before claiming results. Uses fresh-agent external review (same-family provisional in the base Codex mirror) to check for fake ground truth, score normalization fraud, phantom results, and insufficient scope. Use when user says \"check experiment integrity\", \"audit results\", or after experiments complete before writing claims."
 argument-hint: "[experiment-dir-or-results-path]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -43,7 +43,7 @@ This follows `shared-references/reviewer-independence.md` and `shared-references
 
 ## Constants
 
-- **REVIEWER_BACKEND = `codex`** — Default: Codex reviewer agent (`spawn_agent`, ultra — deep-audit tier). Override with `— reviewer: oracle-pro` for GPT-5.5 Pro via Oracle MCP. See `shared-references/reviewer-routing.md`.
+- **REVIEWER_BACKEND = `codex`** — Default: Codex reviewer agent (`spawn_agent`, ultra — deep-audit tier). Override with `— reviewer: oracle-pro` for Oracle Pro via Oracle MCP. See `shared-references/reviewer-routing.md`.
 
 ## Workflow
 
@@ -63,7 +63,7 @@ Scan project directory for:
 
 **DO NOT summarize, interpret, or explain any file content.** Only collect paths.
 
-### Step 2: Send to Reviewer (GPT-6-Astra via Codex MCP)
+### Step 2: Send to Reviewer (configured reviewer)
 
 Pass ONLY file paths and the audit checklist to the reviewer. The reviewer reads everything directly.
 
@@ -71,7 +71,7 @@ Pass ONLY file paths and the audit checklist to the reviewer. The reviewer reads
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: ultra
   message: |
     You are an experiment integrity auditor. Start from the assumption that the
@@ -201,16 +201,16 @@ Also write `EXPERIMENT_AUDIT.json` for machine consumption:
   "trace_path": ".aris/traces/experiment-audit/2026-04-10_run01/",
   "agent_id": "agent_019f...",
   "verdict_id": "agent_019f...",
-  "executor_model": "codex-gpt-6-astra",
+  "executor_model": "<resolved-model>",
   "executor_family": "openai",
-  "reviewer_model": "gpt-6-astra",
+  "reviewer_model": "<resolved-model>",
   "reviewer_family": "openai",
   "reviewer_reasoning": "ultra",
   "review_independence": "<actual family comparison>",
   "acceptance_status": "<actual acceptance status>",
   "generated_at": "2026-04-10T00:00:00Z",
   "date": "2026-04-10",
-  "auditor": "gpt-6-astra-ultra",
+  "auditor": "<resolved-reviewer-model>",
   "overall_verdict": "warn",
   "integrity_status": "warn",
   "checks": {

@@ -245,7 +245,7 @@ _CALLOUT_PREFIX_MAP = [
 def _slugify(text: str) -> str:
     text = re.sub(r"[`*_~$]", "", text)
     text = re.sub(r"\s+", "-", text.strip().lower())
-    text = re.sub(r"[^a-z0-9一-鿿\-]", "", text)
+    text = re.sub(r"[^a-z0-9\u4e00-\u9fff\-]", "", text)
     return text.strip("-") or "section"
 
 
@@ -507,7 +507,7 @@ def render_blockquote(quote_lines: list[str]) -> str:
                 title = default_title
                 # Strip emoji + try to extract a **Bold:** title prefix.
                 rest = pattern.sub("", line0, count=1)
-                m_title = re.match(r"\*\*([^*\n]+?)\*\*[:：\s\-—]+\s*", rest)
+                m_title = re.match(r"\*\*([^*\n]+?)\*\*[:\uff1a\s\-—]+\s*", rest)
                 if m_title:
                     title = m_title.group(1)
                     rest = rest[m_title.end():]
@@ -795,8 +795,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--title", help="Page title (default: first H1, or filename)")
     ap.add_argument("--subtitle", default="", help="Optional italic subtitle line")
     ap.add_argument("--eyebrow", default="", help="Optional uppercase eyebrow above H1")
-    ap.add_argument("--author", default="", help="Optional author byline (e.g., 'Name (姓名), Affiliation')")
-    ap.add_argument("--lang", default="zh-CN", help='<html lang="…"> attribute (default zh-CN)')
+    ap.add_argument("--author", default="", help="Optional author byline (e.g., 'Name, Affiliation')")
+    ap.add_argument("--lang", default="en", help='<html lang="…"> attribute (default en)')
     ap.add_argument("--state", help="Optional sidecar state JSON to append as <details>")
     ap.add_argument("--json", dest="json_sidecar", help="Optional sidecar JSON to append (e.g., KILL_ARGUMENT.json)")
     ap.add_argument("--offline", action="store_true", help="Skip MathJax / highlight.js CDN blocks")

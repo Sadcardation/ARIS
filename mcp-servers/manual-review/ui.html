@@ -45,10 +45,6 @@ footer { padding: 10px 24px; border-top: 1px solid var(--border); background: va
 <body>
 <header>
   <h1 id="title">Manual Review — ARIS</h1>
-  <select class="lang-switch" id="langSwitch" onchange="switchLang(this.value)">
-    <option value="en">English</option>
-    <option value="zh">中文</option>
-  </select>
 </header>
 
 <div class="warning-banner" id="warningBanner">
@@ -127,34 +123,10 @@ const i18n = {
     round: "Round",
     prompt: "Prompt",
     response: "Response",
-  },
-  zh: {
-    title: "手动评审 — ARIS",
-    warningTitle: "必须使用不同模型家族",
-    warningText: "请使用与执行器不同模型家族的评审模型；同家族评审不能通过 ARIS 验收门。",
-    warningStrict: "执行器 {model} 属于 {family} 家族。请使用其他家族，并让回复第一行为：Reviewer-Model: <准确模型 ID>",
-    tutorialTitle: "使用方法",
-    step1: "从左侧面板复制提示词",
-    step2: "粘贴到与上方所示执行器不同家族的模型",
-    step3: "复制模型的完整回复",
-    step4: "粘贴到右侧面板并点击提交",
-    promptLabel: "评审提示词",
-    responseLabel: "粘贴回复",
-    copyBtn: "复制提示词",
-    submitBtn: "提交",
-    placeholder: "在此粘贴模型的回复...",
-    configHint: "建议推理强度: reasoning_effort = ",
-    threadInfo: "线程: ",
-    historyTitle: "历史对话",
-    successMsg: "回复已提交！可以关闭此标签页。",
-    copied: "已复制！",
-    round: "第 {n} 轮",
-    prompt: "提示词",
-    response: "回复",
   }
 };
 
-let lang = navigator.language.startsWith("zh") ? "zh" : "en";
+let lang = "en";
 let ctx = {};
 let token = new URLSearchParams(window.location.search).get("token") || "";
 
@@ -189,7 +161,7 @@ function renderHistory(history) {
   container.innerHTML = "";
   for (let i = 0; i < history.length; i += 2) {
     const roundNum = Math.floor(i / 2) + 1;
-    const label = lang === "zh" ? `第 ${roundNum} 轮` : `Round ${roundNum}`;
+    const label = `Round ${roundNum}`;
     const promptText = history[i] ? history[i].content.substring(0, 300) + (history[i].content.length > 300 ? "..." : "") : "";
     const responseText = history[i+1] ? history[i+1].content.substring(0, 300) + (history[i+1].content.length > 300 ? "..." : "") : "";
     container.innerHTML += `<div><strong>${label}</strong></div><div class="history-item">${escapeHtml(promptText)}</div>`;

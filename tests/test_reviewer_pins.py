@@ -21,8 +21,9 @@ import sys
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FLOOR = {"xhigh", "max", "ultra"}
-MODEL_RE = re.compile(r"^\s*(?:- )?`?[\"']?model[\"']?`?:\s*(?:[\"'`]?gpt-|REVIEWER_MODEL)", re.M)
-EFFORT_RE = re.compile(r"(?:model_)?reasoning_effort[\"'`]?:\s*[\"'`]?([a-z]+)")
+MODEL_RE = re.compile(r"^\s*(?:- )?`?[\"']?model[\"']?`?:\s*(?:REVIEWER_MODEL|REVIEWER_FALLBACK_MODEL)", re.M)
+HARDCODED_MODEL_RE = re.compile(r"^\s*(?:- )?`?[\"']?model[\"']?`?:\s*[\"'`]?gpt-", re.M)
+EFFORT_RE = re.compile(r"(?:model_)?reasoning_effort[\"'`]?:\s*[\"'`]?([a-zA-Z_]+)")
 
 # Generated/derived packs are validated by their own generators, and the
 # llm-chat pack intentionally strips Codex pins.
@@ -66,12 +67,14 @@ def check_repo(root=REPO):
                 fresh = head.startswith("mcp__codex__codex:") or head.startswith("spawn_agent:")
                 if not fresh:
                     continue
+                if HARDCODED_MODEL_RE.search(block):
+                    problems.append(f"{rel}: fresh reviewer block hardcodes a gpt-* literal instead of REVIEWER_MODEL ({head})")
                 if not MODEL_RE.search(block):
-                    problems.append(f"{rel}: fresh reviewer block lacks a model pin ({head})")
+                    problems.append(f"{rel}: fresh reviewer block lacks a REVIEWER_MODEL pin ({head})")
                 m = EFFORT_RE.search(block)
                 if m is None:
                     problems.append(f"{rel}: fresh reviewer block lacks an effort pin ({head})")
-                elif m.group(1) not in FLOOR:
+                elif m.group(1) not in FLOOR and m.group(1) != "REVIEWER_EFFORT":
                     problems.append(f"{rel}: effort '{m.group(1)}' below review floor ({head})")
     return problems
 

@@ -1,6 +1,6 @@
 ---
 name: figure-description
-description: "Process user-provided patent figures and generate formal drawing descriptions. Use when user says \"附图处理\", \"figure description\", \"附图说明\", \"drawings description\", or wants to describe patent figures with reference numerals."
+description: "Process user-provided patent figures and generate formal drawing descriptions. Use when user says \"figure description\", \"drawings description\", or wants to describe patent figures with reference numerals."
 argument-hint: "[figure-directory-or-figure-list]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
@@ -60,13 +60,13 @@ For each identified component:
 
 ### Step 4: Generate Drawing Descriptions
 
-Write formal drawing descriptions (附图说明):
+Write formal drawing descriptions:
 
 **For CN jurisdiction (Chinese)**:
 ```
-图1是[发明名称]的系统结构示意图；
-图2是[发明名称]的方法流程图；
-图3是[具体组件]的详细结构示意图；
+FIG. 1 is a schematic system architecture diagram of [Title of Invention];
+FIG. 2 is a method flowchart of [Title of Invention];
+FIG. 3 is a detailed schematic structural diagram of [specific component];
 ```
 
 **For US/EP jurisdiction (English)**:

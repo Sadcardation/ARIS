@@ -148,7 +148,7 @@ and a **local Codex app-server MCP bridge** as the raster renderer.
 
 ### Visual Appeal (Academic Professional Style)
 
-**目标：既不保守也不花哨，找到平衡点**
+**Goal: balanced visual density — neither bare nor cluttered**
 
 #### ✅ Should have
 - **Subtle gradients** — Gentle same-family gradients are acceptable

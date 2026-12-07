@@ -7,8 +7,8 @@ reviewer services remain separate.
 
 | Backend | CLI | Example model | Example effort |
 |---|---|---|---|
-| `antigravity` | `agy` | `gemini-4-argon-high` | `high` |
-| `grok` | `grok` | `grok-4.7` | `xhigh` |
+| `antigravity` | `agy` | from `models.json` / `tools/default_models.json` | `high` |
+| `grok` | `grok` | from `models.json` / `tools/default_models.json` | `xhigh` |
 | `claude-code` | `claude` | `deepseek/deepseek-flash[1m]` | `max` |
 
 Omitting `effort` selects `high` for Antigravity/Claude Code and `xhigh` for Grok;
@@ -60,7 +60,7 @@ Call `worker`:
 ```json
 {
   "backend": "antigravity",
-  "model": "gemini-4-argon-high",
+  "model": "<configured-antigravity-model>",
   "effort": "high",
   "cwd": "/absolute/path/to/your/project/paper",
   "prompt": "Read FACTS.md and writing-principles.md. Write the related-work section in sections/related-work.tex, connecting the papers around our research question. Preserve the supplied formulas, assumptions and citations. Report the changed file path.",
@@ -112,7 +112,7 @@ and tool calls. `tools/list` does not call a model.
 The skill packs support an optional external writer independently of the reviewer, configured through flags or natural-language preferences:
 
 ```text
-/paper-writing "PAPER_PLAN.md" — writer: antigravity, writer-model: gemini-4-argon-high, writer-effort: high
+/paper-writing "PAPER_PLAN.md" — writer: antigravity, writer-model: <configured-antigravity-model>, writer-effort: high
 ```
 
 When an external writer is configured, the main executor reads the source material, prepares the narrative spine and factual brief, and passes the workspace, target files, and writing guidance to `worker`. The writer drafts the substantive prose, and the executor saves the returned `threadId` so `worker_reply` continues the same session. The executor then checks technical accuracy, formulas, citations, and compilation against that brief while preserving good wording, sending targeted revisions through `worker_reply`. Without an external writer, the main executor writes directly.

@@ -51,7 +51,7 @@ Two intuitions commonly missed in interviews:
 
 The Native Evolution paper [arXiv:2604.18131] gives a very clear classification — we add the mathematical formulation.
 
-### 2.1　Experience-Driven Evolution
+### 2.1 Experience-Driven Evolution
 
 **Setting**: humans provide a task set $\mathcal{T}$, a reward function $R: \mathcal{O} \times \mathcal{A} \to \mathbb{R}$, and a workflow. The agent runs trajectories $\tau$, weighted by $R(\tau)$ to update.
 
@@ -63,7 +63,7 @@ This is standard policy gradient — AgentTuning, ToolLLM, early Voyager variant
 
 **Pros**: high supervision density, fast convergence. **Cons**: huge labor cost (each new environment needs new reward design).
 
-### 2.2　Adversarial Self-Play Evolution
+### 2.2 Adversarial Self-Play Evolution
 
 **Setting**: two agents (Challenger + Solver) evolve jointly, with no external task source — tasks are produced by Challenger, solved by Solver, with verifier feedback.
 
@@ -79,7 +79,7 @@ Maximizing it favors 50% difficulty — neither too easy nor too hard. This is t
 
 **Pros**: no need for human-made task sets; **Cons**: still need verifier (code executor / math checker), and prone to **adversarial collapse** (Challenger produces extreme tasks, Solver learns trivial defense).
 
-### 2.3　Meta-Learning / Reward-Free Evolution
+### 2.3 Meta-Learning / Reward-Free Evolution
 
 **Setting** (Native Evolution): training stage provides outcome-based reward (**not** step-level); inference stage has no task, no reward — the agent autonomously explores → distills markdown world knowledge $\mathcal{K}$ → uses $\mathcal{K}$ as system prompt in downstream tasks.
 
@@ -93,7 +93,7 @@ where $\mathcal{T}_E$ is the set of downstream tasks in environment $E$ (observa
 
 > ⚠️ **Common confusion: reward-free at inference ≠ reward-free training** — Native Evolution's evolution phase is indeed **task-free / reward-free at inference**; but at **training** time it still needs a labeled set of 600 deep search questions × 20 websites to compute $R_\text{evolve}$. This is an interview bonus point: actively disambiguate.
 
-### 2.4　Three-paradigm comparison (memorize)
+### 2.4 Three-paradigm comparison (memorize)
 
 | Dimension | Experience-Driven | Adversarial | Meta-Learning |
 |---|---|---|---|
@@ -110,7 +110,7 @@ where $\mathcal{T}_E$ is the set of downstream tasks in environment $E$ (observa
 
 The most important paradigm shift in 2024 is: **long-term memory and capability extension are not via weight updates, but via external markdown documents**.
 
-### 3.1　Convergence of Anthropic Skills + Native Evolution
+### 3.1 Convergence of Anthropic Skills + Native Evolution
 
 Anthropic publicly released the `skills/` paradigm in 2025 (each skill is a standalone markdown file, the agent loads on demand into the system prompt). Native Evolution explicitly cites Anthropic skills in the paper as a reference implementation for K (paper §3, footnote 1 pointing to `github.com/anthropics/skills/tree/main/skills`).
 
@@ -124,7 +124,7 @@ Anthropic publicly released the `skills/` paradigm in 2025 (each skill is a stan
 
 → Convergence conclusion: **system prompt is the new model weights, markdown documents are the new fine-tuning data**.
 
-### 3.2　Typical Schema of Skill / K Files
+### 3.2 Typical Schema of Skill / K Files
 
 ```
 # skill_name
@@ -149,7 +149,7 @@ Native Evolution's K also explicitly stores:
 - **Camera states / Site map** (environment topology)
 - **Token budget allocation** (how many tokens each sub-page gets)
 
-### 3.3　Why markdown rather than vector embedding?
+### 3.3 Why markdown rather than vector embedding?
 
 - **Interpretable**: humans can audit, revise, merge
 - **Composable**: skill A + skill B directly prepend
@@ -162,7 +162,7 @@ Cost: retrieval precision is worse than vector RAG; the fix is hybrid (vector fo
 
 Before going into 2024-2026 frontier work, you must chew through the three foundational works — interviewers will almost certainly ask about baselines.
 
-### 4.1　Voyager (Wang 2023 NeurIPS, NVIDIA + Caltech)
+### 4.1 Voyager (Wang 2023 NeurIPS, NVIDIA + Caltech)
 
 The first true end-to-end "automatic curriculum + skill library" agent: running GPT-4 in Minecraft, letting it propose its own tasks, write JS code (each piece of code is a skill), self-verify, and store successful skills in the library.
 
@@ -174,7 +174,7 @@ The core trio:
 
 > ⚠️ **Common misconception** — Voyager does not update GPT-4 weights, it is pure inference-time. It does not use reward either; it uses GPT-4 itself as a critic to judge task success, belonging to the self-verification category (not RL).
 
-### 4.2　Reflexion (Shinn 2023 NeurIPS, Northeastern)
+### 4.2 Reflexion (Shinn 2023 NeurIPS, Northeastern)
 
 Solidifies the concept of "verbal RL": after each failure, the agent writes a reflection in natural language about its own trajectory, stores it in episodic memory, and prepends it to the next prompt.
 
@@ -186,7 +186,7 @@ where $\text{reflect}$ is a text generation of "what went wrong + how to fix" by
 
 **Why it works** (theoretically): reflection compresses sparse reward signal into structured text, bypassing gradient updates; equivalent to a kind of **non-parametric policy improvement** in the in-context domain. But lacks convergence guarantee.
 
-### 4.3　STaR (Self-Taught Reasoner, Zelikman 2022 NeurIPS, Stanford)
+### 4.3 STaR (Self-Taught Reasoner, Zelikman 2022 NeurIPS, Stanford)
 
 Let the LM **generate rationale → if wrong, rationalize using the true answer → SFT on correct (q, rationale, a) tuples**. This is the true starting point of self-improvement on reasoning.
 
@@ -211,7 +211,7 @@ STaR's key flaw (also [arXiv:2601.05280]'s core argument against self-improvemen
 
 > This section nearly mirrors arXiv 2604.27660's §3 word-for-word, since interviewers may quote the paper directly.
 
-### 5.1　Problem formulation
+### 5.1 Problem formulation
 
 Given a context $C$ (possibly 100k+ tokens of manual / paper / repo / dataset), a task set $\mathcal{T} = \{t_j\}$, each task has a binary rubric set $\mathcal{R}_j = \{r_{j,k}\}$. Solving indicator:
 
@@ -223,7 +223,7 @@ $$a_j \sim \pi(\,\cdot\mid \mathcal{S}^R, C, t_j) \quad \text{maximizes}\ \mathb
 
 and **without updating $\pi$'s parameters** — only updating $\mathcal{S}^R$.
 
-### 5.2　Five frozen LM roles
+### 5.2 Five frozen LM roles
 
 | Role | Input | Output | Intuition |
 |---|---|---|---|
@@ -240,7 +240,7 @@ Note that **two sides evolve independently**:
 
 → These two sides **never exchange skill sets** — maintaining strict adversarial pressure.
 
-### 5.3　Cross-Time Replay mechanism (core anti-collapse)
+### 5.3 Cross-Time Replay mechanism (core anti-collapse)
 
 The more iterations, the more extreme the Challenger gets, and the more the Reasoner over-specializes to extreme tasks. Returning $\mathcal{S}^R_N$ directly is bad.
 
@@ -262,7 +262,7 @@ $$\boxed{\;\mathcal{S}^R_\star = \mathcal{S}^R_{i^\star}, \quad i^\star = \arg\m
 
 **Why product, not sum**: product penalizes catastrophic forgetting (if some version has $\rho^e \to 0$, the overall score → 0), forcing selection of versions that are not bad on either side. Ctx2Skill ablation shows using sum drops final accuracy by ~1.5%.
 
-### 5.4　Ctx2Skill 5-role + Replay code skeleton
+### 5.4 Ctx2Skill 5-role + Replay code skeleton
 
 ```python
 def ctx2skill_loop(context: str, llm, num_iters: int = 5, M: int = 5):
@@ -352,7 +352,7 @@ def laplace_smoothed_rate(probe, skill_set, llm, context):
     return (num_pass + 1) / (len(probe) + 1)
 ```
 
-### 5.5　Ctx2Skill experimental results (must memorize)
+### 5.5 Ctx2Skill experimental results (must memorize)
 
 On CL-bench, **without any parameter updates**:
 
@@ -364,7 +364,7 @@ On CL-bench, **without any parameter updates**:
 
 → GPT-4.1 + Ctx2Skill (16.5%) **surpasses** Gemini 3 Pro without skills (15.8%) — confirming "high-quality skills can compensate for model gap."
 
-### 5.6　Ctx2Skill ablation (interview bonus)
+### 5.6 Ctx2Skill ablation (interview bonus)
 
 | Removed component | GPT-4.1 Δ from 16.5 | GPT-5.1 Δ from 25.8 |
 |---|---|---|
@@ -381,7 +381,7 @@ On CL-bench, **without any parameter updates**:
 
 > Fully corresponds to arXiv 2604.18131. Tencent + HKUST(GZ), 2026-04-20.
 
-### 6.1　Core architecture: two-phase decoupling
+### 6.1 Core architecture: two-phase decoupling
 
 ```
   ┌─────────────────────────────────┐       ┌──────────────────────────────┐
@@ -401,7 +401,7 @@ On CL-bench, **without any parameter updates**:
 
 **Key design choice**: evolution and execution use the **same LLM** (unlike RLHF which separates SFT-policy / RM); they only have different system prompts + training that goes through SFT + RFT to learn "evolution mode."
 
-### 6.2　Outcome-Based Reward Design
+### 6.2 Outcome-Based Reward Design
 
 $$\boxed{\;R_\text{evolve}(\mathcal{K}) = \underbrace{\text{Success}(\mathcal{T}_E\mid \mathcal{K})}_{\text{downstream success rate with K}} - \underbrace{\text{Success}(\mathcal{T}_E\mid \varnothing)}_{\text{no-K baseline}}\;}$$
 
@@ -418,7 +418,7 @@ where $\text{Success}(\mathcal{T}_E\mid \mathcal{K}) = \frac{1}{M}\sum_{j=1}^M \
 
 Native Evolution chooses outcome-based for another special reason: **$\mathcal{K}$ is a long markdown stretch (374.8 steps × 3322.4 tokens/step); step-level reward is nearly meaningless on such a long horizon**.
 
-### 6.3　Two-phase training: SFT → RFT
+### 6.3 Two-phase training: SFT → RFT
 
 **Stage 1 (SFT)**:
 - Use teacher model $\pi_T$ (Gemini-2.5-Pro) to generate 3 candidates $\{\mathcal{K}_i\}_{i=1}^3$
@@ -434,7 +434,7 @@ Native Evolution chooses outcome-based for another special reason: **$\mathcal{K
 
 > ⚠️ **Common misconception** — Reason Native Evolution uses RFT rather than GRPO/PPO: (1) trajectory horizon ~ 374 steps, GRPO backprop is infeasible; (2) reward evaluation needs running an auxiliary agent on downstream tasks, too expensive → offline rejection sampling decouples trajectory generation from policy update.
 
-### 6.4　Native Evolution training + inference code skeleton
+### 6.4 Native Evolution training + inference code skeleton
 
 ```python
 def native_evolution_pipeline(base_model, teacher_model, env_pool,
@@ -493,7 +493,7 @@ def native_evolution_inference(pi_star, new_env, task):
     return answer
 ```
 
-### 6.5　Native Evolution experimental results
+### 6.5 Native Evolution experimental results
 
 WebVoyager + WebWalker, 14B Qwen3 / 36B Seed-OSS:
 
@@ -505,7 +505,7 @@ WebVoyager + WebWalker, 14B Qwen3 / 36B Seed-OSS:
 
 **Most striking**: 14B Qwen3 + transferred K from 36B → 35.6% conference accuracy; **unassisted Gemini-2.5-Flash is only 31.3%** — proving high-quality K can surpass pure parameter scaling.
 
-### 6.6　Native Evolution vs Ctx2Skill comparison
+### 6.6 Native Evolution vs Ctx2Skill comparison
 
 | Dimension | Native Evolution | Ctx2Skill |
 |---|---|---|
@@ -524,7 +524,7 @@ WebVoyager + WebWalker, 14B Qwen3 / 36B Seed-OSS:
 
 > arXiv 2605.06924, Google Cloud AI + NUS, 2026-05-07. While the paper is about video, the memory schema transfers directly to all long-horizon agents.
 
-### 7.1　Retrieve → Synthesize → Refine → Update closed loop
+### 7.1 Retrieve → Synthesize → Refine → Update closed loop
 
 ```
    ┌──────────────────────────────────────────────────────────────┐
@@ -539,7 +539,7 @@ WebVoyager + WebWalker, 14B Qwen3 / 36B Seed-OSS:
    └──────────────────────────────────────────────────────────────┘
 ```
 
-### 7.2　MVMem schema (textual states + frames + videos)
+### 7.2 MVMem schema (textual states + frames + videos)
 
 $$\mathcal{M} := \{\mathcal{M}_1, \ldots, \mathcal{M}_N\} \cup \mathcal{R} \cup \mathcal{D}$$
 
@@ -554,7 +554,7 @@ Plus:
 - **$\mathcal{R}$**: global reference frames (background, entity references)
 - **$\mathcal{D}$**: prompt database (also stores failed prompts)
 
-### 7.3　Dependency DAG (key trick)
+### 7.3 Dependency DAG (key trick)
 
 References have dependencies: entities depend on environment, camera depends on entity positions. A²RD builds a DAG:
 
@@ -562,7 +562,7 @@ $$\mathcal{G} := \text{MLLM}_\text{dep}(\mathcal{P}_\mathcal{R})$$
 
 Then topological sort decides synthesis order. Transfers directly to ARIS-style agents: in research projects claim ← experiment ← code ← idea, typed memory is also a DAG.
 
-### 7.4　HITS: Hierarchical Test-Time Self-Improvement
+### 7.4 HITS: Hierarchical Test-Time Self-Improvement
 
 Two levels:
 
@@ -571,7 +571,7 @@ Two levels:
 
 → **Self-check at two scales: inner-segment + inter-segment** — stronger anti-drift than single-layer self-improvement.
 
-### 7.5　Transfer to general long-horizon agents (typical cheat-sheet)
+### 7.5 Transfer to general long-horizon agents (typical cheat-sheet)
 
 ```python
 class TypedMemory:
@@ -638,7 +638,7 @@ def long_horizon_agent_with_hits(memory, segments_to_generate, llm, verifier):
 
 Two 2025-2026 must-read theoretical papers — this is the L3 part that top labs may ask in interviews.
 
-### 8.1　On the Limits of Self-Improving in LLMs (arXiv 2601.05280)
+### 8.1 On the Limits of Self-Improving in LLMs (arXiv 2601.05280)
 
 **Full title**: "On the Limits of Self-Improving in LLMs: The Singularity Is Not Near Without Symbolic Model Synthesis"
 
@@ -660,7 +660,7 @@ where $\Delta_\text{grounding}$ is the KL reduction brought by the grounding sig
 
 > ⚠️ **Misreading warning (interview bonus)** — This paper does **not** prove that "reward-free training must collapse"; it proves that closed-loop density matching degenerates in the absence of an exogenous grounding signal. **Native Evolution is still compliant** — it has outcome-based reward as grounding.
 
-### 8.2　Solver-Verifier Gap (arXiv 2507.00075)
+### 8.2 Solver-Verifier Gap (arXiv 2507.00075)
 
 **Setup**: model capability evolution as coupled dynamics of two variables $\theta^\text{sol}, \theta^\text{ver}$:
 
@@ -679,7 +679,7 @@ and $\kappa$ is **positively correlated** with the solver-verifier gap $\Delta :
 
 > ✅ **This is the best theoretical motivation supporting the "executor != reviewer family" protocol** — but remember this is **modeling + empirical fit, not a ready-made theorem**.
 
-### 8.3　Practical implications of the two papers
+### 8.3 Practical implications of the two papers
 
 | Paper | Claim | Engineering takeaway |
 |---|---|---|
@@ -690,7 +690,7 @@ and $\kappa$ is **positively correlated** with the solver-verifier gap $\Delta :
 
 ## §9 Memory-Driven Self-Evolution
 
-### 9.1　Generative Agents (Park 2023 UIST, Stanford)
+### 9.1 Generative Agents (Park 2023 UIST, Stanford)
 
 The most classic long-horizon simulation: observation stream → memory store → reflection (LLM writes insights itself) → planning.
 
@@ -706,7 +706,7 @@ $$\text{score}(m) = \alpha_\text{recency}\, r(m) + \alpha_\text{importance}\, i(
 
 where $r(m) = \gamma^{\Delta t}$ (exponential decay), $i(m) \in [1,10]$ (LLM self-rated), $s(m,q)$ cosine similarity.
 
-### 9.2　MemGPT (Packer 2023, Berkeley)
+### 9.2 MemGPT (Packer 2023, Berkeley)
 
 OS-style hierarchical memory:
 
@@ -716,7 +716,7 @@ OS-style hierarchical memory:
 
 **Core trick**: let the LLM observe its own token usage within its context, actively deciding to swap pages — this brings the OS abstraction into the LLM agent.
 
-### 9.3　Relation of this layer to Ctx2Skill / Native Evolution
+### 9.3 Relation of this layer to Ctx2Skill / Native Evolution
 
 | Dimension | Generative Agents | MemGPT | Ctx2Skill | Native Evolution |
 |---|---|---|---|---|
@@ -731,7 +731,7 @@ OS-style hierarchical memory:
 
 In actual deployment, with skill libraries of dozens to hundreds, you must **load on demand** — otherwise tokens explode.
 
-### 10.1　Hybrid retrieval pipeline
+### 10.1 Hybrid retrieval pipeline
 
 ```python
 def hybrid_skill_retrieval(task: str, skills: list, k=3):
@@ -763,7 +763,7 @@ def hybrid_skill_retrieval(task: str, skills: list, k=3):
     return [s for _, s in final]
 ```
 
-### 10.2　Skill ranking formula
+### 10.2 Skill ranking formula
 
 Weighted fusion of 3 signals:
 
@@ -771,7 +771,7 @@ $$\text{score}(s, q) = \alpha_\text{sim}\, \cos(\mathbf{e}_s, \mathbf{e}_q) + \a
 
 where $n_\text{used}$ is historical call count (more frequent → more reliable), $\gamma^{\Delta t}$ is recency decay.
 
-### 10.3　Skill update (prevent staleness)
+### 10.3 Skill update (prevent staleness)
 
 Each skill maintains:
 
@@ -789,7 +789,7 @@ Trigger conditions for update:
 
 > L3 must-ask at top labs: master the fundamental mathematical difference between inference-time orchestration and training-time meta-learning.
 
-### 11.1　Mathematical formulation comparison
+### 11.1 Mathematical formulation comparison
 
 | Dimension | Inference-Time Orchestration | Training-Time Meta-Learning |
 |---|---|---|
@@ -801,7 +801,7 @@ Trigger conditions for update:
 | Convergence dynamics | Textual language diff, non-gradient | gradient flow |
 | Theoretical tools | bandit / online learning / sequential decision | RL theory, meta-learning theory |
 
-### 11.2　Respective limitations
+### 11.2 Respective limitations
 
 **Inference-time orchestration**:
 - ❌ Cannot internalize skills into weights → tokens need loading every time
@@ -817,7 +817,7 @@ Trigger conditions for update:
 - ✅ One training session, long-term benefit
 - ✅ Behavior can be internalized into fast inference path
 
-### 11.3　Hybrid form in real systems
+### 11.3 Hybrid form in real systems
 
 Mainstream production agents are often **both layers**:
 
@@ -828,7 +828,7 @@ This is also the actual position of ARIS-type systems — the top layer is infer
 
 ## §12 Failure Modes and Defenses (memorize)
 
-### 12.1　Adversarial Collapse
+### 12.1 Adversarial Collapse
 
 **Symptom**: the Challenger becomes increasingly extreme, the Reasoner's learned skills only work on extreme cases, degrading on normal cases.
 
@@ -840,7 +840,7 @@ This is also the actual position of ARIS-type systems — the top layer is infer
 - Pick the most balanced rather than last-iteration skill
 - Use KL penalty to prevent abrupt skill set changes: $\mathcal{L}_\text{KL} = \beta \,D_\text{KL}(\mathcal{S}_i \| \mathcal{S}_{i-1})$ (textual KL can be approximated by BLEU/edit distance)
 
-### 12.2　Memory Drift
+### 12.2 Memory Drift
 
 **Symptom**: long-horizon agent accumulates contradictory / outdated information in K or memory, getting worse with use.
 
@@ -855,7 +855,7 @@ This is also the actual position of ARIS-type systems — the top layer is infer
 - Add confidence decay to each entry
 - Trigger "K redistillation" mechanism (Native-Evolution-style)
 
-### 12.3　Reward Hacking
+### 12.3 Reward Hacking
 
 **Symptom**: in self-rewarding training (Yuan et al. 2024 Self-Rewarding LM), the model learns to game its own reward function.
 
@@ -865,7 +865,7 @@ This is also the actual position of ARIS-type systems — the top layer is infer
 - **Outcome-grounded reward**: don't let the LLM score itself; use code executor / math checker / labeled downstream task
 - **Reward dropout / regularization**: random subset of reward components
 
-### 12.4　Bias Amplification (Echo Chamber)
+### 12.4 Bias Amplification (Echo Chamber)
 
 **Symptom**: STaR-style rationalization trains the model on its own generated rationales, amplifying mode collapse.
 
@@ -876,7 +876,7 @@ This is also the actual position of ARIS-type systems — the top layer is infer
 - Use real human feedback as anchor
 - Diverse seed prompts to force multimodality
 
-### 12.5　Sandbox Contamination
+### 12.5 Sandbox Contamination
 
 **Symptom**: the agent generates its own test cases → trains on these cases → evaluation looks high but it's actually train-test overlap.
 
@@ -885,7 +885,7 @@ This is also the actual position of ARIS-type systems — the top layer is infer
 - Benchmark maintained by third party
 - Multi-round canonical eval (e.g. Ctx2Skill uses CL-bench)
 
-### 12.6　Capability Ceiling
+### 12.6 Capability Ceiling
 
 **Symptom**: after N rounds of self-improvement the curve saturates, no amount of additional compute helps.
 
@@ -897,7 +897,7 @@ This is also the actual position of ARIS-type systems — the top layer is infer
 - Increase task difficulty (Ctx2Skill's Challenger evolving)
 - **Symbolic model synthesis** (the last-resort lifesaver proposed in [arXiv:2601.05280]): have the LLM maintain a simultaneous symbolic / programmatic model to prevent drift
 
-### 12.7　Hallucination Compounding (independent reviewers can co-hallucinate)
+### 12.7 Hallucination Compounding (independent reviewers can co-hallucinate)
 
 **Symptom**: cross-model reviewers all agree on a wrong conclusion (e.g. Claude writes + GPT reviews, both miss the same bug).
 
@@ -1138,7 +1138,7 @@ Define gap $\Delta := C^\text{ver} - C^\text{sol}$. In the paper, $\kappa = \kap
 - $\Delta$ too small → verifier and solver are homogeneous, no new signal → $\kappa \approx 0$
 - $\Delta$ too large → solver cannot learn (feedback too complex) → $\kappa$ actually drops
 
-→ Optimal: **verifier is one notch stronger than solver** (e.g. Claude executor + GPT-5.5 reviewer).
+→ Optimal: **verifier is one notch stronger than solver** (e.g. an executor paired with a stronger cross-family reviewer).
 
 **Note**: the original paper gives **modeling + empirical fit**, not a ready-portable theorem; do not over-claim as "already proven theorem" in interviews or papers.
 
@@ -1393,7 +1393,7 @@ Fit $\hat\kappa$ as the model's self-evolution rate metric — more informative 
 
 ## §A Appendix: Complete from-scratch code skeleton
 
-### A.1　Complete Skill library implementation
+### A.1 Complete Skill library implementation
 
 ```python
 import json, time, math
@@ -1482,7 +1482,7 @@ class SkillLibrary:
         return "\n\n".join([f"# {s.name}\n{s.body}" for s in skills])
 ```
 
-### A.2　Complete Reflexion memory implementation
+### A.2 Complete Reflexion memory implementation
 
 ```python
 @dataclass
@@ -1533,7 +1533,7 @@ class ReflexionMemory:
         ])
 ```
 
-### A.3　Sanity-check output (illustrative)
+### A.3 Sanity-check output (illustrative)
 
 ```
 [a] SkillLibrary.add + retrieve            ✓ topk = ['voyager_craft', 'minecraft_kill']

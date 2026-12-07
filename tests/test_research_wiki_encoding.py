@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import research_wiki as rw  # noqa: E402
 
-NON_ASCII = "中文证据 · café ✓"
+NON_ASCII = "Ελληνική απόδειξη · café ✓"
 
 
 class TestWikiEncoding(unittest.TestCase):
@@ -44,9 +44,9 @@ class TestSlugifyKeepsNonAsciiLetters(unittest.TestCase):
     """Non-ASCII titles used to collapse to `<year>_untitled`, so a second paper
     by the same author in the same year was silently dropped as a duplicate."""
 
-    def test_two_chinese_papers_get_distinct_slugs(self):
-        a = rw.slugify("扩散语言模型的表征视角", "张三", 2026)
-        b = rw.slugify("图神经网络的可解释性研究", "张三", 2026)
+    def test_two_non_ascii_papers_get_distinct_slugs(self):
+        a = rw.slugify("Αναπαράσταση μοντέλων διάχυσης", "Νίκος", 2026)
+        b = rw.slugify("Ερμηνευσιμότητα νευρωνικών δικτύων", "Νίκος", 2026)
         self.assertNotEqual(a, b)
         self.assertNotIn("untitled", a)
 
@@ -61,11 +61,11 @@ class TestSlugifyKeepsNonAsciiLetters(unittest.TestCase):
             "devlin2019_bert_pretraining_deep",
         )
 
-    def test_second_chinese_paper_is_actually_ingested(self):
+    def test_second_non_ascii_paper_is_actually_ingested(self):
         root = tempfile.mkdtemp()
         rw.init_wiki(root)
-        rw.ingest_paper(root, title="扩散语言模型的表征视角", authors="张三", year=2026)
-        rw.ingest_paper(root, title="图神经网络的可解释性研究", authors="张三", year=2026)
+        rw.ingest_paper(root, title="Αναπαράσταση μοντέλων διάχυσης", authors="Νίκος", year=2026)
+        rw.ingest_paper(root, title="Ερμηνευσιμότητα νευρωνικών δικτύων", authors="Νίκος", year=2026)
         pages = list((Path(root) / "papers").glob("*.md"))
         self.assertEqual(len(pages), 2)
 

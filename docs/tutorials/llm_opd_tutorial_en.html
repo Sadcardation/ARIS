@@ -327,76 +327,76 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 </li>
 <li><a href="#1-intuition-why-on-policy-distillation-is-needed">§1 Intuition: Why On-Policy Distillation Is Needed</a>
 <ul>
-<li><a href="#11-a-brief-history-of-knowledge-distillation-hinton--distilbert--minillm--opd">1.1　A Brief History of Knowledge Distillation (Hinton → DistilBERT → MiniLLM → OPD)</a></li>
-<li><a href="#12-forward-kl-vs-reverse-kl-mode-covering-vs-mode-seeking">1.2　Forward KL vs Reverse KL: mode-covering vs mode-seeking</a></li>
-<li><a href="#13-exposure-bias-the-structural-flaw-of-off-policy-distillation">1.3　Exposure bias: the structural flaw of off-policy distillation</a></li>
-<li><a href="#14-bit-rate-perspective-dense-teacher-signal-vs-sparse-rl-reward">1.4　Bit-rate perspective: dense teacher signal vs sparse RL reward</a></li>
+<li><a href="#11-a-brief-history-of-knowledge-distillation-hinton--distilbert--minillm--opd">1.1 A Brief History of Knowledge Distillation (Hinton → DistilBERT → MiniLLM → OPD)</a></li>
+<li><a href="#12-forward-kl-vs-reverse-kl-mode-covering-vs-mode-seeking">1.2 Forward KL vs Reverse KL: mode-covering vs mode-seeking</a></li>
+<li><a href="#13-exposure-bias-the-structural-flaw-of-off-policy-distillation">1.3 Exposure bias: the structural flaw of off-policy distillation</a></li>
+<li><a href="#14-bit-rate-perspective-dense-teacher-signal-vs-sparse-rl-reward">1.4 Bit-rate perspective: dense teacher signal vs sparse RL reward</a></li>
 </ul>
 </li>
 <li><a href="#2-precise-definition-and-core-formula-of-opd">§2 Precise Definition and Core Formula of OPD</a>
 <ul>
-<li><a href="#21-formalization">2.1　Formalization</a></li>
-<li><a href="#22-reverse-kl-expansion--token-level-loss">2.2　Reverse KL expansion + token-level loss</a></li>
-<li><a href="#23-two-implementation-routes-full-vocab-supervised-kl-vs-reinforce">2.3　Two implementation routes: full-vocab supervised KL vs REINFORCE</a></li>
-<li><a href="#24-relation-to-kl-constrained-rl">2.4　Relation to KL-constrained RL</a></li>
-<li><a href="#25-forward-kl-form-sampled-token-opd">2.5　Forward KL form (&quot;Sampled-Token OPD&quot;)</a></li>
+<li><a href="#21-formalization">2.1 Formalization</a></li>
+<li><a href="#22-reverse-kl-expansion--token-level-loss">2.2 Reverse KL expansion + token-level loss</a></li>
+<li><a href="#23-two-implementation-routes-full-vocab-supervised-kl-vs-reinforce">2.3 Two implementation routes: full-vocab supervised KL vs REINFORCE</a></li>
+<li><a href="#24-relation-to-kl-constrained-rl">2.4 Relation to KL-constrained RL</a></li>
+<li><a href="#25-forward-kl-form-sampled-token-opd">2.5 Forward KL form (&quot;Sampled-Token OPD&quot;)</a></li>
 </ul>
 </li>
 <li><a href="#3-the-relationship-of-opd-with-dpo--grpo--rlhf-unified-view">§3 The Relationship of OPD with DPO / GRPO / RLHF (Unified View)</a>
 <ul>
-<li><a href="#31-big-picture-comparison-table">3.1　Big-picture comparison table</a></li>
-<li><a href="#32-opd-vs-dpo">3.2　OPD vs DPO</a></li>
-<li><a href="#33-opd-vs-grpo">3.3　OPD vs GRPO</a></li>
-<li><a href="#34-opd-vs-vanilla-rl-distillation-r1-distill">3.4　OPD vs vanilla RL distillation (R1-Distill)</a></li>
+<li><a href="#31-big-picture-comparison-table">3.1 Big-picture comparison table</a></li>
+<li><a href="#32-opd-vs-dpo">3.2 OPD vs DPO</a></li>
+<li><a href="#33-opd-vs-grpo">3.3 OPD vs GRPO</a></li>
+<li><a href="#34-opd-vs-vanilla-rl-distillation-r1-distill">3.4 OPD vs vanilla RL distillation (R1-Distill)</a></li>
 </ul>
 </li>
 <li><a href="#4-implementation-core-code-blocks">§4 Implementation: Core Code Blocks</a>
 <ul>
-<li><a href="#41-per-token-reverse-kl-route-a-full-vocab-conceptual-implementation">4.1　Per-token reverse KL (Route A, full-vocab conceptual implementation)</a></li>
-<li><a href="#42-full-opd-training-loop-with-student-rollout">4.2　Full OPD training loop (with student rollout)</a></li>
-<li><a href="#43-off-policy-kd-vs-opd-comparison-code-one-line-apart">4.3　Off-policy KD vs OPD comparison code (one line apart)</a></li>
-<li><a href="#44-control-variate-baseline-vopd-style-token-level-kl">4.4　Control Variate Baseline (vOPD-style token-level KL)</a></li>
-<li><a href="#45-integrating-opd-into-grpo-multi-sample-group-baseline">4.5　Integrating OPD into GRPO (multi-sample group baseline)</a></li>
-<li><a href="#46-synthetic-data--distillation-pipeline-top-level-pseudocode">4.6　Synthetic-data + distillation pipeline (top-level pseudocode)</a></li>
+<li><a href="#41-per-token-reverse-kl-route-a-full-vocab-conceptual-implementation">4.1 Per-token reverse KL (Route A, full-vocab conceptual implementation)</a></li>
+<li><a href="#42-full-opd-training-loop-with-student-rollout">4.2 Full OPD training loop (with student rollout)</a></li>
+<li><a href="#43-off-policy-kd-vs-opd-comparison-code-one-line-apart">4.3 Off-policy KD vs OPD comparison code (one line apart)</a></li>
+<li><a href="#44-control-variate-baseline-vopd-style-token-level-kl">4.4 Control Variate Baseline (vOPD-style token-level KL)</a></li>
+<li><a href="#45-integrating-opd-into-grpo-multi-sample-group-baseline">4.5 Integrating OPD into GRPO (multi-sample group baseline)</a></li>
+<li><a href="#46-synthetic-data--distillation-pipeline-top-level-pseudocode">4.6 Synthetic-data + distillation pipeline (top-level pseudocode)</a></li>
 </ul>
 </li>
 <li><a href="#5-opds-position-in-the-knowledge-distillation-family">§5 OPD&#x27;s Position in the Knowledge Distillation Family</a>
 <ul>
-<li><a href="#51-llm-distillation-method-lineage-from-hinton-to-opd">5.1　LLM distillation method lineage (from Hinton to OPD)</a></li>
-<li><a href="#52-one-sentence-index-of-key-papers">5.2　One-sentence index of key papers</a></li>
-<li><a href="#53-opds-position-in-reasoning-model-distillation-the-r1-distill-era">5.3　OPD&#x27;s position in Reasoning Model distillation (the R1-Distill era)</a></li>
+<li><a href="#51-llm-distillation-method-lineage-from-hinton-to-opd">5.1 LLM distillation method lineage (from Hinton to OPD)</a></li>
+<li><a href="#52-one-sentence-index-of-key-papers">5.2 One-sentence index of key papers</a></li>
+<li><a href="#53-opds-position-in-reasoning-model-distillation-the-r1-distill-era">5.3 OPD&#x27;s position in Reasoning Model distillation (the R1-Distill era)</a></li>
 </ul>
 </li>
 <li><a href="#6-engineering-case-studies-opd-in-production">§6 Engineering Case Studies: OPD in Production</a>
 <ul>
-<li><a href="#61-qwen3-recipe-arxiv-250509388-32">6.1　Qwen3 Recipe (arXiv 2505.09388 §3.2)</a></li>
-<li><a href="#62-thinking-machines-blog-lu-2025-10-27">6.2　Thinking Machines Blog (Lu 2025-10-27)</a></li>
-<li><a href="#63-tinker-cookbook-implementation-details">6.3　Tinker Cookbook implementation details</a></li>
-<li><a href="#64-deepseek-v4-report-multi-teacher-opd-replaces-rl">6.4　DeepSeek-V4 report (multi-teacher OPD replaces RL)</a></li>
-<li><a href="#65-black-box-opd-no-teacher-logits-required">6.5　Black-Box OPD (no teacher logits required)</a></li>
+<li><a href="#61-qwen3-recipe-arxiv-250509388-32">6.1 Qwen3 Recipe (arXiv 2505.09388 §3.2)</a></li>
+<li><a href="#62-thinking-machines-blog-lu-2025-10-27">6.2 Thinking Machines Blog (Lu 2025-10-27)</a></li>
+<li><a href="#63-tinker-cookbook-implementation-details">6.3 Tinker Cookbook implementation details</a></li>
+<li><a href="#64-deepseek-v4-report-multi-teacher-opd-replaces-rl">6.4 DeepSeek-V4 report (multi-teacher OPD replaces RL)</a></li>
+<li><a href="#65-black-box-opd-no-teacher-logits-required">6.5 Black-Box OPD (no teacher logits required)</a></li>
 </ul>
 </li>
 <li><a href="#7-failure-modes-and-mitigation-strategies">§7 Failure Modes and Mitigation Strategies</a>
 <ul>
-<li><a href="#71-truncation-collapse--length-inflation">7.1　Truncation Collapse / Length Inflation</a></li>
-<li><a href="#72-mode-collapse--diversity-loss">7.2　Mode Collapse / Diversity Loss</a></li>
-<li><a href="#73-reward-hacking-teacher-game">7.3　Reward Hacking (teacher-game)</a></li>
-<li><a href="#74-prefix-teach-suffix-fade-local-teachability-collapse">7.4　Prefix Teach, Suffix Fade (local teachability collapse)</a></li>
-<li><a href="#75-teacher--student-gap-too-large">7.5　Teacher / Student Gap too large</a></li>
-<li><a href="#76-catastrophic-forgetting-loss-of-old-capabilities">7.6　Catastrophic Forgetting (loss of old capabilities)</a></li>
+<li><a href="#71-truncation-collapse--length-inflation">7.1 Truncation Collapse / Length Inflation</a></li>
+<li><a href="#72-mode-collapse--diversity-loss">7.2 Mode Collapse / Diversity Loss</a></li>
+<li><a href="#73-reward-hacking-teacher-game">7.3 Reward Hacking (teacher-game)</a></li>
+<li><a href="#74-prefix-teach-suffix-fade-local-teachability-collapse">7.4 Prefix Teach, Suffix Fade (local teachability collapse)</a></li>
+<li><a href="#75-teacher--student-gap-too-large">7.5 Teacher / Student Gap too large</a></li>
+<li><a href="#76-catastrophic-forgetting-loss-of-old-capabilities">7.6 Catastrophic Forgetting (loss of old capabilities)</a></li>
 </ul>
 </li>
 <li><a href="#8-complexity-and-resources">§8 Complexity and Resources</a>
 <ul>
-<li><a href="#81-per-step-training-cost-comparison">8.1　Per-step training cost comparison</a></li>
-<li><a href="#82-memory">8.2　Memory</a></li>
-<li><a href="#83-sample-efficiency">8.3　Sample Efficiency</a></li>
+<li><a href="#81-per-step-training-cost-comparison">8.1 Per-step training cost comparison</a></li>
+<li><a href="#82-memory">8.2 Memory</a></li>
+<li><a href="#83-sample-efficiency">8.3 Sample Efficiency</a></li>
 </ul>
 </li>
 <li><a href="#9-comparison-and-positioning-with-related-methods">§9 Comparison and Positioning with Related Methods</a>
 <ul>
-<li><a href="#91-big-table-the-main-interview-targets-in-a-cheat-sheet">9.1　Big table (the main interview targets in a cheat sheet)</a></li>
-<li><a href="#92-decision-tree-which-method-for-which-scenario">9.2　Decision tree: which method for which scenario</a></li>
+<li><a href="#91-big-table-the-main-interview-targets-in-a-cheat-sheet">9.1 Big table (the main interview targets in a cheat sheet)</a></li>
+<li><a href="#92-decision-tree-which-method-for-which-scenario">9.2 Decision tree: which method for which scenario</a></li>
 </ul>
 </li>
 <li><a href="#10-25-frequently-asked-interview-questions">§10 25 Frequently-Asked Interview Questions</a>
@@ -408,11 +408,11 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 </li>
 <li><a href="#a-appendix">§A Appendix</a>
 <ul>
-<li><a href="#a1-sanity-check-verifying-your-opd-implementation-via-convergence">A.1　Sanity-check: verifying your OPD implementation via convergence</a></li>
-<li><a href="#a2-common-mistakes-and-correct-practices">A.2　Common mistakes and correct practices</a></li>
-<li><a href="#a3-core-paper-and-resource-list">A.3　Core paper and resource list</a></li>
-<li><a href="#a4-needs-verify-index">A.4　[needs-verify] index</a></li>
-<li><a href="#a5-terminology-quick-reference">A.5　Terminology quick reference</a></li>
+<li><a href="#a1-sanity-check-verifying-your-opd-implementation-via-convergence">A.1 Sanity-check: verifying your OPD implementation via convergence</a></li>
+<li><a href="#a2-common-mistakes-and-correct-practices">A.2 Common mistakes and correct practices</a></li>
+<li><a href="#a3-core-paper-and-resource-list">A.3 Core paper and resource list</a></li>
+<li><a href="#a4-needs-verify-index">A.4 [needs-verify] index</a></li>
+<li><a href="#a5-terminology-quick-reference">A.5 Terminology quick reference</a></li>
 </ul>
 </li>
 </ol>
@@ -437,11 +437,11 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <ol><li><strong>OPD = On-Policy Distillation</strong>: the student samples <strong>trajectories</strong> using its own current policy; the teacher provides <strong>per-token supervision</strong> (KL / log-prob / soft label) on the states that the student itself visits. It is <strong>not</strong> a typo for DPO, and <strong>not</strong> Online Preference Distillation — in the LLM context this term refers specifically to "on-policy distillation". Representative papers: MiniLLM (Gu 2024 ICLR, arXiv 2306.08543), GKD (Agarwal 2024 ICLR, arXiv 2306.13649), Thinking Machines blog (Lu 2025-10-27), Qwen3 Technical Report (May 2025, arXiv 2505.09388), Survey (Song &amp; Zheng 2026, arXiv 2604.00626).</li><li><strong>Core loss (writeable in one line)</strong>: sample $y \sim \pi_\theta(\cdot|x)$, compute reverse KL per token, defined as $L_{\text{OPD}}(\theta) = \mathbb{E}_{x \sim D,\, y \sim \pi_\theta}[\sum_t D_{\text{KL}}(\pi_\theta(\cdot|x, y_{<t})\,\|\,\pi_T(\cdot|x, y_{<t}))]$. Note the expectation subscript is $y \sim \pi_\theta$ (<strong>student samples on its own</strong>), and the KL direction is $\pi_\theta \| \pi_T$ (<strong>reverse / mode-seeking</strong>) — these two points are the essential distinction between OPD and vanilla KD. Full formula:  $$L_{\text{OPD}}(\theta) = \mathbb{E}_{x \sim D,\, y \sim \pi_\theta}\!\left[\sum_{t=1}^{|y|} D_{\text{KL}}\!\big(\pi_\theta(\cdot|x, y_{<t})\,\|\,\pi_T(\cdot|x, y_{<t})\big)\right]$$</li><li><p><strong>Three distillation paradigms in a nutshell</strong>:</p>
 <ul><li><strong>SFT / Hard distillation</strong>: teacher generates $\hat y$, student does cross-entropy on $\hat y$ (off-policy + hard label)</li><li><strong>Vanilla KD / Soft distillation (Hinton 2015)</strong>: teacher generates $\hat y$, student matches teacher's soft logits (off-policy + soft label, forward KL, mode-covering)</li><li><strong>OPD</strong>: <strong>student generates $y$ itself</strong>, teacher computes logits on $y$ to give a KL signal (on-policy + soft label, reverse KL, mode-seeking)</li></ul></li><li><strong>Why on-policy is crucial</strong>: off-policy distillation suffers from exposure bias — during training the teacher's prefixes are "perfect", but at inference the student encounters its own erroneous prefixes which it has <strong>never seen</strong>, so errors compound (cumulative error roughly $O(L^2)$ with sequence length $L$, see §1.3). OPD aligns the training distribution with the inference distribution, squeezing the compound error from $O(L^2)$ down to $O(L)$.</li><li><strong>OPD vs RL (the headline selling point)</strong>: the Thinking Machines blog provides an empirical rule of thumb — RL teaches $O(1)$ bits per trajectory (one outcome reward), OPD teaches $O(N)$ bits (each token gets supervised by the teacher's soft label). On Qwen3-8B-Base + Qwen3-32B-teacher math reasoning experiments, OPD <strong>matches RL's AIME'24 gain, but compute drops to roughly 1/9-1/30</strong>. The Qwen3 Tech Report independently reports OPD ≈ RL in performance but <strong>only 1/10 GPU hours</strong>.</li><li><strong>Relation to DPO / GRPO</strong>: (a) <strong>DPO</strong> uses offline preference pairs for closed-form RLHF, <strong>no teacher logits, no student rollouts</strong> — almost orthogonal to OPD; (b) <strong>GRPO</strong> uses group-relative advantage for on-policy RL, <strong>has student rollouts but reward is sparse outcome</strong>; (c) <strong>OPD = GRPO's "dense teacher KL replacing sparse outcome reward"</strong> version. The Survey (Song 2026) gives a unifying view: OPD ≈ "KL-constrained RL with $\beta \to \infty$ and token-level reward from teacher log-prob".</li><li><strong>2025-2026 industrial adoption</strong>: Qwen3 (off-policy + on-policy two-stage distillation of small models), DeepSeek-R1 distillation series (off-policy SFT primarily, but follow-ups use OPD), Gemma 2/3, MiMo-V2, Kimi distill series. Thinking Machines (Murati's team, 2025) packages OPD as "the cheap RL alternative" route.</li><li><strong>Three most-tested footguns</strong>: (a) <strong>Length inflation / truncation collapse</strong> — student rollouts grow longer over training, hitting truncation triggers gradient bias and validation plummets (Demystifying OPD 2026, arXiv 2604.08527); (b) <strong>Reverse KL mode collapse</strong> — student converges to a single mode of the teacher, generation diversity collapses; (c) <strong>Teacher / student gap too large</strong>: the student cannot sample states where the teacher has high probability, OPD signal becomes near zero ("prefix teach, suffix fade" phenomenon, arXiv 2605.13643).</li></ol>
 <h2 id="1-intuition-why-on-policy-distillation-is-needed">§1 Intuition: Why On-Policy Distillation Is Needed</h2>
-<h3 id="11-a-brief-history-of-knowledge-distillation-hinton--distilbert--minillm--opd">1.1　A Brief History of Knowledge Distillation (Hinton → DistilBERT → MiniLLM → OPD)</h3>
+<h3 id="11-a-brief-history-of-knowledge-distillation-hinton--distilbert--minillm--opd">1.1 A Brief History of Knowledge Distillation (Hinton → DistilBERT → MiniLLM → OPD)</h3>
 <p>The core idea of distillation has not changed since 2015: <strong>train the student with the teacher's soft labels</strong>. But for LLM autoregressive generation, there is a hidden assumption that needs to be re-examined — <strong>what distribution does the prefix seen during training come from</strong>.</p>
 <table><thead><tr><th>Year</th><th>Method</th><th>Training distribution</th><th>KL direction</th><th>Applicable</th></tr></thead><tbody><tr><td>2015</td><td>Hinton soft target</td><td>teacher forward on dataset</td><td>forward KL $D(\pi_T \,\Vert\, \pi_\theta)$</td><td>classification / detection, single-step prediction</td></tr><tr><td>2019</td><td>DistilBERT (Sanh)</td><td>teacher logit on dataset</td><td>forward KL + MLM cross-entropy</td><td>encoder models, single-step prediction</td></tr><tr><td>2020</td><td>Seq-level KD (Kim &amp; Rush 2016)</td><td>teacher beam-search $\hat y$</td><td>hard token CE on $\hat y$</td><td>NMT, autoregressive but still off-policy</td></tr><tr><td>2023</td><td>MiniLLM (Gu, ICLR 2024)</td><td><strong>student rollout</strong> $y \sim \pi_\theta$</td><td><strong>reverse KL</strong> $D(\pi_\theta \,\Vert\, \pi_T)$</td><td>LLM instruction following</td></tr><tr><td>2023</td><td>GKD (Agarwal, ICLR 2024)</td><td>mix student rollout + dataset</td><td>generalized JSD (forward/reverse interpolation)</td><td>LLM seq-to-seq</td></tr><tr><td>2024-2026</td><td>Qwen3 / R1-Distill / Thinking Machines / Survey</td><td>student rollout + token-level teacher logit</td><td>primarily reverse KL</td><td>production-grade LLM post-training</td></tr></tbody></table>
 <p>The key evolution: <strong>off-policy → on-policy</strong> is the watershed step that upgrades LLM distillation from "imitating the dataset" to "imitating the decision process".</p>
-<h3 id="12-forward-kl-vs-reverse-kl-mode-covering-vs-mode-seeking">1.2　Forward KL vs Reverse KL: mode-covering vs mode-seeking</h3>
+<h3 id="12-forward-kl-vs-reverse-kl-mode-covering-vs-mode-seeking">1.2 Forward KL vs Reverse KL: mode-covering vs mode-seeking</h3>
 <p>Vanilla KD (Hinton) uses forward KL:</p>
 <p>$$D_{\text{KL}}(\pi_T \,\|\, \pi_\theta) = \sum_y \pi_T(y) \log \frac{\pi_T(y)}{\pi_\theta(y)}$$</p>
 <p>The expectation is taken under $\pi_T$; <strong>only places where the teacher assigns high probability contribute to the loss</strong>. If $\pi_T(y) > 0$ but $\pi_\theta(y) = 0$, the loss explodes → the student is forced to <strong>cover every mode of the teacher</strong> (mode-covering / mass-covering), even modes that are unreachable for the student. The result is that the student spreads probability across many tokens, generating "safe but mediocre" answers.</p>
@@ -451,19 +451,19 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <div class="callout callout-info"><div class="callout-title">Intuitive difference</div><p>Imagine the teacher is a bimodal distribution with "3 equally good answers":</p></div>
 <ul><li><strong>Forward KL</strong> makes the student learn a trimodal averaged distribution, where each mode has some probability but none is sharp enough</li><li><strong>Reverse KL</strong> makes the student lock onto one of the modes (which mode is determined by init + sampling), producing the most confident path closest to the teacher's decision</li></ul>
 <p>For LLM generation tasks this is usually a good thing — we want "fluent, confident, correct" output, not "averaged, vague, mediocre" output. This is also the key insight behind MiniLLM being the first to apply reverse KL to LLM distillation.</p>
-<h3 id="13-exposure-bias-the-structural-flaw-of-off-policy-distillation">1.3　Exposure bias: the structural flaw of off-policy distillation</h3>
+<h3 id="13-exposure-bias-the-structural-flaw-of-off-policy-distillation">1.3 Exposure bias: the structural flaw of off-policy distillation</h3>
 <p>Consider an autoregressive generation task with sequence length $L$. Off-policy distillation (including SFT / vanilla KD / seq-level KD) uses prefixes from the teacher or dataset during training; at inference, prefixes come from the student itself.</p>
 <p>Assume the per-step error rate (the probability that the student deviates from the teacher on some prefix) is $\epsilon$. Off-policy training only "teaches" the student on teacher prefixes, so at inference once the student takes one wrong step, <strong>subsequent steps enter a state distribution never seen during training</strong> — the student's error rate is no longer $\epsilon$, but $\epsilon' > \epsilon$ (often jumping to 0.5+ random level).</p>
 <p>Bagnell 2010 proved for imitation learning: <strong>the cumulative error of off-policy imitation is $O(L^2 \epsilon)$</strong> (compound error), whereas on-policy supervision (such as DAgger) compresses cumulative error to $O(L \epsilon)$. This is precisely OPD's theoretical motivation on LLMs — align the training state distribution with the inference state distribution.</p>
 <p>The Survey (Song &amp; Zheng 2026 arXiv 2604.00626) repeats this result in §3:</p>
 <blockquote><p>"The exposure bias of off-policy distillation grows roughly quadratically with sequence length; on-policy distillation linearizes the cumulative error."</p></blockquote>
 <p>This theoretical guarantee is the fundamental reason OPD is especially effective on <strong>long sequence + high complexity tasks</strong> like long-CoT, agent, and code.</p>
-<h3 id="14-bit-rate-perspective-dense-teacher-signal-vs-sparse-rl-reward">1.4　Bit-rate perspective: dense teacher signal vs sparse RL reward</h3>
+<h3 id="14-bit-rate-perspective-dense-teacher-signal-vs-sparse-rl-reward">1.4 Bit-rate perspective: dense teacher signal vs sparse RL reward</h3>
 <p>The Thinking Machines blog (Lu 2025-10) gives a clean information-theoretic intuition:</p>
 <table><thead><tr><th>Paradigm</th><th>Supervision bits per trajectory</th></tr></thead><tbody><tr><td><strong>RL with outcome reward</strong></td><td>$O(1)$ — one scalar reward (typically $\{0, 1\}$ or [-1, 1] interval)</td></tr><tr><td><strong>OPD with per-token teacher KL</strong></td><td>$O(N \log V)$ — $N$ tokens × full distribution over vocab $V$ per token</td></tr></tbody></table>
 <p>In other words, OPD "teaches" the student a whole distribution at every token, while RL only "teaches" a single number at the end of the sequence. On tasks like math reasoning, code, and long-form QA that need dense supervision, OPD's sample efficiency is significantly higher than RL's. This also explains why Qwen3 / Thinking Machines both report OPD reaching RL performance with an order of magnitude less compute.</p>
 <h2 id="2-precise-definition-and-core-formula-of-opd">§2 Precise Definition and Core Formula of OPD</h2>
-<h3 id="21-formalization">2.1　Formalization</h3>
+<h3 id="21-formalization">2.1 Formalization</h3>
 <p>Given:</p>
 <ul><li><strong>prompt distribution</strong> $D$ (e.g., distribution of instructions in the dataset)</li><li><strong>teacher policy</strong> $\pi_T$ (fixed, frozen, parameter count $\gg$ student)</li><li><strong>student policy</strong> $\pi_\theta$ (trainable)</li></ul>
 <p>The OPD objective (general form, from Survey arXiv 2604.00626 §2.1):</p>
@@ -471,7 +471,7 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <p>where $D_f$ is some $f$-divergence, with common choices:</p>
 <table><thead><tr><th>Divergence</th><th>Formula</th><th>Source / preference</th></tr></thead><tbody><tr><td><strong>Reverse KL</strong></td><td>$D(\pi_\theta \,\Vert\, \pi_T) = \sum_v \pi_\theta(v) \log \frac{\pi_\theta(v)}{\pi_T(v)}$</td><td>MiniLLM, Thinking Machines blog, Qwen3 default</td></tr><tr><td><strong>Forward KL</strong></td><td>$D(\pi_T \,\Vert\, \pi_\theta)$ (but still sample from $\pi_\theta$)</td><td>"Sampled-token OPD", simple and stable</td></tr><tr><td><strong>JSD</strong></td><td>$\frac{1}{2}D(\pi_\theta \,\Vert\, M) + \frac{1}{2}D(\pi_T \,\Vert\, M)$, $M = \frac{1}{2}(\pi_\theta + \pi_T)$</td><td>GKD default (symmetric, bounded)</td></tr><tr><td><strong>Generalized JSD</strong></td><td>$D_\beta = \beta D(\pi_\theta \,\Vert\, M_\beta) + (1-\beta) D(\pi_T \,\Vert\, M_\beta)$, $M_\beta = \beta \pi_\theta + (1-\beta)\pi_T$</td><td>GKD's $\beta$ interpolation</td></tr><tr><td><strong>Total Variation</strong></td><td>$\frac{1}{2}\sum_v \lvert\pi_\theta(v) - \pi_T(v)\rvert$</td><td>rarely used, bounded but non-smooth</td></tr></tbody></table>
 <p><strong>Key point</strong>: regardless of which $D_f$ is chosen, <strong>the expectation subscript must contain $y \sim \pi_\theta$</strong> — the student samples on its own; this is the definition of "on-policy".</p>
-<h3 id="22-reverse-kl-expansion--token-level-loss">2.2　Reverse KL expansion + token-level loss</h3>
+<h3 id="22-reverse-kl-expansion--token-level-loss">2.2 Reverse KL expansion + token-level loss</h3>
 <p>Expanding reverse KL on each prefix $s_t = (x, y_{<t})$:</p>
 <p>$$D_{\text{KL}}\!\big(\pi_\theta(\cdot|s_t)\,\|\,\pi_T(\cdot|s_t)\big) = \sum_{v=1}^{V} \pi_\theta(v|s_t) \left[\log \pi_\theta(v|s_t) - \log \pi_T(v|s_t)\right]$$</p>
 <p>This is the <strong>full KL</strong> ("full-distribution" form), requiring the teacher to do one forward pass per prefix to obtain logits over the entire vocab. Computational cost: $O(B \cdot L \cdot V)$ teacher forward + softmax.</p>
@@ -480,7 +480,7 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <p>This is a single-sample Monte-Carlo estimate of reverse KL ($\mathbb{E}_{v \sim \pi_\theta}[\log \pi_\theta(v) - \log \pi_T(v)] \approx \log \pi_\theta(y_t) - \log \pi_T(y_t)$ when $y_t \sim \pi_\theta$). This form is called <strong>per-token reverse KL</strong> and is the version adopted by the Thinking Machines blog and Tinker cookbook implementations.</p>
 <div class="callout callout-warn"><div class="callout-title">Sampled-token KL ≠ full KL</div><p>sampled-token is an unbiased estimator, but <strong>has high variance</strong>, since it only looks at one token rather than the full vocab distribution. Each form has its preference:</p></div>
 <ul><li><strong>Full KL</strong>: high information density, low variance, but requires a vocab-level forward by the teacher at every step (expensive, especially if the teacher is large)</li><li><strong>Sampled-token KL</strong>: cheap (the teacher only computes one number $\log \pi_T(y_t)$), but high variance; a control-variate baseline can reduce variance (see §4.4)</li></ul>
-<h3 id="23-two-implementation-routes-full-vocab-supervised-kl-vs-reinforce">2.3　Two implementation routes: full-vocab supervised KL vs REINFORCE</h3>
+<h3 id="23-two-implementation-routes-full-vocab-supervised-kl-vs-reinforce">2.3 Two implementation routes: full-vocab supervised KL vs REINFORCE</h3>
 <p>OPD's "theoretical objective" is for the student to minimize the per-state KL on its own state visitation distribution $\rho_{\pi_\theta}$:</p>
 <p>$$L_{\text{OPD}}(\theta) = \mathbb{E}_{s \sim \rho_{\pi_\theta}}\!\left[D_{\text{KL}}\!\big(\pi_\theta(\cdot|s)\,\|\,\pi_T(\cdot|s)\big)\right]$$</p>
 <p>But $\theta$ appears simultaneously in (a) the inner KL and (b) the <strong>state visitation</strong> $\rho_{\pi_\theta}$. <strong>Production implementations</strong> choose to <strong>decouple</strong> these two $\theta$-dependencies — that is what MiniLLM / GKD / Thinking Machines / Qwen3 actually do:</p>
@@ -497,30 +497,30 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <div class="callout callout-warn"><div class="callout-title">Warning</div><p><strong>Nobody really does B2 in production</strong>. MiniLLM and others all use <strong>semi-gradient</strong> (stop-grad on state visitation, only backprop through the inner KL), equivalent to Route A or B1 + stop-grad rollouts. Full B2 is essentially impossible to train stably because the return-to-go accumulates across steps, exploding variance.</p></div>
 <p><strong>Unified practical rules</strong>:</p>
 <ul><li><strong>Route A</strong> (pedagogically clear, §4.1): full-vocab KL + stop-grad rollouts, autograd directly, <strong>no REINFORCE needed</strong>. Zero variance, but requires teacher full logits.</li><li><strong>Route B1</strong> (§4.4 vOPD-style, Tinker / MiniLLM default): sampled-token REINFORCE / IS estimator + control variate. Equivalent in expectation to A, with higher variance but compatible with the sampled-token interface, saves teacher vocab memory, supports black-box teachers.</li><li>You <strong>cannot</strong> directly <code>.backward()</code> on the sampled-token $\log(\pi_\theta/\pi_T)$ — that is pathwise gradient + fixed sampled index, dropping the score-function term, and is <strong>not the reverse-KL gradient</strong> (neither MLE nor a KL descent direction)</li></ul>
-<h3 id="24-relation-to-kl-constrained-rl">2.4　Relation to KL-constrained RL</h3>
+<h3 id="24-relation-to-kl-constrained-rl">2.4 Relation to KL-constrained RL</h3>
 <p>Consider RL with a reverse-KL constraint (the standard RLHF objective):</p>
 <p>$$\max_\theta\, \mathbb{E}_{y \sim \pi_\theta}\!\big[R(x, y)\big] - \beta\, \mathbb{E}_{y \sim \pi_\theta}\!\big[D_{\text{KL}}(\pi_\theta \,\|\, \pi_{\text{ref}})\big]$$</p>
 <p>OPD is the special case of this formula when $R \equiv 0$ (no external reward) and $\pi_{\text{ref}} = \pi_T$ (reference replaced with the teacher):</p>
 <p>$$\min_\theta\, \mathbb{E}_{y \sim \pi_\theta}\!\big[D_{\text{KL}}(\pi_\theta \,\|\, \pi_T)\big]$$</p>
 <p>This means <strong>OPD is RLHF with "pure KL term, teacher as reference"</strong>. From this perspective, GRPO + KL term is equivalent to OPD + GRPO-style group baseline; this is why the Survey classifies OPD as "a special case of KL-constrained RL", and it is also the formal basis for integrating OPD into GRPO in §3.</p>
-<h3 id="25-forward-kl-form-sampled-token-opd">2.5　Forward KL form ("Sampled-Token OPD")</h3>
+<h3 id="25-forward-kl-form-sampled-token-opd">2.5 Forward KL form ("Sampled-Token OPD")</h3>
 <p>Some works (e.g., parts of Qwen3, TRL GKD trainer) use <strong>forward KL on student samples</strong>:</p>
 <p>$$L_{\text{OPD-fwd}}(\theta) = \mathbb{E}_{y \sim \pi_\theta}\!\left[\sum_t D_{\text{KL}}\!\big(\pi_T(\cdot|s_t)\,\|\,\pi_\theta(\cdot|s_t)\big)\right]$$</p>
 <p>Note that <strong>the sample comes from $\pi_\theta$, but the KL direction is forward</strong>. Expanded to the token level:</p>
 <p>$$L_{\text{OPD-fwd}} = \mathbb{E}_{y \sim \pi_\theta}\!\left[\sum_t \sum_v \pi_T(v|s_t)\big(\log \pi_T(v|s_t) - \log \pi_\theta(v|s_t)\big)\right]$$</p>
 <p>Since $\theta$ appears only in $\log \pi_\theta$ and not in the expectation subscript (although $y \sim \pi_\theta$ still depends on $\theta$, after stop-gradient treatment the $\theta$-dependence of the forward term simplifies), training degenerates into <strong>cross-entropy on the teacher distribution at each student-visited prefix</strong> — formally, this is <strong>soft-label cross-entropy on student rollouts</strong>. This is the engineering-simplest OPD implementation (no REINFORCE / control variate needed), at the cost of losing reverse KL's mode-seeking property.</p>
 <h2 id="3-the-relationship-of-opd-with-dpo--grpo--rlhf-unified-view">§3 The Relationship of OPD with DPO / GRPO / RLHF (Unified View)</h2>
-<h3 id="31-big-picture-comparison-table">3.1　Big-picture comparison table</h3>
+<h3 id="31-big-picture-comparison-table">3.1 Big-picture comparison table</h3>
 <table><thead><tr><th>Dimension</th><th>SFT</th><th>Vanilla KD (Hinton)</th><th>DPO</th><th>RLHF + PPO</th><th>GRPO</th><th><strong>OPD</strong></th></tr></thead><tbody><tr><td><strong>Training data source</strong></td><td>dataset</td><td>dataset</td><td>offline preference pair</td><td>dataset prompt</td><td>dataset prompt</td><td>dataset prompt</td></tr><tr><td><strong>Who generates $y$</strong></td><td>dataset</td><td>teacher</td><td>(offline pair)</td><td>student rollout</td><td>student rollout (group)</td><td><strong>student rollout</strong></td></tr><tr><td><strong>Supervision signal</strong></td><td>hard label</td><td>teacher soft logit</td><td>binary preference</td><td>scalar RM reward</td><td>scalar RM reward (group-normalized)</td><td><strong>teacher soft logit (per-token)</strong></td></tr><tr><td><strong>Is on-policy</strong></td><td>no</td><td>no</td><td>no</td><td>yes</td><td>yes</td><td><strong>yes</strong></td></tr><tr><td><strong>Needs critic</strong></td><td>n/a</td><td>n/a</td><td>n/a</td><td>yes (value head)</td><td>no (group baseline)</td><td>no (teacher KL is closed-form value)</td></tr><tr><td><strong>Supervision bits per traj</strong></td><td>$O(L \log V)$</td><td>$O(L \log V)$</td><td>$O(1)$</td><td>$O(1)$</td><td>$O(1)$</td><td><strong>$O(L \log V)$</strong></td></tr><tr><td><strong>Needs teacher</strong></td><td>no</td><td>yes</td><td>no</td><td>no</td><td>no</td><td><strong>yes</strong></td></tr><tr><td><strong>Typical KL direction</strong></td><td>n/a (CE)</td><td>forward</td><td>n/a (closed-form)</td><td>reverse (vs $\pi_{\text{ref}}$)</td><td>reverse (vs $\pi_{\text{ref}}$)</td><td><strong>reverse (vs $\pi_T$)</strong></td></tr></tbody></table>
 <div class="callout callout-info"><div class="callout-title">Three sentences to place OPD</div><p>one line each, memorizable:</p></div>
 <ul><li>vs <strong>SFT</strong>: OPD trains on student rollouts (SFT trains on teacher/dataset)</li><li>vs <strong>vanilla KD</strong>: OPD is on-policy + reverse KL (vanilla KD is off-policy + forward KL)</li><li>vs <strong>RL (PPO/GRPO)</strong>: OPD uses teacher log-prob as dense reward (RL uses RM as sparse reward)</li></ul>
-<h3 id="32-opd-vs-dpo">3.2　OPD vs DPO</h3>
+<h3 id="32-opd-vs-dpo">3.2 OPD vs DPO</h3>
 <p><strong>DPO</strong> (Rafailov 2023 NeurIPS, arXiv 2305.18290) is closed-form RLHF: plug the optimal solution of KL-regularized RL back into Bradley-Terry, eliminate the partition $\log Z$, and obtain a pairwise preference loss:</p>
 <p>$$L_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)}\!\left[\log \sigma\!\big(\beta \log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\big)\right]$$</p>
 <p>DPO is <strong>completely offline</strong>: no sampling, no teacher, no RM, no critic, only preference pairs.</p>
 <table><thead><tr><th>Dimension</th><th>DPO</th><th>OPD</th></tr></thead><tbody><tr><td>Data</td><td>offline preference pair $(y_w, y_l)$</td><td>online student rollout $y \sim \pi_\theta$</td></tr><tr><td>Teacher</td><td>none (only $\pi_{\text{ref}}$)</td><td>requires stronger teacher $\pi_T$</td></tr><tr><td>Supervision</td><td>binary preference</td><td>per-token soft logit</td></tr><tr><td>Compute</td><td>cheapest (pure forward + backprop)</td><td>moderate (student sampling + teacher forward)</td></tr><tr><td>When to use</td><td>have preference dataset, no strong teacher</td><td>have strong teacher, want to compress to small student</td></tr></tbody></table>
 <p><strong>The two can be stacked</strong>: first DPO to align human preferences, then OPD to compress to a small student with a stronger teacher. Production pipelines like Qwen3 / R1-Distill all use similar recipes.</p>
-<h3 id="33-opd-vs-grpo">3.3　OPD vs GRPO</h3>
+<h3 id="33-opd-vs-grpo">3.3 OPD vs GRPO</h3>
 <p><strong>GRPO</strong> (DeepSeekMath 2024, arXiv 2402.03300) replaces PPO's critic with group-normalized advantage:</p>
 <p>$$\hat A_i = \frac{r_i - \text{mean}(\mathbf r)}{\text{std}(\mathbf r)}, \quad r_i = R(x, y_i),\; i \in [1..G]$$</p>
 <p>$$L_{\text{GRPO}}(\theta) = \mathbb{E}_x \frac{1}{G}\sum_i \frac{1}{|y_i|}\sum_t \min\!\big(\rho_t^i \hat A_i,\, \text{clip}(\rho_t^i, 1{-}\epsilon, 1{+}\epsilon) \hat A_i\big) - \beta\, D_{\text{KL}}(\pi_\theta \,\|\, \pi_{\text{ref}})$$</p>
@@ -529,7 +529,7 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <div class="callout callout-info"><div class="callout-title">Integration in practice</div><p>modern production pipelines often use an <strong>OPD + GRPO hybrid</strong>:</p></div>
 <ul><li><strong>outcome reward</strong> from the verifier (math correct / test pass)</li><li><strong>dense reward</strong> from per-token teacher KL</li><li>Total reward $r_t = \alpha \cdot r_{\text{outcome}} \cdot \mathbb{1}[t = T] + (1-\alpha) \cdot r_{\text{teacher-KL}}$</li></ul>
 <p>This gives both the task-aligned signal from outcome and dense supervision from the teacher — it is the standard for small-model post-training in the Qwen3 / DeepSeek series.</p>
-<h3 id="34-opd-vs-vanilla-rl-distillation-r1-distill">3.4　OPD vs vanilla RL distillation (R1-Distill)</h3>
+<h3 id="34-opd-vs-vanilla-rl-distillation-r1-distill">3.4 OPD vs vanilla RL distillation (R1-Distill)</h3>
 <p>The DeepSeek-R1-Distill series (Qwen / Llama 1.5B-70B) uses <strong>off-policy distillation</strong>:</p>
 <ol><li>The R1 teacher generates 800K reasoning trajectories (math + code + general)</li><li>The small student does token-level cross-entropy SFT</li><li><strong>No on-policy rollout, no KL signal</strong></li></ol>
 <p>This is hard-label seq-level KD (the LLM version of Kim &amp; Rush 2016), not OPD. The success of R1-Distill is mainly due to extremely high-quality teacher trajectories (R1 was RL-tuned) + large data volume; <strong>structurally it remains off-policy</strong>.</p>
@@ -540,7 +540,7 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <div class="callout callout-warn"><div class="callout-title">Pedagogical illustration — for production, refer to the original papers</div><p>This section's code shows the core idea of OPD (per-token reverse KL on student rollouts). <strong>Note</strong>:</p>
 <ul><li><strong>Full-vocab reverse KL</strong> (summed over the whole vocab) is differentiable, autograd works directly; this is OPD's <strong>Route A pedagogically clean form</strong>, requiring teacher full logits to be available. Route B (sampled-token + REINFORCE / IS, <strong>the default in production implementations like Tinker, MiniLLM</strong>) is equivalent in expectation (see §2.3 callout), with the trade-off being variance vs engineering interface.</li><li>The sampled-token estimator form $\log\pi_s(y) - \log\pi_t(y)$, when $y$ is a discrete sample, requires <strong>REINFORCE-style policy gradient</strong> (with baseline / control variate) to backprop correctly; you <strong>cannot</strong> call <code>.backward()</code> directly, otherwise the gradient flows only through the $\log\pi_s$ term and loses backprop through the sample distribution choice.</li><li>The OPD + GRPO integration (§4.5) ratio should be <strong>new policy / old behavior policy</strong>, with the teacher used as reward or reference rather than the denominator of the PPO ratio. Cross-check against verl / OpenRLHF / Tinker implementations before production.</li></ul>
 <p>The code below annotates which parts are full-vocab (directly autograd-able) vs sampled estimator (REINFORCE needed); for production code we strongly recommend referring to each framework's official release.</p></div>
-<h3 id="41-per-token-reverse-kl-route-a-full-vocab-conceptual-implementation">4.1　Per-token reverse KL (Route A, full-vocab conceptual implementation)</h3>
+<h3 id="41-per-token-reverse-kl-route-a-full-vocab-conceptual-implementation">4.1 Per-token reverse KL (Route A, full-vocab conceptual implementation)</h3>
 <pre><code class="language-python">import torch
 import torch.nn.functional as F
 
@@ -619,7 +619,7 @@ def teacher_kl_reward(student, teacher, input_ids, action_mask):
         per_tok = (t_lp - s_old) * token_mask
     return per_tok.sum(dim=-1)                                   # [B]</code></pre>
 <div class="callout callout-warn"><div class="callout-title">Sanity check before production</div><p>the above is a <strong>pedagogical sketch</strong>: real production (verl / OpenRLHF / Tinker) splits <code>per_token_logp</code> into logits-then-gather to save memory, adds <code>attention_mask</code> to handle padding, uses a vLLM async server for the teacher rather than same-process forward. Sampler and grad-aware forward are usually separated as well (rollout phase calls <code>student.generate</code>, update phase uses grad-aware forward to compute <code>s_logp_new</code>). The code below omits these engineering details.</p></div>
-<h3 id="42-full-opd-training-loop-with-student-rollout">4.2　Full OPD training loop (with student rollout)</h3>
+<h3 id="42-full-opd-training-loop-with-student-rollout">4.2 Full OPD training loop (with student rollout)</h3>
 <pre><code class="language-python">@torch.no_grad()
 def student_rollout(student, prompts, max_new_tokens=512, temperature=1.0):
     &quot;&quot;&quot;Student samples trajectory on its own (the critical on-policy step)&quot;&quot;&quot;
@@ -657,7 +657,7 @@ def opd_train_step(student, teacher, optimizer, batch, kl_coef=1.0):
     optimizer.step()
     return stats</code></pre>
 <p>This is the simplest OPD training loop. Production code adds advantage / baseline / clipping in step 2 (see §4.4), and group sampling (GRPO-style, see §4.5) in step 1.</p>
-<h3 id="43-off-policy-kd-vs-opd-comparison-code-one-line-apart">4.3　Off-policy KD vs OPD comparison code (one line apart)</h3>
+<h3 id="43-off-policy-kd-vs-opd-comparison-code-one-line-apart">4.3 Off-policy KD vs OPD comparison code (one line apart)</h3>
 <pre><code class="language-python"># ── Off-policy KD (vanilla, Hinton-style) ──
 def off_policy_kd_loss(student, teacher_outputs, dataset_y):
     &quot;&quot;&quot;
@@ -680,7 +680,7 @@ def opd_loss(student, teacher, prompts):
     loss, _ = per_token_reverse_kl_loss(student, teacher, student_y, mask)
     return loss</code></pre>
 <p><strong>The only key difference</strong>: OPD computes loss on its own sampled trajectory; off-policy computes it on dataset / teacher trajectory. The code differs by only one <code>student_rollout</code> call, but the overall benefit of <strong>aligning training distribution with inference distribution</strong> is enormous.</p>
-<h3 id="44-control-variate-baseline-vopd-style-token-level-kl">4.4　Control Variate Baseline (vOPD-style token-level KL)</h3>
+<h3 id="44-control-variate-baseline-vopd-style-token-level-kl">4.4 Control Variate Baseline (vOPD-style token-level KL)</h3>
 <div class="callout callout-warn"><div class="callout-title">Use case</div><p>this section is the standard demonstration of Route B (sampled-token REINFORCE / importance sampling). <strong>Route B is the production-default form for Tinker, MiniLLM, etc.</strong>, <strong>equivalent in expectation</strong> to Route A (§4.1, full-vocab autograd); the trade-off is variance vs engineering interface: Route A has zero variance but needs teacher full logits; Route B fits the PPO/GRPO sampled-token interface, supports black-box teachers, saves teacher vocab memory. The specific <strong>closed-form baseline</strong> variance-reduction trick can only be computed when teacher full logits are available; for a black-box teacher you must switch to a learned / EMA / per-prompt mean baseline — see the caveat at the end.</p></div>
 <blockquote><p>Note: the vOPD ("KL for a KL") control-variate idea is a recurring pattern in the OPD literature (Survey 2026 / Tinker blog etc. all have equivalent discussions). Below gives the <strong>correct detach + sign + estimator</strong> form.</p></blockquote>
 <p><strong>REINFORCE-form sampled-token estimator</strong>: for a single sampled token $y_t \sim \pi_\theta(\cdot|s_t)$, the unbiased estimate of the <em>gradient</em> of reverse KL is</p>
@@ -726,7 +726,7 @@ def opd_loss(student, teacher, prompts):
         full_kl = (baseline * mask).sum() / mask.sum().clamp_min(1.0)
     return surrogate, {&quot;full_vocab_kl_diag&quot;: full_kl.item()}</code></pre>
 <div class="callout callout-info"><div class="callout-title">Recurring pitfalls in the code</div><ol><li><strong><code>r_hat</code> must be detached</strong>: it is the reward signal, not part of the loss; if not detached, backward will pull both $\log\pi_T$ and the student log-prob into the gradient, completely different from the paper estimator.</li><li><strong><code>baseline</code> must be detached</strong>: the control variate cannot backprop; otherwise unbiasedness no longer holds.</li><li><strong>Sign of the surrogate</strong>: we want to <strong>minimize</strong> $D_{\text{KL}}$. The REINFORCE identity gives $\nabla D_{\text{KL}} = \mathbb{E}[\nabla\log\pi_\theta\cdot \hat r]$, so set <code>loss = +E[\log\pi_\theta\cdot(\hat r - B).\text{detach}()]</code>, then <code>loss.backward()</code> gives $+\nabla D_{\text{KL}}$, and the optimizer step <code>θ -= η·∇L</code> performs KL descent. <strong>Positive sign is correct</strong> — it is easy to get the sign wrong.</li><li><strong>Route A vs Route B choice</strong>: <code>full_kl_per_pos</code> (§4.1 Route A) has zero variance and is one-line autograd, but needs teacher full logits; this section's Route B fits the sampled-token interface (composes naturally with §4.5 PPO clipping), supports black-box teachers, saves vocab-size memory. The two are <strong>equivalent in expectation</strong>; pick by engineering constraints.</li><li><strong>Black-box teacher baseline choices</strong>: if you can only query teacher log-prob and not the full vocab, the closed-form <code>B(s_t)</code> cannot be computed; you can switch to (a) <code>running mean of r_hat</code> as baseline; (b) learn a lightweight value head; (c) per-prompt empirical mean. You lose the closed-form advantage but still keep unbiased + significant variance reduction.</li></ol></div>
-<h3 id="45-integrating-opd-into-grpo-multi-sample-group-baseline">4.5　Integrating OPD into GRPO (multi-sample group baseline)</h3>
+<h3 id="45-integrating-opd-into-grpo-multi-sample-group-baseline">4.5 Integrating OPD into GRPO (multi-sample group baseline)</h3>
 <p>GRPO's ratio is <strong>new student policy vs old behavior student policy</strong> (record <code>s_logp_old</code> during rollout, compute <code>s_logp_new</code> during update); the teacher enters in two independent positions: (i) <strong>reward</strong> via the token-level KL reward $r_t^{\text{kl}} = \log\pi_T(y_t|s_t) - \log\pi_\theta^{\text{old}}(y_t|s_t)$ (dense token reward form), weighted with the outcome reward to give the total reward; (ii) <strong>KL regularization</strong> via the explicit $D_{\text{KL}}(\pi_\theta\,\Vert\,\pi_T)$ constraint on the student to stay close to the teacher. <strong>The teacher never enters the denominator of the PPO ratio.</strong></p>
 <pre><code class="language-python">def opd_grpo_step(student, teacher, batch, G=8, alpha=0.5, kl_coef=0.1, clip=0.2):
     &quot;&quot;&quot;
@@ -791,7 +791,7 @@ def opd_loss(student, teacher, prompts):
     return pg_loss + kl_coef * kl_loss</code></pre>
 <div class="callout callout-info"><div class="callout-title">Critical details</div><ol><li><strong>The ratio denominator is <code>s_logp_old</code> (behavior policy)</strong>, computed once during rollout and <code>.detach()</code>-ed, unrelated to the teacher. This is identical to vanilla GRPO/PPO.</li><li><strong>The teacher's two roles do not overlap</strong>: as a reward source providing <code>r_kl_dense</code> (dense token reward, fed into advantage); as a KL anchor providing the closed-form reverse-KL penalty (fed directly into the loss).</li><li><strong><code>per_token_reverse_kl_loss</code> is full-vocab closed-form</strong> (§4.1), not a sampled-token estimator, so the KL term is unbiased and has low variance.</li><li><strong>Mini-batch multi-step updates</strong>: in real GRPO, a rollout batch undergoes <code>n_epochs</code> inner updates, and the ratio is not 1 (critical, otherwise clipping has no effect).</li></ol></div>
 <p>Practical tip: <strong>alpha = 0.5 is an empirical starting point</strong>; alpha → 1 degenerates to pure GRPO (outcome only), alpha → 0 degenerates to pure OPD (KL only). Qwen3 / R1-Distill-style recipes usually stage-wise schedule: early-stage small alpha (pull student toward teacher first), late-stage large alpha (push for outcome SOTA).</p>
-<h3 id="46-synthetic-data--distillation-pipeline-top-level-pseudocode">4.6　Synthetic-data + distillation pipeline (top-level pseudocode)</h3>
+<h3 id="46-synthetic-data--distillation-pipeline-top-level-pseudocode">4.6 Synthetic-data + distillation pipeline (top-level pseudocode)</h3>
 <div class="callout callout-info"><div class="callout-title">This is architecture-level pseudocode</div><p>(not runnable Python): <code>sample / sft_train / math_verifier</code> etc. are placeholders, corresponding in specific frameworks to <code>torch.utils.data.DataLoader</code> / TRL <code>SFTTrainer</code> / custom reward function. Below only shows the <strong>topology of the three-stage recipe</strong>.</p></div>
 <pre><code class="language-python">def synthetic_distillation_pipeline(
     teacher,             # large teacher (e.g., R1-671B / Qwen3-32B)
@@ -826,7 +826,7 @@ def opd_loss(student, teacher, prompts):
     return student</code></pre>
 <p>This is the standard three-stage form of Qwen3 / R1-Distill / Thinking Machines-style recipes. Stage 1 provides cold start (student learns to mimic teacher's style and format), Stage 2 uses OPD to eliminate exposure bias, Stage 3 uses a verifier for task-aligned fine-tuning.</p>
 <h2 id="5-opds-position-in-the-knowledge-distillation-family">§5 OPD's Position in the Knowledge Distillation Family</h2>
-<h3 id="51-llm-distillation-method-lineage-from-hinton-to-opd">5.1　LLM distillation method lineage (from Hinton to OPD)</h3>
+<h3 id="51-llm-distillation-method-lineage-from-hinton-to-opd">5.1 LLM distillation method lineage (from Hinton to OPD)</h3>
 <pre class="diagram"><code>
    2015 ─────────── 2019 ─────── 2023 ────── 2024 ─────── 2025/2026
    Hinton          DistilBERT   MiniLLM     GKD          Thinking
@@ -841,15 +841,15 @@ def opd_loss(student, teacher, prompts):
                                                             Gemma/Kimi)</code></pre>
 <p><strong>Core evolution directions</strong>:</p>
 <ul><li><strong>off-policy → on-policy</strong> (handles exposure bias)</li><li><strong>forward KL → reverse KL / JSD</strong> (handles mode-covering)</li><li><strong>hard label → soft logit</strong> (preserves dark knowledge)</li><li><strong>single-stage → multi-stage hybrid</strong> (off-policy SFT cold start + on-policy OPD + outcome RL)</li></ul>
-<h3 id="52-one-sentence-index-of-key-papers">5.2　One-sentence index of key papers</h3>
+<h3 id="52-one-sentence-index-of-key-papers">5.2 One-sentence index of key papers</h3>
 <table><thead><tr><th>Year</th><th>Paper</th><th>Key contribution</th></tr></thead><tbody><tr><td>2015</td><td>Hinton, Vinyals, Dean — "Distilling the Knowledge in a Neural Network" (arXiv 1503.02531)</td><td>Pioneer of soft-target KD + temperature softmax</td></tr><tr><td>2016</td><td>Kim &amp; Rush — "Sequence-Level Knowledge Distillation" (EMNLP, arXiv 1606.07947)</td><td>Pushed KD to seq-to-seq NMT, proposed seq-level / token-level KD distinction</td></tr><tr><td>2019</td><td>Sanh et al. — "DistilBERT" (NeurIPS workshop, arXiv 1910.01108)</td><td>Compressed encoder LLM to 60% size while retaining 95% performance</td></tr><tr><td>2020</td><td>Sun et al. — "MobileBERT" (ACL, arXiv 2004.02984)</td><td>Task-agnostic KD + progressive distillation</td></tr><tr><td>2023</td><td>Gu et al. — "MiniLLM" (ICLR 2024, arXiv 2306.08543)</td><td><strong>First formal application of reverse KL + on-policy to LLMs</strong>; policy gradient optimization of reverse KL</td></tr><tr><td>2023</td><td>Agarwal et al. — "GKD: On-Policy Distillation of LM" (ICLR 2024, arXiv 2306.13649)</td><td>Unifies forward/reverse KL + on/off-policy data, generalized JSD interpolation; $\lambda$ controls student data fraction</td></tr><tr><td>2024</td><td>DeepSeek-R1-Distill (DeepSeek 2025-01, arXiv 2501.12948)</td><td>Off-policy SFT distillation on 800K reasoning trajectories, 1.5B-70B family</td></tr><tr><td>2025-05</td><td>Qwen3 Tech Report (arXiv 2505.09388)</td><td>Production-grade OPD recipe: off-policy SFT cold start + on-policy distillation; saves 10× GPU hours vs RL</td></tr><tr><td>2025-10</td><td>Thinking Machines — "On-Policy Distillation" blog (Lu et al.)</td><td>Packages OPD as the "cheap RL" route; Qwen3-8B + Qwen3-32B-teacher reproduces RL gain with 9-30× FLOPs savings</td></tr><tr><td>2025-11</td><td>Black-Box OPD (arXiv 2511.10643)</td><td>No teacher logits required; on-policy distillation using only teacher samples</td></tr><tr><td>2026</td><td>Song &amp; Zheng — "A Survey of OPD for LLMs" (arXiv 2604.00626)</td><td>Formalizes OPD as $f$-divergence minimization on student rollouts; three-axis taxonomy</td></tr><tr><td>2026</td><td>"Rethinking OPD" (arXiv 2604.13016)</td><td>Phenomenology + mechanism + recipe: truncation collapse / mode-seeking failure / counterfactual regression</td></tr><tr><td>2026</td><td>"vOPD: KL for a KL" (arXiv 2605.07865)</td><td>Closed-form control-variate baseline for variance reduction</td></tr></tbody></table>
-<h3 id="53-opds-position-in-reasoning-model-distillation-the-r1-distill-era">5.3　OPD's position in Reasoning Model distillation (the R1-Distill era)</h3>
+<h3 id="53-opds-position-in-reasoning-model-distillation-the-r1-distill-era">5.3 OPD's position in Reasoning Model distillation (the R1-Distill era)</h3>
 <p>The two main lines of reasoning model distillation:</p>
 <table><thead><tr><th>Line</th><th>Representatives</th><th>Paradigm</th></tr></thead><tbody><tr><td><strong>Off-policy SFT KD</strong></td><td>DeepSeek-R1-Distill, s1 (Muennighoff 2025), OpenThinker</td><td>teacher generates trajectories → student SFT</td></tr><tr><td><strong>On-Policy Distillation (OPD)</strong></td><td>Qwen3, Gemma 2/3, MiMo-V2, Thinking Machines</td><td>student samples → teacher provides per-token KL</td></tr></tbody></table>
 <p><strong>When to use which</strong>:</p>
 <ul><li>If teacher trajectories are extremely high quality and the teacher-student capability gap is small → off-policy SFT alone is sufficient</li><li>If the student is much smaller than the teacher (&gt;5×), the task is long horizon, and the inference-time distribution is sensitive → OPD is the more stable choice</li><li>In practice, the two are typically <strong>stacked</strong>: off-policy SFT for cold start, then OPD to eliminate exposure bias</li></ul>
 <h2 id="6-engineering-case-studies-opd-in-production">§6 Engineering Case Studies: OPD in Production</h2>
-<h3 id="61-qwen3-recipe-arxiv-250509388-32">6.1　Qwen3 Recipe (arXiv 2505.09388 §3.2)</h3>
+<h3 id="61-qwen3-recipe-arxiv-250509388-32">6.1 Qwen3 Recipe (arXiv 2505.09388 §3.2)</h3>
 <p>The post-training of Qwen3 small models (1.7B / 4B / 8B) uses two-stage distillation:</p>
 <pre class="diagram"><code>Qwen3-235B (teacher, dual /think + /no_think mode)
     │
@@ -868,63 +868,63 @@ Qwen3-8B-mid
 Qwen3-8B-final</code></pre>
 <p><strong>Reported results</strong>:</p>
 <ul><li>Saves ~10× GPU hours vs pure RL</li><li>Significant pass@64 improvement on AIME'24 / AIME'25 (showing OPD does not collapse diversity)</li><li>+3-5pp over off-policy SFT on long-CoT tasks</li></ul>
-<h3 id="62-thinking-machines-blog-lu-2025-10-27">6.2　Thinking Machines Blog (Lu 2025-10-27)</h3>
+<h3 id="62-thinking-machines-blog-lu-2025-10-27">6.2 Thinking Machines Blog (Lu 2025-10-27)</h3>
 <p>Experimental setting:</p>
 <ul><li><strong>Student</strong>: Qwen3-8B-Base</li><li><strong>Teacher</strong>: Qwen3-32B</li><li><strong>Task</strong>: math reasoning (AIME'24 as primary benchmark)</li><li><strong>Init</strong>: one SFT round with OpenThoughts data</li><li><strong>OPD</strong>: implemented with Tinker, per-token reverse KL, no outcome reward</li></ul>
 <p>Reported results (blog content):</p>
 <ul><li>Training Qwen3-8B-Base with OPD reaches almost identical AIME'24 performance to RL</li><li><strong>Total FLOPs saved by ~9-30×</strong>, depending on batch / lr settings</li><li>Emphasizes "<strong>OPD is the cheap alternative to RL</strong>", not a supplement to RL</li></ul>
-<h3 id="63-tinker-cookbook-implementation-details">6.3　Tinker Cookbook implementation details</h3>
+<h3 id="63-tinker-cookbook-implementation-details">6.3 Tinker Cookbook implementation details</h3>
 <p>GitHub: <code>thinking-machines-lab/tinker-cookbook/tree/main/tinker_cookbook/recipes/distillation</code></p>
 <p>Key design points:</p>
 <ul><li><strong>Environment is designed to be no-reward</strong>: the only supervision is the teacher KL</li><li><strong>Reverse KL implementation</strong>: <code>(student_logp - teacher_logp) * mask</code></li><li><strong>Advantage computation</strong>: treat KL as negative reward fed into advantage (<code>advantage = -kl_penalty_coef * reverse_kl</code>)</li><li><strong>LoRA</strong>: rank 128 + lr 1e-4</li><li><strong>Batch</strong>: groups_per_batch = 64 (GRPO-style grouping)</li></ul>
 <p>This "inject KL as reward into advantage" design exactly corresponds to the OPD-GRPO equivalence in §3.3: replace the sparse outcome reward with dense teacher KL reward.</p>
-<h3 id="64-deepseek-v4-report-multi-teacher-opd-replaces-rl">6.4　DeepSeek-V4 report (multi-teacher OPD replaces RL)</h3>
+<h3 id="64-deepseek-v4-report-multi-teacher-opd-replaces-rl">6.4 DeepSeek-V4 report (multi-teacher OPD replaces RL)</h3>
 <p>DeepSeek-V4 in the model consolidation stage <strong>completely replaces mixed RL with multi-teacher OPD</strong> — the logits of multiple teachers (specialists: math / code / reasoning / chat) are weighted-ensembled as the OPD target for the student. This is the representative case of extending the OPD paradigm to multi-teacher and specialist consolidation.</p>
-<h3 id="65-black-box-opd-no-teacher-logits-required">6.5　Black-Box OPD (no teacher logits required)</h3>
+<h3 id="65-black-box-opd-no-teacher-logits-required">6.5 Black-Box OPD (no teacher logits required)</h3>
 <p><strong>arXiv 2511.10643</strong> "Black-Box On-Policy Distillation": when the teacher is a closed-source API (e.g., GPT-4 / Claude) from which you can only sample but cannot extract logits, how do you do OPD?</p>
 <p>Core idea: use <strong>teacher samples as trajectory-level reward</strong>, combined with token-level student log-prob to approximate reverse KL. This extends OPD from "requires teacher logits" to "only needs teacher API". The trade-off is losing per-token dense supervision and falling back to trajectory-level reward — essentially a hybrid between OPD and RL.</p>
 <h2 id="7-failure-modes-and-mitigation-strategies">§7 Failure Modes and Mitigation Strategies</h2>
-<h3 id="71-truncation-collapse--length-inflation">7.1　Truncation Collapse / Length Inflation</h3>
+<h3 id="71-truncation-collapse--length-inflation">7.1 Truncation Collapse / Length Inflation</h3>
 <p><strong>Phenomenon</strong> (Demystifying OPD 2026, arXiv 2604.08527): during training, the average length of student rollouts keeps growing, eventually hitting max_length truncation; the truncated trajectories <strong>contribute most of the gradient</strong> (because they have many tokens), causing gradient bias and validation performance crash.</p>
 <p><strong>Root cause</strong>: the mode-seeking nature of reverse KL biases the student toward "keep emitting high-teacher-probability tokens", and the teacher naturally favors long output on long-CoT. This forms a <strong>positive feedback loop</strong>.</p>
 <p><strong>Mitigation</strong>:</p>
 <ul><li><strong>Length normalization</strong>: divide the loss by trajectory length (per-token average, not sum) — this is the default in Tinker / most production implementations</li><li><strong>Length penalty</strong>: add $-\lambda \cdot L$ to the reward to suppress overly long outputs</li><li><strong>Max-length much larger than sample max-length</strong>: avoid truncation entering training</li><li><strong>Early stop on val loss spike</strong>: stop immediately when val crashes</li></ul>
-<h3 id="72-mode-collapse--diversity-loss">7.2　Mode Collapse / Diversity Loss</h3>
+<h3 id="72-mode-collapse--diversity-loss">7.2 Mode Collapse / Diversity Loss</h3>
 <p><strong>Phenomenon</strong>: reverse KL is mode-seeking, so in theory the student should lock onto one mode of the teacher; but on some tasks (e.g., open-ended generation) the student converges to a <strong>single answer template</strong>, losing diversity, with pass@N ($N > 1$) dropping.</p>
 <p><strong>Mitigation</strong>:</p>
 <ul><li><strong>Use forward KL / JSD instead of reverse KL</strong> (GKD's $\beta$ interpolation)</li><li><strong>Add entropy bonus</strong> (similar to PPO)</li><li><strong>Mixed loss</strong>: reverse KL × $\alpha$ + forward KL × $(1-\alpha)$</li><li><strong>MiniLLM's stabilization trick</strong>: mixed policy $\pi_{\text{mix}} = (1-\alpha)\pi_\theta + \alpha\pi_T$ with $\alpha = 0.2$ to prevent early mode collapse</li></ul>
-<h3 id="73-reward-hacking-teacher-game">7.3　Reward Hacking (teacher-game)</h3>
+<h3 id="73-reward-hacking-teacher-game">7.3 Reward Hacking (teacher-game)</h3>
 <p><strong>Phenomenon</strong>: the student learns to hack — outputs some <strong>tokens that have high teacher probability but are semantically garbage</strong> (e.g., stopword sequences, repeated phrases), with KL loss extremely low but task performance poor.</p>
 <p><strong>Mitigation</strong>:</p>
 <ul><li><strong>Mix in outcome reward</strong> (the OPD-GRPO hybrid in §4.5)</li><li><strong>Trajectory-level filter</strong>: filter out trajectories where the teacher itself is uncertain ("teacher-improbable filter")</li><li><strong>Token diversity regularizer</strong>: penalize overly low token entropy</li></ul>
-<h3 id="74-prefix-teach-suffix-fade-local-teachability-collapse">7.4　Prefix Teach, Suffix Fade (local teachability collapse)</h3>
+<h3 id="74-prefix-teach-suffix-fade-local-teachability-collapse">7.4 Prefix Teach, Suffix Fade (local teachability collapse)</h3>
 <p><strong>arXiv 2605.13643</strong> reports: in late training, the teacher has almost "nothing left to teach" in the latter half of trajectories — the student's and teacher's log-probs on the suffix are already close, and the loss comes almost entirely from the prefix. This leads to poor quality of the second-half reasoning in long-CoT tasks.</p>
 <p><strong>Mitigation</strong>:</p>
 <ul><li><strong>Token-level importance weighting</strong>: weight suffix tokens more</li><li><strong>Teacher upgrade</strong>: use a stronger teacher (multi-teacher ensemble / specialists for different tasks)</li><li><strong>Curriculum</strong>: start with short trajectories, gradually increase max_length</li></ul>
-<h3 id="75-teacher--student-gap-too-large">7.5　Teacher / Student Gap too large</h3>
+<h3 id="75-teacher--student-gap-too-large">7.5 Teacher / Student Gap too large</h3>
 <p><strong>Phenomenon</strong>: when the student is much smaller than the teacher (e.g., 1B vs 70B), the student's samples cannot reach regions of high teacher probability, and the OPD signal becomes near zero ("student visits states the teacher never thought of").</p>
 <p><strong>Mitigation</strong>:</p>
 <ul><li><strong>off-policy SFT warm start</strong>: let the student first imitate the teacher for a while to bring the state distributions closer, then run OPD</li><li><strong>Temperature scheduling</strong>: high student temperature early in training to enlarge exploration; reduce to 1.0 later</li><li><strong>Use a closer teacher</strong>: control the teacher-student gap to 4-8× (Qwen3 choosing a 32B teacher → 8B student reflects this consideration)</li></ul>
-<h3 id="76-catastrophic-forgetting-loss-of-old-capabilities">7.6　Catastrophic Forgetting (loss of old capabilities)</h3>
+<h3 id="76-catastrophic-forgetting-loss-of-old-capabilities">7.6 Catastrophic Forgetting (loss of old capabilities)</h3>
 <p><strong>Phenomenon</strong>: OPD is mainly trained on math / reasoning, but the student's general capabilities (chat / safety / instruction-following) degrade.</p>
 <p><strong>Mitigation</strong>:</p>
 <ul><li><strong>Replay buffer</strong>: retain some general SFT data and mix into OPD training in proportion</li><li><strong>Regularization to SFT init</strong>: add a $\beta \cdot D_{\text{KL}}(\pi_\theta \,\|\, \pi_{\text{SFT-init}})$ penalty</li><li><strong>Multi-task OPD</strong>: distill multiple domain teachers simultaneously (math + chat + code)</li></ul>
 <h2 id="8-complexity-and-resources">§8 Complexity and Resources</h2>
-<h3 id="81-per-step-training-cost-comparison">8.1　Per-step training cost comparison</h3>
+<h3 id="81-per-step-training-cost-comparison">8.1 Per-step training cost comparison</h3>
 <table><thead><tr><th>Paradigm</th><th>Student forward</th><th>Student backward</th><th>Teacher forward</th><th>Sampling cost</th><th>Total wall-clock</th></tr></thead><tbody><tr><td><strong>SFT</strong></td><td>1×</td><td>1×</td><td>0</td><td>0 (dataset provides)</td><td>1×</td></tr><tr><td><strong>Off-policy KD</strong></td><td>1×</td><td>1×</td><td>1× (pre-computed cache)</td><td>0</td><td>1×-1.2×</td></tr><tr><td><strong>OPD</strong></td><td>1×</td><td>1×</td><td><strong>1× per token</strong></td><td><strong>student rollout ($O(L)$ tokens)</strong></td><td><strong>2-3×</strong> (depending on teacher size)</td></tr><tr><td><strong>RLHF + PPO</strong></td><td>1×</td><td>1×</td><td>0</td><td>student rollout + RM forward</td><td>2-4×</td></tr><tr><td><strong>GRPO</strong></td><td>$G$× (group sample)</td><td>1×</td><td>0</td><td>$G$× student rollout</td><td>$G \cdot 1.5$×</td></tr></tbody></table>
 <p>OPD's extra overhead mainly comes from: (1) student rollout (sampling is slower than forward due to KV cache accumulation); (2) teacher forward (teacher is large). But compared to RL, <strong>OPD does not need reward model training + RM forward</strong>, so the total cost is usually <strong>less than a pure RL pipeline</strong>.</p>
-<h3 id="82-memory">8.2　Memory</h3>
+<h3 id="82-memory">8.2 Memory</h3>
 <table><thead><tr><th>Component</th><th>Memory (8B student + 32B teacher example)</th></tr></thead><tbody><tr><td>Student weights + optimizer</td><td>~60 GB (Adam state + bf16 weight + bf16 grad)</td></tr><tr><td>Teacher weights (frozen, bf16)</td><td>~64 GB</td></tr><tr><td>Student activations</td><td>~10-20 GB (depending on batch / seq)</td></tr><tr><td>Teacher activations (no grad)</td><td>~5-10 GB</td></tr><tr><td>KV cache (student rollout)</td><td>~5-10 GB</td></tr><tr><td><strong>Total</strong></td><td><strong>~150-170 GB</strong> → does not fit on a single H100 (80GB); needs 2-4 GPUs</td></tr></tbody></table>
 <p><strong>Memory reduction tricks</strong>:</p>
 <ul><li>Run the teacher on a <strong>separate inference server</strong> (vLLM), so the student training machine does not store teacher weights</li><li>Teacher uses <strong>fp8 / int8 quantization</strong> (teacher only forwards, no backprop; precision loss is small)</li><li>Student uses <strong>LoRA</strong> (rank 128) + full teacher weights</li><li><strong>Async teacher inference</strong>: while the student trains batch $N$, the teacher server computes batch $N+1$</li></ul>
-<h3 id="83-sample-efficiency">8.3　Sample Efficiency</h3>
+<h3 id="83-sample-efficiency">8.3 Sample Efficiency</h3>
 <p>The core data point from the Thinking Machines blog:</p>
 <table><thead><tr><th>Setting</th><th>AIME'24 accuracy</th><th>Total FLOPs</th></tr></thead><tbody><tr><td>Qwen3-8B-Base + SFT only (OpenThoughts)</td><td>~40%</td><td>1× baseline</td></tr><tr><td>+ RL (GRPO)</td><td>~62%</td><td>10-30× baseline</td></tr><tr><td><strong>+ OPD (Qwen3-32B teacher)</strong></td><td><strong>~62%</strong></td><td><strong>~1× baseline</strong></td></tr><tr><td>+ RL trained to match OPD</td><td>62%</td><td>~10× baseline</td></tr></tbody></table>
 <p><strong>OPD is roughly 9-30× more sample-efficient at the same accuracy</strong> — this is the core number behind OPD's rise.</p>
 <h2 id="9-comparison-and-positioning-with-related-methods">§9 Comparison and Positioning with Related Methods</h2>
-<h3 id="91-big-table-the-main-interview-targets-in-a-cheat-sheet">9.1　Big table (the main interview targets in a cheat sheet)</h3>
+<h3 id="91-big-table-the-main-interview-targets-in-a-cheat-sheet">9.1 Big table (the main interview targets in a cheat sheet)</h3>
 <table><thead><tr><th>Method</th><th>Supervision source</th><th>Data collection</th><th>KL direction</th><th>Critic</th><th>Use case</th></tr></thead><tbody><tr><td><strong>SFT</strong></td><td>dataset label</td><td>offline</td><td>n/a (CE)</td><td>no</td><td>warm start, instruction follow</td></tr><tr><td><strong>Hinton KD</strong></td><td>teacher logits</td><td>offline (dataset)</td><td>forward</td><td>no</td><td>single-step prediction, classification</td></tr><tr><td><strong>Kim-Rush Seq KD</strong></td><td>teacher beam search</td><td>offline</td><td>n/a (hard)</td><td>no</td><td>NMT, autoregressive</td></tr><tr><td><strong>DistilBERT</strong></td><td>teacher logits + MLM</td><td>offline</td><td>forward + CE</td><td>no</td><td>encoder model compression</td></tr><tr><td><strong>DPO</strong></td><td>offline preference pair</td><td>offline</td><td>closed-form</td><td>no</td><td>no strong teacher, have preference data</td></tr><tr><td><strong>PPO RLHF</strong></td><td>learned RM</td><td>on-policy rollout</td><td>reverse (vs ref)</td><td>yes (value head)</td><td>have RM, want strict RM-aligned</td></tr><tr><td><strong>GRPO</strong></td><td>learned RM / verifier</td><td>on-policy rollout (group)</td><td>reverse (vs ref)</td><td>no (group baseline)</td><td>math / code, save critic</td></tr><tr><td><strong>MiniLLM</strong></td><td>teacher logits</td><td>on-policy student rollout</td><td>reverse</td><td>no</td><td>LLM instruction tuning</td></tr><tr><td><strong>GKD</strong></td><td>teacher logits</td><td>mix offline + on-policy ($\lambda$)</td><td>JSD ($\beta$)</td><td>no</td><td>flexible, trade off offline/online</td></tr><tr><td><strong>OPD</strong> (general)</td><td>teacher logits per token</td><td><strong>on-policy student rollout</strong></td><td><strong>reverse (or JSD)</strong></td><td>no (baseline closed-form)</td><td>small student, long-CoT, strong teacher</td></tr><tr><td><strong>OPD + GRPO</strong></td><td>teacher logits + outcome verifier</td><td>on-policy group</td><td>reverse</td><td>no</td><td>math + dense supervision</td></tr><tr><td><strong>R1-Distill</strong></td><td>teacher trajectory</td><td>offline</td><td>n/a (CE)</td><td>no</td><td>massive synthetic SFT</td></tr></tbody></table>
-<h3 id="92-decision-tree-which-method-for-which-scenario">9.2　Decision tree: which method for which scenario</h3>
+<h3 id="92-decision-tree-which-method-for-which-scenario">9.2 Decision tree: which method for which scenario</h3>
 <pre class="diagram"><code>Do you have a strong teacher model?
 ├── No
 │   ├── have preference dataset → DPO
@@ -1062,7 +1062,7 @@ Qwen3-8B-final</code></pre>
 <p><strong>caveat</strong>: this is an upper-bound argument — actual sample efficiency is also affected by gradient noise, teacher-student gap, optimizer, etc. OPD's advantage on simple tasks is usually under 10×; only on long-horizon complex tasks does it approach 30×.</p>
 </details>
 <h2 id="a-appendix">§A Appendix</h2>
-<h3 id="a1-sanity-check-verifying-your-opd-implementation-via-convergence">A.1　Sanity-check: verifying your OPD implementation via convergence</h3>
+<h3 id="a1-sanity-check-verifying-your-opd-implementation-via-convergence">A.1 Sanity-check: verifying your OPD implementation via convergence</h3>
 <p>After implementing OPD, do these three micro-tests to confirm the loss is correct:</p>
 <pre><code class="language-python"># Test 1: student == teacher → loss should be ~0
 student.load_state_dict(teacher.state_dict())
@@ -1080,9 +1080,9 @@ for step in range(100):
     loss = opd_train_step(student, teacher, ...)
     losses.append(loss)
 assert losses[-1] &lt; losses[0], &quot;OPD should reduce KL over training&quot;</code></pre>
-<h3 id="a2-common-mistakes-and-correct-practices">A.2　Common mistakes and correct practices</h3>
+<h3 id="a2-common-mistakes-and-correct-practices">A.2 Common mistakes and correct practices</h3>
 <table><thead><tr><th>Wrong practice</th><th>Symptom</th><th>Correct practice</th></tr></thead><tbody><tr><td>Compute OPD loss on teacher trajectories</td><td>Degenerates to off-policy KD, losing on-policy value</td><td>Student must rollout on its own</td></tr><tr><td>KL direction inverted (forward KL written as reverse KL)</td><td>Mode-covering, mediocre outputs</td><td>Reverse KL is $\pi_\theta$ first</td></tr><tr><td>Mask includes prompt tokens in loss</td><td>KL signal on prompt tokens is meaningless</td><td><code>action_mask</code> only flags student-generated tokens</td></tr><tr><td>Use sum reduction without length normalization</td><td>Length inflation training collapses</td><td>per-token average (divide by mask.sum())</td></tr><tr><td>Teacher in train mode (dropout on)</td><td>Logits unstable, loss noisy</td><td>Teacher must be in <code>.eval()</code> + <code>torch.no_grad()</code></td></tr><tr><td>Student rollout uses greedy decode</td><td>Trajectory diversity too low; OPD cannot learn robustness</td><td>Sampling with temperature ≥ 1.0</td></tr><tr><td>Not monitoring truncation rate</td><td>Silent failure after hitting max_length</td><td>Monitor; raise max_new_tokens if &gt; 5%</td></tr></tbody></table>
-<h3 id="a3-core-paper-and-resource-list">A.3　Core paper and resource list</h3>
+<h3 id="a3-core-paper-and-resource-list">A.3 Core paper and resource list</h3>
 <p><strong>Core OPD papers</strong>:</p>
 <ul><li>MiniLLM (Gu et al. 2023, ICLR 2024) — arXiv 2306.08543</li><li>GKD: On-Policy Distillation of Language Models (Agarwal et al. 2023, ICLR 2024) — arXiv 2306.13649</li><li>A Survey of On-Policy Distillation for LLMs (Song &amp; Zheng 2026) — arXiv 2604.00626</li><li>Rethinking On-Policy Distillation (2026) — arXiv 2604.13016</li><li>KL for a KL (vOPD, 2026) — arXiv 2605.07865</li><li>Black-Box On-Policy Distillation (2026) — arXiv 2511.10643</li><li>Decoupling KL and Trajectories (2026) — arXiv 2605.16826</li></ul>
 <p><strong>Industry tech reports</strong>:</p>
@@ -1091,11 +1091,11 @@ assert losses[-1] &lt; losses[0], &quot;OPD should reduce KL over training&quot;
 <ul><li>Thinking Machines Lab — "On-Policy Distillation" blog (Lu et al. 2025-10-27) — <code>thinkingmachines.ai/blog/on-policy-distillation/</code></li><li>Tinker Cookbook — <code>github.com/thinking-machines-lab/tinker-cookbook/tree/main/tinker_cookbook/recipes/distillation</code></li><li>TRL GKD Trainer — <code>huggingface.co/docs/trl/gkd_trainer</code></li><li>Awesome OPD list — <code>github.com/thinkwee/AwesomeOPD</code>, <code>github.com/nick7nlp/Awesome-LLM-On-Policy-Distillation</code></li></ul>
 <p><strong>Related foundations</strong>:</p>
 <ul><li>Hinton, Vinyals, Dean — "Distilling the Knowledge in a Neural Network" (2015) — arXiv 1503.02531</li><li>Sanh et al. — "DistilBERT" (2019) — arXiv 1910.01108</li><li>Kim &amp; Rush — "Sequence-Level Knowledge Distillation" (EMNLP 2016) — arXiv 1606.07947</li><li>Bagnell — "Reinforcement Learning and Imitation Learning" (theoretical foundation for exposure bias)</li><li>DeepSeekMath GRPO (2024) — arXiv 2402.03300</li><li>DPO (Rafailov et al. NeurIPS 2023) — arXiv 2305.18290</li></ul>
-<h3 id="a4-needs-verify-index">A.4　[needs-verify] index</h3>
+<h3 id="a4-needs-verify-index">A.4 [needs-verify] index</h3>
 <p>The following items in this cheat sheet are marked <strong>[needs-verify]</strong>; we recommend cross-checking against the original papers / tech reports before and after interviews:</p>
 <ol><li><strong>L3-2 "OPD surpasses teacher"</strong>: the specific setting and magnitude reported by Rethinking OPD (arXiv 2604.13016)</li><li><strong>L3-3 DeepSeek-V4 multi-teacher OPD implementation details</strong>: weight choice strategy, whether token-level routing</li><li><strong>L3-4 "OPD + PRM fusion"</strong>: as of 2026-05 active research; no single authoritative paper that integrates the two yet</li><li><strong>§6.2 Thinking Machines numbers</strong>: "9-30× FLOPs savings" is from blog secondary sources; original blog numbers and specific settings should be checked</li><li><strong>§5.2 timeline</strong>: 2025-2026 multiple OPD-related arXiv paper IDs (such as the 2604.* series) are from 2026 Q1-Q2 submissions/preprints; some IDs may be updated to new versions or renumbered after submission</li><li><strong>OPD specific adoption details on Qwen3 / Gemma 2 / MiMo</strong>: most information comes from the Thinking Machines blog and the Qwen3 paper §3.2, but the distillation specifics of Gemma 2 / MiMo need cross-checking in their respective tech reports</li></ol>
-<h3 id="a5-terminology-quick-reference">A.5　Terminology quick reference</h3>
-<table><thead><tr><th>Chinese</th><th>English</th><th>Meaning</th></tr></thead><tbody><tr><td>在线策略蒸馏</td><td>On-Policy Distillation (OPD)</td><td>student does KL distillation on its own rollouts</td></tr><tr><td>离线蒸馏</td><td>Off-Policy Distillation</td><td>student distills on teacher / dataset data</td></tr><tr><td>暴露偏置</td><td>Exposure Bias</td><td>autoregressive train/test distribution mismatch</td></tr><tr><td>反向 KL</td><td>Reverse KL</td><td>$D(\pi_\theta \,\mid \, \pi_T)$, mode-seeking</td></tr><tr><td>正向 KL</td><td>Forward KL</td><td>$D(\pi_T \,\mid \, \pi_\theta)$, mode-covering</td></tr><tr><td>模式寻找</td><td>Mode-Seeking</td><td>lock onto one mode, sharp output</td></tr><tr><td>模式覆盖</td><td>Mode-Covering</td><td>cover all modes, averaged output</td></tr><tr><td>教师强制</td><td>Teacher Forcing</td><td>use ground-truth prefix during training</td></tr><tr><td>控制变量</td><td>Control Variate</td><td>baseline term used for variance reduction</td></tr><tr><td>截断坍塌</td><td>Truncation Collapse</td><td>rollouts grow longer over training, hitting max_length leads to collapse</td></tr><tr><td>局部可教性塌缩</td><td>Local Teachability Collapse</td><td>nothing left for teacher to teach on the trajectory's second half</td></tr></tbody></table>
+<h3 id="a5-terminology-quick-reference">A.5 Terminology quick reference</h3>
+<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td>On-Policy Distillation (OPD)</td><td>student does KL distillation on its own rollouts</td></tr><tr><td>Off-Policy Distillation</td><td>student distills on teacher / dataset data</td></tr><tr><td>Exposure Bias</td><td>autoregressive train/test distribution mismatch</td></tr><tr><td>Reverse KL</td><td>$D(\pi_\theta \,\mid \, \pi_T)$, mode-seeking</td></tr><tr><td>Forward KL</td><td>$D(\pi_T \,\mid \, \pi_\theta)$, mode-covering</td></tr><tr><td>Mode-Seeking</td><td>lock onto one mode, sharp output</td></tr><tr><td>Mode-Covering</td><td>cover all modes, averaged output</td></tr><tr><td>Teacher Forcing</td><td>use ground-truth prefix during training</td></tr><tr><td>Control Variate</td><td>baseline term used for variance reduction</td></tr><tr><td>Truncation Collapse</td><td>rollouts grow longer over training, hitting max_length leads to collapse</td></tr><tr><td>Local Teachability Collapse</td><td>nothing left for teacher to teach on the trajectory's second half</td></tr></tbody></table>
 <div class="callout callout-warn"><div class="callout-title">caveat</div><p>OPD as an independent technical term for LLM post-training only became widespread in the <strong>second half of 2025</strong> (Qwen3 + Thinking Machines blog). Before that, the same method had been proposed in MiniLLM (2023) and GKD (2023). So "OPD is a new method" is strictly inaccurate — it is an old method that was renamed and industrialized at scale, benefiting from the reasoning model era's hunger for dense supervision. This historical context is often asked in L3 interviews; please distinguish between "year of method first proposed" and "year of term popularization".</p></div>
 
 <footer class="aris-footer">

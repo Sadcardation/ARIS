@@ -1,13 +1,13 @@
 ---
 name: qzcli
-description: Manage GPU compute jobs on the Qizhi (启智) platform using qzcli — a kubectl-style CLI tool. Use when user says "qzcli", "启智平台", "submit job", "stop job", "查计算组", "avail", "list jobs", "batch submit", or needs to manage distributed training jobs on a Qizhi instance.
+description: Manage GPU compute jobs on the Qizhi platform using qzcli — a kubectl-style CLI tool. Use when user says "qzcli", "submit job", "stop job", "avail", "list jobs", "batch submit", or needs to manage distributed training jobs on a Qizhi instance.
 argument-hint: "[login|avail|list|create|stop <job-id>|batch|status|watch]"
 allowed-tools: Bash(*), Read, Write
 ---
 
-# qzcli — 启智平台任务管理
+# qzcli — Qizhi Platform Job Management
 
-A kubectl/docker-style CLI for managing GPU compute jobs on the Qizhi (启智) platform.
+A kubectl/docker-style CLI for managing GPU compute jobs on the Qizhi platform.
 
 **GitHub:** [tianyilt/qzcli_tool](https://github.com/tianyilt/qzcli_tool)
 
@@ -316,7 +316,7 @@ qzcli ws -p "My Project"
 | Problem | Cause | Fix |
 |---------|-------|-----|
 | Cookie expired | Session gap | Re-run `qzcli login` |
-| `未找到名称为 'xxx' 的工作空间` | Stale cache | Run `qzcli res -u` |
+| Workspace `'xxx'` not found | Stale cache | Run `qzcli res -u` |
 | No resources in `create -i` | Cache empty | Run `qzcli login && qzcli res -u` |
 | `qzcli-mcp` not found | Not installed | `cd qzcli_tool && pip install -e .` |
 | Spec not in workspace | ID mismatch | Match spec ID to the correct workspace |

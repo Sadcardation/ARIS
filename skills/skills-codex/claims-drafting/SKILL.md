@@ -1,6 +1,6 @@
 ---
 name: claims-drafting
-description: "Draft patent claims for an invention. Use when user says \"撰写权利要求\", \"draft claims\", \"写权利要求书\", \"claim drafting\", or wants to create patent claims. The core skill of the patent pipeline."
+description: "Draft patent claims for an invention. Use when user says \"draft claims\", \"claim drafting\", or wants to create patent claims. The core skill of the patent pipeline."
 argument-hint: "[invention-disclosure-path]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, mcp__antigravity__antigravity, mcp__antigravity__antigravity-reply, mcp__grok__grok, mcp__grok__grok-reply, mcp__claude-review__review, mcp__claude-review__review_reply, mcp__claude-review__review_start, mcp__claude-review__review_reply_start, mcp__claude-review__review_status
 ---
@@ -23,13 +23,12 @@ Draft patent claims based on: **$ARGUMENTS**
 This is the most critical skill in the patent pipeline. Claims define the legal scope of protection -- everything else (specification, figures, abstract) exists to support and enable the claims.
 
 ## Constants
-
-- `REVIEWER_MODEL = gpt-6-astra` — External examiner for claim quality review
+- `REVIEWER_MODEL` (resolved via `reviewer_route.py`) — External examiner for claim quality review
 - `MAX_CLAIM_REVISION_ROUNDS = 3` — Maximum revision iterations
 - `CLAIM_STYLE = "auto"` — `US` (Jepson or open), `EP` (two-part mandatory), `CN` (two-part), `auto` (detect from jurisdiction)
-- `MIN_INDEPENDENT_CLAIMS = 2` — Typically method + system. For utility model (实用新型): apparatus/device only, NO method claims.
+- `MIN_INDEPENDENT_CLAIMS = 2` — Typically method + system. For utility model: apparatus/device only, NO method claims.
 - `MAX_TOTAL_CLAIMS = 20` — Practical limit (USPTO includes 20 in base fee)
-- `PATENT_TYPE = "invention"` — `invention` (发明专利) or `utility_model` (实用新型, apparatus claims only)
+- `PATENT_TYPE = "invention"` — `invention` or `utility_model` (apparatus claims only)
 
 ## Inputs
 
@@ -41,7 +40,7 @@ This is the most critical skill in the patent pipeline. Claims define the legal 
 ## Shared References
 
 Load `../shared-references/patent-writing-principles.md` for claim drafting principles, antecedent basis rules, and common pitfalls.
-Load `../shared-references/patent-format-cn.md` for CN claim format (其特征在于).
+Load `../shared-references/patent-format-cn.md` for CNIPA two-part claim format.
 Load `../shared-references/patent-format-us.md` for US claim format (comprising, means-plus-function).
 Load `../shared-references/patent-format-ep.md` for EP two-part form (characterised in that).
 
@@ -51,17 +50,17 @@ Load `../shared-references/patent-format-ep.md` for EP two-part form (characteri
 
 Based on patent type and jurisdiction:
 
-**If `PATENT_TYPE = utility_model` (实用新型)**:
+**If `PATENT_TYPE = utility_model`**:
 - CN jurisdiction ONLY
 - Apparatus/device claims ONLY — no method, no product-by-process
 - `MIN_INDEPENDENT_CLAIMS = 1` (single apparatus claim is sufficient)
-- Claim format: "1. 一种[主题]，其特征在于，包括：[组件描述]。"
+- Claim format: "1. An apparatus for [subject], characterized in that it comprises [component description]."
 
 Based on target jurisdiction:
 
 | Jurisdiction | Claim Style | Characterising Phrase | Preamble Format |
 |-------------|------------|----------------------|-----------------|
-| CN | Two-part (两部式) | 其特征在于 | 一种...的方法/装置，包括： |
+| CN | Two-part | characterized in that | A method/apparatus for ..., comprising: |
 | US | Open (preferred) | comprising | A method for..., comprising: |
 | EP | Two-part (mandatory) | characterised in that | A method for..., comprising [known], characterised in that [inventive] |
 | ALL | Draft CN + US + EP | All of the above | All of the above |
@@ -78,8 +77,8 @@ Based on target jurisdiction:
 **CRITICAL — No empirical content in claims:**
 - Claims describe ONLY structural features or method steps
 - Do NOT include signal characteristics, detection principles, measurement results
-- WRONG: "产生负脉冲信号" / "谐振频率下降" — these are results, not features
-- RIGHT: "所述开口谐振环的开口处形成用于检测通过流体中颗粒物的间隙传感区域"
+- WRONG: "generates a negative pulse signal" / "resonant frequency drops" — these are results, not features
+- RIGHT: "the gap of said split-ring resonator forms a sensing region configured to detect particles passing through the fluid"
 
 For each claim category identified in INVENTION_DISCLOSURE.md:
 
@@ -87,10 +86,10 @@ For each claim category identified in INVENTION_DISCLOSURE.md:
 1. Start with preamble identifying the category and purpose
 2. List the core inventive features (from the "Core Inventive Concept" section)
 3. Include enough known features for context (but not more than necessary)
-4. Use open transition ("comprising" / "包括")
+4. Use an open transition ("comprising")
 5. Each element should be separated by semicolons or on separate lines
 6. Apply jurisdiction-specific format:
-   - CN: 前序部分 + "其特征在于" + 特征部分
+   - CN: preamble + "characterized in that" + characterizing portion
    - US: Preamble + "comprising:" + elements
    - EP: Preamble + known features + "characterised in that" + inventive features
 
@@ -119,7 +118,7 @@ For each independent claim, draft 5-10 dependent claims that:
 4. **Cover alternatives**: Different ways to achieve the same inventive result
 
 **Dependent claim format**:
-- CN: "根据权利要求X所述的[主题]，其特征在于，所述[特征]具体为..."
+- CN: "The [subject] according to claim X, characterized in that said [feature] specifically comprises..."
 - US: "The [method/system] of claim X, wherein the [element] comprises [limitation]."
 - EP: "The [method/system] according to claim X, characterised in that [limitation]."
 
@@ -149,7 +148,7 @@ Start the examiner review with a dedicated Codex reviewer agent at xhigh reasoni
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh
   message: |
     You are a senior patent examiner at the [USPTO/CNIPA/EPO].

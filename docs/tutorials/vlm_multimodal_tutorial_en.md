@@ -40,7 +40,7 @@ Compare from a Q/K/V perspective: in the projector paradigm the image is part of
 
 ## §2 ViT: turning an image into a token sequence
 
-### 2.1　Patch tokenize
+### 2.1 Patch tokenize
 
 Input image $\mathbf{x} \in \mathbb{R}^{H \times W \times C}$, slice it into $N = HW/P^2$ patches of $P\times P$, flatten each patch to a $P^2 C$-dim vector, and pass it through a linear layer to $D$ dimensions:
 
@@ -54,13 +54,13 @@ $$\mathbf{z}_0 = [\mathbf{x}_\text{class};\ \mathbf{x}^1_p \mathbf{E};\ \mathbf{
 
 > ⚠️ **CLIP / SigLIP don't necessarily use [CLS]** — CLIP ViT uses [CLS] for output, SigLIP / EVA-CLIP / modern LLaVA tend to use **patch token average pool** or keep all patch tokens to feed downstream. **[CLS] is the ViT paper's choice, not an intrinsic part of ViT**.
 
-### 2.2　Transformer backbone
+### 2.2 Transformer backbone
 
 $$\mathbf{z}'_\ell = \text{MHA}(\text{LN}(\mathbf{z}_{\ell-1})) + \mathbf{z}_{\ell-1}, \quad \mathbf{z}_\ell = \text{MLP}(\text{LN}(\mathbf{z}'_\ell)) + \mathbf{z}'_\ell$$
 
 Pre-norm (LN at the input of each sub-layer), MLP uses GELU. Note that the original ViT has a fixed number of patches ($224/16=14 \Rightarrow N=196$), and **its positional embedding table is fixed in size** — this is the pain point that dynamic resolution must solve (§10).
 
-### 2.3　ViT specifications
+### 2.3 ViT specifications
 
 | Model | Patch | Hidden $D$ | Layers | Heads | Params | Source |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Pre-norm (LN at the input of each sub-layer), MLP uses GELU. Note that the origi
 
 > 💡 **head_dim is typically fixed at 64** — ViT-family models mostly follow head_dim ≈ 64–88, i.e. $D / H$. Scaling laws suggest head_dim should not be too small, otherwise per-head expressiveness is limited.
 
-### 2.4　Code: ViT patch embed + backbone (core 60 lines)
+### 2.4 Code: ViT patch embed + backbone (core 60 lines)
 
 ```python
 import torch
@@ -150,7 +150,7 @@ class ViT(nn.Module):
 
 ## §3 CLIP: symmetric InfoNCE (must derive)
 
-### 3.1　Formalizing the objective
+### 3.1 Formalizing the objective
 
 CLIP (Radford et al. 2021, ICML) trains with $N$ (image, text) pairs per batch. Two encoders $f_\theta$ (image), $g_\phi$ (text) produce $\ell_2$-normalized embeddings:
 
@@ -162,7 +162,7 @@ $$S_{ij} = \frac{\mathbf{u}_i^\top \mathbf{v}_j}{\tau}$$
 
 where $\tau > 0$ is the learnable temperature (engineered as `logit_scale = log(1/τ)`, which is more stable in backprop, clamped in $[\log 1, \log 100]$).
 
-### 3.2　Symmetric InfoNCE loss (average of row + column softmax)
+### 3.2 Symmetric InfoNCE loss (average of row + column softmax)
 
 **Image → Text direction** (for each image $i$, positive sample is $T_i$, negatives are $\{T_j\}_{j\neq i}$):
 
@@ -178,7 +178,7 @@ $$\boxed{\;\mathcal{L}_\text{CLIP} = \frac{1}{2}\left(\mathcal{L}_{i\to t} + \ma
 
 > ✅ **Equivalent formulation: average of row softmax + column softmax** — for the matrix $\mathbf{S}$, **apply row softmax and take the NLL of the diagonal** (image→text), **apply column softmax and take the NLL of the diagonal** (text→image). The mean of the two cross-entropies is the CLIP loss.
 
-### 3.3　Gradient derivation (why symmetry matters)
+### 3.3 Gradient derivation (why symmetry matters)
 
 Fix $\tau=1$. For the row logits $\mathbf{s}_i = (S_{i1},\dots,S_{iN})^\top$ inside $\mathcal{L}_{i\to t}$, apply softmax and let $p_{ij} = \text{softmax}(\mathbf{s}_i)_j$. Then:
 
@@ -190,7 +190,7 @@ $$\frac{\partial \mathcal{L}_{i\to t}}{\partial S_{ij}} = \frac{1}{N}\left(p_{ij
 
 With only one direction $\mathcal{L}_{i\to t}$, $\mathbf{v}_j$ receives gradient from all $\mathbf{u}_i$, but **cannot in turn constrain how $\mathbf{u}_i$ behaves when retrieved by other $\mathbf{v}_k$**. Symmetrization adds the text→image retrieval constraint, **preventing one-sided collapse** in the embedding space (where image-side clusters tightly but text-side drifts).
 
-### 3.4　Role of temperature
+### 3.4 Role of temperature
 
 $$\mathcal{L}_{i\to t} = -\frac{1}{N}\sum_i \log\frac{\exp(\mathbf{u}_i^\top \mathbf{v}_i / \tau)}{\sum_j \exp(\mathbf{u}_i^\top \mathbf{v}_j / \tau)}$$
 
@@ -202,7 +202,7 @@ $$\mathcal{L}_{i\to t} = -\frac{1}{N}\sum_i \log\frac{\exp(\mathbf{u}_i^\top \ma
 
 > 💡 **InfoNCE as a lower bound** — Oord et al. 2018 (CPC) proved InfoNCE is a lower bound on the mutual information $I(U; V)$: $I(U; V) \ge \log N - \mathcal{L}_\text{InfoNCE}$. So **increasing batch size $N$ while reducing loss directly raises the MI lower bound** — this is why CLIP / SigLIP both chase huge batches.
 
-### 3.5　Code: CLIP symmetric InfoNCE (core 50 lines)
+### 3.5 Code: CLIP symmetric InfoNCE (core 50 lines)
 
 ```python
 import torch
@@ -254,7 +254,7 @@ if __name__ == "__main__":
 
 > ⚠️ **Under DDP you must all-gather to get true InfoNCE** — on a single GPU, the batch $N$ loss only covers local negatives. Production CLIP (OpenCLIP / OpenAI) does `dist.all_gather` on $\mathbf{u}, \mathbf{v}$ after forward, so the negative pool = global batch size (e.g. 32k). **Gradient is computed for only the local row / column on the host GPU via gradient checkpointing** — this is an engineering trick, not a math change.
 
-### 3.6　CLIP training data & scale
+### 3.6 CLIP training data & scale
 
 - **WIT (WebImageText)**: 400M (image, text) pairs scraped from the internet (not released)
 
@@ -264,7 +264,7 @@ if __name__ == "__main__":
 
 - Model scale: OpenAI's largest is ViT-L/14; OpenCLIP trained ViT-bigG/14 (LAION-2B), with **zero-shot ImageNet ~80%+**
 
-### 3.7　CLIP's failure modes
+### 3.7 CLIP's failure modes
 
 - **Poor OCR / text understanding**: training captions usually do not describe the text inside an image, so CLIP is essentially "blind" to in-image text
 
@@ -276,7 +276,7 @@ if __name__ == "__main__":
 
 ## §4 SigLIP: replacing softmax with sigmoid; batch scaling rewritten
 
-### 4.1　Motivation
+### 4.1 Motivation
 
 CLIP's softmax normalization couples all N×N similarities together: each positive's gradient depends on the row-wide logsumexp of negatives. This causes:
 
@@ -288,7 +288,7 @@ CLIP's softmax normalization couples all N×N similarities together: each positi
 
 Zhai et al. 2023 (ICCV) proposed **SigLIP**: treat each entry of the N×N matrix as **independent** binary classification.
 
-### 4.2　Sigmoid loss derivation
+### 4.2 Sigmoid loss derivation
 
 Define similarity $S_{ij} = t \cdot \mathbf{u}_i^\top \mathbf{v}_j + b$, where $t = e^{t'}$ is a learnable scale (same as CLIP's $1/\tau$) and $b$ is a learnable bias (initialized to a negative number, e.g. $b_0 = -10$, to avoid early prediction of "all positive").
 
@@ -306,7 +306,7 @@ $$\mathcal{L}_\text{SigLIP} = -\frac{1}{N}\sum_{i=1}^N \sum_{j=1}^N \log \sigma\
 
 > ⚠️ **The bias $b$ is not decorative** — early in training, $\mathbf{u}, \mathbf{v}$ are near-random, $S_{ij}$ is near 0, and sigmoid outputs 0.5. Negatives number $N^2 - N \approx N^2$, while positives are only $N$; if initial predictions are all ~0.5, **negative-sample gradients dominate early training**. SigLIP initializes $b_0 \approx -10$, so the sigmoid is initially near 0 — **all entries are first predicted as negative**, then positives have large loss and negatives have small loss; starting from this state makes training stable.
 
-### 4.3　SigLIP vs CLIP comparison
+### 4.3 SigLIP vs CLIP comparison
 
 | Dimension | CLIP (softmax) | SigLIP (sigmoid) |
 | --- | --- | --- |
@@ -318,7 +318,7 @@ $$\mathcal{L}_\text{SigLIP} = -\frac{1}{N}\sum_{i=1}^N \sum_{j=1}^N \log \sigma\
 | Large-batch behavior | Diminishing returns | Keeps rising through 32k+ |
 | Zero-shot ImageNet (ViT-L/14, 400M data) | ~75% | ~76–78% |
 
-### 4.4　SigLIP-2 (Google 2025)
+### 4.4 SigLIP-2 (Google 2025)
 
 Tschannen et al. 2025, building on SigLIP-1:
 
@@ -330,7 +330,7 @@ Tschannen et al. 2025, building on SigLIP-1:
 
 - Released a NaFlex variant for native aspect ratios
 
-### 4.5　Code: SigLIP sigmoid loss (core 35 lines)
+### 4.5 Code: SigLIP sigmoid loss (core 35 lines)
 
 ```python
 import torch
@@ -365,7 +365,7 @@ class SigLIPLoss(nn.Module):
 
 ## §5 EVA-CLIP / OpenCLIP / other CLIP variants
 
-### 5.1　OpenCLIP
+### 5.1 OpenCLIP
 
 OpenCLIP (Cherti et al. 2023 CVPR) is the LAION team's open-source reproduction + extension:
 
@@ -375,7 +375,7 @@ OpenCLIP (Cherti et al. 2023 CVPR) is the LAION team's open-source reproduction 
 
 - **Distributed InfoNCE**: implements `local_loss=True` with gradient checkpointing; each GPU only stores local rows/columns in memory
 
-### 5.2　EVA-CLIP
+### 5.2 EVA-CLIP
 
 EVA-CLIP (Sun et al. 2023) uses MIM-pretrained EVA / EVA-02 (Fang et al. 2023) as vision-tower initialization, **substantially improving sample efficiency**:
 
@@ -383,7 +383,7 @@ EVA-CLIP (Sun et al. 2023) uses MIM-pretrained EVA / EVA-02 (Fang et al. 2023) a
 
 - **LayerScale + sub-LN + RoPE**: engineering improvements on EVA-02's visual side
 
-### 5.3　DataComp (data vs model vs algorithm)
+### 5.3 DataComp (data vs model vs algorithm)
 
 Gadre et al. 2023 (NeurIPS) designed a "data filtering benchmark": fix (model, compute) and only vary the data filter. Conclusions:
 
@@ -391,7 +391,7 @@ Gadre et al. 2023 (NeurIPS) designed a "data filtering benchmark": fix (model, c
 
 - Large models (ViT-L/14) on small data (12.8M) are worse than ViT-B (**in the data-limited regime, larger models overfit**)
 
-### 5.4　Comparison overview
+### 5.4 Comparison overview
 
 | Method | Vision tower init | Loss | Batch | Training data | ImageNet zero-shot |
 | --- | --- | --- | --- | --- | --- |
@@ -406,7 +406,7 @@ Gadre et al. 2023 (NeurIPS) designed a "data filtering benchmark": fix (model, c
 
 ## §6 LLaVA: projector + 2-stage training
 
-### 6.1　Architecture
+### 6.1 Architecture
 
 LLaVA (Liu et al. 2023 NeurIPS) centers on a trio:
 
@@ -431,7 +431,7 @@ Text tokens ──► tokenizer ──► H_t ──► [<bos>, H_v, H_t] ──
 
 - **LLM**: Vicuna-13B (LLaVA-1.0/1.5) or LLaMA-2
 
-### 6.2　Two-stage training
+### 6.2 Two-stage training
 
 **Stage 1: Feature Alignment Pre-training**
 
@@ -449,7 +449,7 @@ Text tokens ──► tokenizer ──► H_t ──► [<bos>, H_v, H_t] ──
 
 - The LLM learns to "understand images, answer questions, follow visual instructions"
 
-### 6.3　Code: LLaVA-style projector + forward (core 60 lines)
+### 6.3 Code: LLaVA-style projector + forward (core 60 lines)
 
 ```python
 import torch
@@ -518,7 +518,7 @@ class LLaVA(nn.Module):
         return self.llm(inputs_embeds=inputs_embeds, labels=labels, attention_mask=attention_mask)
 ```
 
-### 6.4　LLaVA-1.5 / 1.6 / NeXT key upgrades
+### 6.4 LLaVA-1.5 / 1.6 / NeXT key upgrades
 
 | Version | Time | Main changes |
 | --- | --- | --- |
@@ -532,11 +532,11 @@ class LLaVA(nn.Module):
 
 ## §7 BLIP-2: Q-Former cross-attention
 
-### 7.1　Motivation
+### 7.1 Motivation
 
 LLaVA's projector is simple, but **every patch becomes an LLM token**: higher resolution ↑ more tokens ↑ LLM compute $O(L^2)$ ↑. BLIP-2 (Li et al. 2023 ICML) uses a **Q-Former** (Querying Transformer) to compress an arbitrary number of patches into a fixed **32 tokens**.
 
-### 7.2　Q-Former structure
+### 7.2 Q-Former structure
 
 Input: frozen image encoder output $\mathbf{Z} \in \mathbb{R}^{N \times d_v}$ (N=257 for ViT-g/14@224). The Q-Former has 32 **learnable query tokens** $\mathbf{q}_1, \dots, \mathbf{q}_{32} \in \mathbb{R}^{d_q}$.
 
@@ -551,7 +551,7 @@ $$\mathbf{q}^{(\ell)} = \text{FFN}(\mathbf{q}^{(\ell)})$$
 - **Inside cross-attention**: queries are Q, image patches are K/V — **this is the information entry point**
 - The output $\mathbf{q}^{(L)} \in \mathbb{R}^{32 \times d_q}$ then goes through a Linear into the LLM dimension, serving as 32 visual tokens fed to the frozen LLM
 
-### 7.3　Two-stage training
+### 7.3 Two-stage training
 
 **Stage 1: Representation Learning** (only Q-Former trained, vision encoder frozen)
 - ITC (Image-Text Contrastive): query embedding contrasted with text [CLS] in CLIP fashion
@@ -561,7 +561,7 @@ $$\mathbf{q}^{(\ell)} = \text{FFN}(\mathbf{q}^{(\ell)})$$
 **Stage 2: Generative Learning** (only Q-Former trained, LLM frozen)
 - Project Q-Former output into the LLM embedding space, so **the LLM does prefix-tuned captioning / VQA based on the 32 visual tokens**
 
-### 7.4　Code: a single Q-Former cross-attention layer (core 40 lines)
+### 7.4 Code: a single Q-Former cross-attention layer (core 40 lines)
 
 ```python
 import torch
@@ -618,7 +618,7 @@ class QFormer(nn.Module):
 
 > ⚠️ **`kdim`/`vdim` adaptation** — `nn.MultiheadAttention` defaults to K/V input dim = `embed_dim`. In Q-Former cross-attn, query is 768-dim and image feats are 1408-dim, so you **must explicitly pass `kdim=d_v, vdim=d_v`**, otherwise PyTorch will expect 768-dim K/V at forward time and raise a shape mismatch error (no silent truncation).
 
-### 7.5　Q-Former vs LLaVA Projector: trade-off
+### 7.5 Q-Former vs LLaVA Projector: trade-off
 
 | Dimension | LLaVA Projector | BLIP-2 Q-Former |
 | --- | --- | --- |
@@ -634,7 +634,7 @@ class QFormer(nn.Module):
 
 ## §8 Flamingo: Perceiver Resampler + Gated Cross-Attn
 
-### 8.1　Design goals
+### 8.1 Design goals
 
 Alayrac et al. 2022 (NeurIPS) wanted: **to add visual ability to a frozen 70B LLM without breaking the text ability**. Design choices:
 
@@ -644,7 +644,7 @@ Alayrac et al. 2022 (NeurIPS) wanted: **to add visual ability to a frozen 70B LL
 
 - **Few-shot interleaved**: training data is interleaved sequences of `(image, text, image, text, ...)`
 
-### 8.2　Perceiver Resampler
+### 8.2 Perceiver Resampler
 
 Similar to Q-Former, "use latent queries to compress the image". The Flamingo paper Sec 3.1 pseudocode is **multi-layer** (each layer = cross-attention + FFN), with the default config approximately $L=6$ layers. Per-layer update:
 
@@ -652,7 +652,7 @@ $$\mathbf{q}^{(\ell+1)} = \mathbf{q}^{(\ell)} + \text{CrossAttn}\!\left(\mathbf{
 
 Note K/V is `concat(query, image_feat)`, not just `image_feat` — so query tokens can also attend to each other. **Overall still lighter than BLIP-2 Q-Former (12 layers + self-attn + cross-every-2)**. Output 64 latent visual tokens (independent of the input patch count).
 
-### 8.3　Gated Cross-Attention (the core innovation)
+### 8.3 Gated Cross-Attention (the core innovation)
 
 Insert a new cross-attention module into the LLM every $k$ layers (e.g. every 4):
 
@@ -663,7 +663,7 @@ $$\mathbf{h}''_\ell = \mathbf{h}'_\ell + \tanh(\alpha_\text{ffn}) \cdot \text{FF
 
 > ✅ **This is the "residual graft"** — Llama-3.2-Vision (Meta 2024) uses exactly the same design: frozen LLaMA-3 + learning a gated cross-attn adapter. Pros: **fully preserves text-only performance**; cons: **the visual capability ceiling is lower than the fine-tuned LLM in LLaVA/Qwen-VL**.
 
-### 8.4　Flamingo / Llama-3.2-V vs LLaVA comparison
+### 8.4 Flamingo / Llama-3.2-V vs LLaVA comparison
 
 | Aspect | Flamingo / Llama-3.2-V | LLaVA / Qwen-VL |
 | --- | --- | --- |
@@ -676,7 +676,7 @@ $$\mathbf{h}''_\ell = \mathbf{h}'_\ell + \tanh(\alpha_\text{ffn}) \cdot \text{FF
 
 ## §9 CogVLM and "visual experts" / cross-attn fusion variants
 
-### 9.1　CogVLM: a visual expert branch
+### 9.1 CogVLM: a visual expert branch
 
 Wang et al. 2023 (CogVLM)'s core idea: in the LLM's attention / FFN, **replicate a parallel branch** for visual tokens, **sharing the attention computation with the original text branch but using different projections**:
 
@@ -697,7 +697,7 @@ Wang et al. 2023 (CogVLM)'s core idea: in the LLM's attention / FFN, **replicate
 
 - **Preserves the LLM's native text ability** (same idea as Flamingo, but routing at the token rather than the layer level)
 
-### 9.2　Llama-3.2 Vision: Flamingo-style cross-attn revived on a large LLM
+### 9.2 Llama-3.2 Vision: Flamingo-style cross-attn revived on a large LLM
 
 Meta released Llama-3.2-V (11B / 90B) in September 2024:
 
@@ -709,7 +709,7 @@ Meta released Llama-3.2-V (11B / 90B) in September 2024:
 
 - Designed as a "robust base for long-tail visual tasks"; the visual ceiling is slightly below GPT-4V, but **text-only benchmarks are nearly identical to the text-only Llama-3**
 
-### 9.3　Claude 3.5/3.7 Sonnet Vision and GPT-4V/4o
+### 9.3 Claude 3.5/3.7 Sonnet Vision and GPT-4V/4o
 
 The closed-source architectures of Anthropic / OpenAI are undisclosed, but inferences from API behavior:
 - **GPT-4V (2023.09) / GPT-4o (2024.05)**: 4o is natively multimodal, jointly trained from the ground up over (image + text + audio), **not a LLaVA-style post-hoc projector**
@@ -718,7 +718,7 @@ The closed-source architectures of Anthropic / OpenAI are undisclosed, but infer
 
 ## §10 Qwen2-VL / DeepSeek-VL: dynamic resolution + M-RoPE
 
-### 10.1　Native dynamic resolution
+### 10.1 Native dynamic resolution
 
 Qwen2-VL (Wang et al. 2024), DeepSeek-VL (Lu et al. 2024), and InternVL-2 all abandon the "resize to fixed 224²" tradition:
 
@@ -728,7 +728,7 @@ Qwen2-VL (Wang et al. 2024), DeepSeek-VL (Lu et al. 2024), and InternVL-2 all ab
 
 - **No fixed pos embed table**: must use an **extensible positional encoding** (RoPE or 2D ALiBi-like)
 
-### 10.2　M-RoPE (Multimodal RoPE)
+### 10.2 M-RoPE (Multimodal RoPE)
 
 Qwen2-VL's core innovation. **Recap of ordinary 1D RoPE**: treat each pair $(2k, 2k+1)$ of query / key dimensions as a complex number, multiplied by a position-dependent rotation:
 
@@ -746,14 +746,14 @@ Specifically, Qwen2-VL's `mrope_section` (**unit is pairs of half head_dim**, i.
 
 A text token has no explicit (h, w): Qwen2-VL sets $m_t = m_h = m_w$ equal to that text token's 1D position id, so all three axes yield **the same rotation angle**, equivalent to ordinary 1D RoPE.
 
-### 10.3　Qwen2.5-VL upgrades
+### 10.3 Qwen2.5-VL upgrades
 
 Qwen2.5-VL (Bai et al. 2025), on top of Qwen2-VL:
 - **Absolute time encoding**: the M-RoPE t dim switches to real timestamps (seconds), not frame indices, **supporting arbitrary FPS videos**
 - **Dynamic visual token budget**: tune token count by task complexity
 - **Agent / GUI capability**: add web screenshots / mobile UI operation traces to training data
 
-### 10.4　DeepSeek-VL / VL2: high-resolution tiling + hybrid encoder
+### 10.4 DeepSeek-VL / VL2: high-resolution tiling + hybrid encoder
 
 DeepSeek-VL (Lu et al. 2024) uses **dual vision encoders**:
 - **SigLIP**: for global semantics (low resolution)
@@ -761,7 +761,7 @@ DeepSeek-VL (Lu et al. 2024) uses **dual vision encoders**:
 
 The two features are concatenated and fed to projector + LLM. **DeepSeek-VL2 (2024.12)** further replaces the LLM with MoE + dynamic resolution; a single image can use 1700+ visual tokens.
 
-### 10.5　Code: M-RoPE three-dim positional embedding (core 50 lines, matching Qwen2-VL's HF implementation)
+### 10.5 Code: M-RoPE three-dim positional embedding (core 50 lines, matching Qwen2-VL's HF implementation)
 
 ```python
 import torch
@@ -831,7 +831,7 @@ def apply_mrope(q, k, cos, sin):
 
 ## §11 Video VLM: LongVA / VideoLLaMA / long-video problem
 
-### 11.1　Basic pipeline
+### 11.1 Basic pipeline
 
 Video = multi-frame image. Common VLM approach to video:
 1. **Uniformly sample $K$ frames** (e.g. 8 / 16 / 32)
@@ -840,18 +840,18 @@ Video = multi-frame image. Common VLM approach to video:
 
 Problem: $K=32, N=576 \Rightarrow 18432$ tokens — beyond the context of an LLM that was instruction-tuned on single images.
 
-### 11.2　Common compression strategies
+### 11.2 Common compression strategies
 
 - **Time pooling**: average pool adjacent frame tokens (VideoChat / VideoLLaMA)
 - **Q-Former resampler**: per-frame query tokens compress to 32 (Video-BLIP)
 - **Token merge**: merge similar tokens across frames (VideoLLaMA 2)
 - **Spatial pooling + temporal preservation**: pool per-frame patch tokens to $H' \times W'$, retaining all frames (LLaVA-NeXT-Video)
 
-### 11.3　LongVA / Long-context video
+### 11.3 LongVA / Long-context video
 
 LongVA (Zhang et al. 2024) and others exploit long-context LLMs (200K+ tokens) to directly consume **long video unrolled into a token sequence**, paired with the M-RoPE temporal dim, for hour-long video QA. Qwen2-VL reports handling 20-minute video; Qwen2.5-VL pushes to 1+ hour.
 
-### 11.4　Video benchmarks
+### 11.4 Video benchmarks
 
 - **MVBench** (Li et al. 2024): 20 fine-grained video understanding tasks
 - **Video-MME** (Fu et al. arXiv 2024 / CVPR 2025): 900+ videos covering 3 duration tiers (short / medium / long) + 6 task categories
@@ -860,21 +860,21 @@ LongVA (Zhang et al. 2024) and others exploit long-context LLMs (200K+ tokens) t
 
 ## §12 Training pipeline: alignment / instruct / preference
 
-### 12.1　Stage 1: Alignment / Pre-training
+### 12.1 Stage 1: Alignment / Pre-training
 
 Goal: align visual features to be near the LLM token space.
 - **Data**: image-caption pairs (CC3M, LAION-558K, ShareGPT4V)
 - **Training**: unfreeze projector only (LLaVA) / Q-Former (BLIP-2); **vision tower + LLM frozen**
 - **Loss**: next-token prediction (LLM uses visual features as prefix to generate caption)
 
-### 12.2　Stage 2: Visual instruction tuning
+### 12.2 Stage 2: Visual instruction tuning
 
 Goal: teach the VLM "to look at images, answer questions, follow instructions".
 - **Data**: GPT-4-generated visual instructions (LLaVA-Instruct-158K, ShareGPT4V) + academic VQA data (VQAv2, GQA, OCR-VQA, TextVQA)
 - **Training**: unfreeze LLM + projector; **vision tower typically stays frozen** (LLaVA-1.5 / Qwen-VL). **Qwen2-VL unfreezes the vision tower for end-to-end fine-tuning in the final stage**
 - **Loss**: next-token prediction on answer tokens (input image + question are not counted in loss)
 
-### 12.3　Stage 3: Preference / RLHF
+### 12.3 Stage 3: Preference / RLHF
 
 Goal: reduce hallucinations, improve helpfulness / harmlessness, and align to long-tail tasks.
 
@@ -888,7 +888,7 @@ Goal: reduce hallucinations, improve helpfulness / harmlessness, and align to lo
 
 > 💡 **VLM-R1 (2025) is the current hotspot** — it ports DeepSeek-R1's "verifiable reward + GRPO" recipe to visual tasks (e.g. ScienceQA, MMMU). Reward comes from whether the answer matches the ground truth (no process reward model); after training, the visual reasoning chain grows significantly and benchmarks improve substantially.
 
-### 12.4　Data scale vs stage
+### 12.4 Data scale vs stage
 
 | Stage | Data volume | Training tokens | Unfrozen modules |
 | --- | --- | --- | --- |
@@ -898,18 +898,18 @@ Goal: reduce hallucinations, improve helpfulness / harmlessness, and align to lo
 
 ## §13 Multimodal Embeddings: BGE-VL / Jina-CLIP / VLM2Vec
 
-### 13.1　Why a new generation of multimodal embeddings?
+### 13.1 Why a new generation of multimodal embeddings?
 
 CLIP is trained for "image ↔ short caption" alignment, but performs poorly on **long instruction retrieval / multi-image / interleaved document retrieval**. The new generation of multimodal embedding models target retrieval / RAG scenarios.
 
-### 13.2　Representative methods
+### 13.2 Representative methods
 
 - **Jina-CLIP-v1 (2024)**: adds long-text contrastive (text-text task) + multi-resolution on top of CLIP; a single embedding model does image-text and text-text retrieval
 - **BGE-VL (2024)**: the BGE team's multimodal version; uses SigLIP-So400M + a small LLM for instruction-aware retrieval
 - **VLM2Vec (Jiang et al. 2024)**: instruction-conditioned mean pool of the last hidden state of a VLM (LLaVA / Qwen-VL); **trains only a contrastive head**, significantly beating CLIP on the MMEB benchmark
 - **mmE5 (2024)**: multimodal version of E5, supporting 12 types of retrieval tasks
 
-### 13.3　Core tricks
+### 13.3 Core tricks
 
 - **Instruction-aware**: embedding input is `[instruction][image][query]`, so the same image yields different embeddings under different tasks
 - **VLM-as-encoder**: directly use an instruct-tuned VLM as backbone, no separate contrastive pretrain

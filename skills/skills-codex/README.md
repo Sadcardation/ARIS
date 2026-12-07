@@ -9,7 +9,7 @@ Codex-native mirror and adaptation layer for the main ARIS `skills/` package.
 - Default reviewer contract for reviewer-heavy skills:
   - round 1: `spawn_agent`
   - follow-up: `send_input`
-  - model: `gpt-6-astra`; deep reviews: `ultra`, regular reviews: `xhigh`
+  - model: `REVIEWER_MODEL`; deep reviews: `ultra`, regular reviews: `xhigh`
   - base Codex self-review: `review_independence: same-family`,
     `acceptance_status: provisional`
   - other reviewers: select a backend in the full pack; acceptance depends on actual model identities, completed review scope, and the applicable gate
@@ -104,7 +104,7 @@ For one invocation, add `— reviewer: antigravity` (or `grok`, `claude-code`,
 `codex`). For a project default, create `.aris/reviewer.json` yourself:
 
 ```json
-{"backend": "antigravity", "model": "gemini-4-argon-high", "effort": "high"}
+{"backend": "antigravity", "model": "<configured-antigravity-model>", "effort": "high"}
 ```
 
 Register the selected backend's MCP separately as described in the linked

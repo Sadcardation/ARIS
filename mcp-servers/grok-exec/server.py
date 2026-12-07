@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Grok CLI 的 MCP 桥接，派生自同仓库 codex-exec/server.py。
+"""MCP bridge for Grok CLI, derived from codex-exec/server.py.
 
-保留 NDJSON、会话续接、进度/ping/取消与 {threadId, content} 契约。
-使用 Grok 原生参数与 Messages 流，不把 Grok 冒充 Codex reviewer。
+Preserves NDJSON framing, session continuation, progress/ping/cancel, and the
+{threadId, content} contract using native Grok flags and Messages streaming
+without masquerading as a Codex reviewer.
 """
 
 from __future__ import annotations
@@ -35,8 +36,13 @@ THREADS_DIR = STATE_DIR / "threads"
 PROGRESS_INTERVAL_SEC = float(os.environ.get("GROK_EXEC_PROGRESS_INTERVAL_SEC", "15"))
 DEBUG_LOG = os.environ.get("GROK_EXEC_DEBUG_LOG", "")
 
-DEFAULT_MODEL = os.environ.get("GROK_EXEC_MODEL", "grok-4.7")
-DEFAULT_EFFORT = os.environ.get("GROK_EXEC_EFFORT", "xhigh")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _model_defaults import resolve_mcp_defaults
+
+DEFAULT_MODEL, _DEFAULT_EFFORT = resolve_mcp_defaults(
+    "grok", env_var="GROK_EXEC_MODEL", effort_env_var="GROK_EXEC_EFFORT"
+)
+DEFAULT_EFFORT = _DEFAULT_EFFORT or "xhigh"
 TIMEOUT_SEC = float(os.environ.get("GROK_EXEC_TIMEOUT_SEC", "3600"))
 SANDBOX_MODES = ["read-only", "workspace", "strict", "off"]
 EFFORTS = ["low", "medium", "high", "xhigh"]
@@ -166,7 +172,7 @@ def normalize_options(args: dict[str, Any]) -> dict[str, Any]:
 def build_argv(
     opts: dict[str, Any], prompt_path: str, thread_id: str, resume: bool = False
 ) -> list[str]:
-    # 提示通过私有临时文件传入，避免 argv 长度限制和 shell 插值。
+    # Pass prompt via a private temp file to avoid argv limits and shell interpolation.
     return [
         GROK_BIN,
         "--prompt-file",
@@ -202,7 +208,7 @@ def build_argv(
 
 
 def runtime_effort(thread_id: str, cwd: str) -> str | None:
-    # 只取本次会话摘要中的实际 effort，不读取认证文件，不用请求值冒充实测值。
+    # Read only the observed effort from this session's summary; never spoof requested values.
     home = Path(os.environ.get("GROK_HOME", str(Path.home() / ".grok")))
     path = home / "sessions" / quote(cwd, safe="") / thread_id / "summary.json"
     try:
@@ -220,8 +226,8 @@ class CallOutcome:
         self.thread_id: str | None = None
         self.last_message: str | None = None
         self.error: str | None = None
-        self.completed = False  # 已收到完整 result
-        self.failed = False  # 失败为终态，后续事件不能把它洗成成功
+        self.completed = False  # complete result received
+        self.failed = False  # failure is terminal; later events must not turn it into success
         self.cancelled = False
         self.cancel_reason: str | None = None
         self.model: str | None = None
@@ -468,7 +474,7 @@ def tool_result(request_id: Any, outcome: CallOutcome) -> dict[str, Any]:
 TOOLS = [
     {
         "name": "grok",
-        "description": "Start a Grok CLI session; defaults to grok-4.7, xhigh and read-only tools. Returns the native threadId for grok-reply.",
+        "description": f"Start a Grok CLI session; defaults to configured model ({DEFAULT_MODEL}), {DEFAULT_EFFORT} and read-only tools. Returns the native threadId for grok-reply.",
         "inputSchema": {
             "type": "object",
             "additionalProperties": False,

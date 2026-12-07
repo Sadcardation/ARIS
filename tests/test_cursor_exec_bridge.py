@@ -1,4 +1,4 @@
-"""验证 Cursor 桥接的真实 stdio 接线、只读保护、会话固定设置和失败语义。"""
+"""Verify real stdio wiring, read-only guard, session pinning, and failure semantics of the Cursor bridge."""
 
 import json
 import os
@@ -201,11 +201,11 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(argv[argv.index("--workspace") + 1], str(work))
         self.assertIn("-p", argv)
         self.assertIn("--trust", argv)
-        # 没有请求模型时不传 --model，由 cursor-agent 自己的默认值决定
+        # When no model is requested, omit --model so cursor-agent uses its own default
         self.assertNotIn("--model", argv)
         for forbidden in ["--force", "-f", "--yolo", "--approve-mcps", "--api-key"]:
             self.assertNotIn(forbidden, argv)
-        # 子进程在私有 guard 目录运行，被评审的项目目录里不会出现桥接写的文件
+        # Subprocess runs inside the private guard dir; bridge never writes into the reviewed repo
         self.assertEqual(call["cwd"], str((self.state / "guard").resolve()))
         self.assertEqual(os.listdir(work), [])
         deny = json.loads(call["policy"])["permissions"]["deny"]
@@ -304,7 +304,7 @@ class BridgeTests(unittest.TestCase):
         self.assertIn("different session id", r["content"][0]["text"])
 
     def test_long_prompt_goes_over_stdin_and_thinking_deltas_stay_local(self):
-        prompt = "数据\n" * 40000
+        prompt = "data-\u03b1\n" * 40000
         r = self.client.call(1, "cursor", {"prompt": prompt})["result"]
         self.assertNotIn("isError", r)
         call = self.calls()[0]

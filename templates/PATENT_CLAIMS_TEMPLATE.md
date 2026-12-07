@@ -62,10 +62,10 @@ Y. (Independent — medium, US only, mirrors 1)
 
 ## Jurisdiction-Specific Formatting Notes
 
-### CN (Chinese)
-- Use "其特征在于" to separate known and inventive features
-- Method: "一种...的方法，包括：...；其特征在于，还包括：..."
-- Apparatus: "一种...的装置，包括：...；其特征在于，还包括：..."
+### CN (CNIPA)
+- Use a two-part characterizing transition ("characterized in that") to separate known features from inventive features
+- Method: "A method for [purpose], comprising [known steps], characterized in that it further comprises [inventive steps]."
+- Apparatus: "An apparatus for [purpose], comprising [known components], characterized in that it further comprises [inventive components]."
 
 ### US
 - Use "comprising" (open transition)

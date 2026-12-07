@@ -1,6 +1,6 @@
 ---
 name: jurisdiction-format
-description: "Compile patent application into jurisdiction-specific filing format. Use when user says \"格式转换\", \"jurisdiction format\", \"国家格式\", \"compile patent\", or wants formatted patent documents for CN/US/EP filing."
+description: "Compile patent application into jurisdiction-specific filing format. Use when user says \"jurisdiction format\", \"compile patent\", or wants formatted patent documents for CN/US/EP filing."
 argument-hint: "[patent-directory-or-jurisdiction]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -14,7 +14,7 @@ Analogous to `/paper-compile` but for patent document formatting instead of LaTe
 ## Constants
 
 - `JURISDICTION = "auto"` — From pipeline or args: `CN`, `US`, `EP`, `ALL`
-- `PATENT_TYPE = "invention"` — `invention` (发明专利) or `utility_model` (实用新型, CN only)
+- `PATENT_TYPE = "invention"` — `invention` or `utility_model` (CNIPA only)
 - `OUTPUT_FORMAT = "markdown"` — `markdown` (for review) or `docx` (for filing, requires python-docx)
 - `OUTPUT_DIR = "patent/output/"` — Base output directory
 
@@ -45,23 +45,23 @@ From `$ARGUMENTS` or constant:
 
 Output to `patent/output/CN/`:
 
-#### 权利要求书 (Claims)
+#### Claims (CNIPA)
 - Extract claims from `patent/CLAIMS.md`
 - Format per CNIPA conventions:
-  - Independent claims: "1. 一种[主题]的方法，...其特征在于..."
-  - Dependent claims: "2. 根据权利要求1所述的方法，其特征在于..."
-- Ensure Chinese terminology is correct (所述, 其特征在于, 包括, 等)
+  - Independent claims: "1. A method for [subject], comprising ..., characterized in that ..."
+  - Dependent claims: "2. The method according to claim 1, characterized in that ..."
+- Ensure formal CNIPA claim terminology is consistent (said/the, characterized in that, comprising, etc.)
 
-#### 说明书 (Description)
+#### Description (CNIPA)
 Combine all specification sections in CNIPA order:
-1. 发明名称 (from title.md)
-2. 技术领域 (from technical_field.md)
-3. 背景技术 (from background.md)
-4. 发明内容 (from summary.md — split into 技术问题/技术方案/有益效果)
-5. 附图说明 (from drawings_description.md)
-6. 具体实施方式 (from detailed_description.md)
+1. Title of Invention (from title.md)
+2. Technical Field (from technical_field.md)
+3. Background Technology (from background.md)
+4. Summary of Invention (from summary.md — split into Technical Problem / Technical Solution / Advantages)
+5. Brief Description of Drawings (from drawings_description.md)
+6. Detailed Description of Embodiments (from detailed_description.md)
 
-#### 说明书摘要 (Abstract)
+#### Abstract (CNIPA)
 - Extract from abstract.md
 - Verify word count <= 300 Chinese characters
 - Include most representative claim
@@ -72,8 +72,8 @@ If `OUTPUT_FORMAT = "markdown"`:
 
 If `OUTPUT_FORMAT = "docx"`:
 - Use python-docx to create Word documents matching CNIPA templates
-- Set font to 宋体 (SimSun) for body, 黑体 (SimHei) for headers
-- Standard margins (上下 2.54cm, 左右 3.17cm)
+- Set standard serif body font and sans-serif header font
+- Standard margins (top/bottom 2.54 cm, left/right 3.17 cm)
 
 ### Step 3: Generate US Format (if US or ALL)
 
@@ -156,9 +156,9 @@ Write `patent/output/OUTPUT_SUMMARY.md`:
 #### CN (CNIPA)
 | File | Description | Status |
 |------|-------------|--------|
-| 权利要求书.md | Claims in CN format | Complete |
-| 说明书.md | Description in CN format | Complete |
-| 说明书摘要.md | Abstract (CN) | Complete |
+| claims_cn.md | Claims in CNIPA format | Complete |
+| description_cn.md | Description in CNIPA format | Complete |
+| abstract_cn.md | Abstract (CNIPA) | Complete |
 
 #### US (USPTO)
 | File | Description | Status |
@@ -183,7 +183,7 @@ Write `patent/output/OUTPUT_SUMMARY.md`:
 
 ## Key Rules
 
-- Never mix jurisdiction formats (e.g., do not include "其特征在于" in US claims).
+- Never mix jurisdiction formats (e.g., do not use CNIPA/EP two-part characterizing clauses in US claims).
 - Claims must be identical in technical content across jurisdictions, only the format differs.
 - For CN output, verify Chinese patent terminology is correct and consistent.
 - For EP output, the two-part claim form is mandatory -- every independent claim must have "characterised in that."

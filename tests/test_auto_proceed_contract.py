@@ -92,15 +92,13 @@ def test_user_docs_match_same_turn_auto_proceed_contract() -> None:
     docs = (
         REPO_ROOT / "README.md",
         REPO_ROOT / "docs" / "CUSTOMIZATION.md",
-        REPO_ROOT / "docs" / "CUSTOMIZATION_CN.md",
     )
     stale_phrases = (
         "if user doesn't respond",
-        "用户不回复时自动",
         "Each phase presents results and waits for your feedback",
     )
     for path in docs:
         text = read(path)
-        assert "same turn" in text or "同一轮" in text, path
+        assert "same turn" in text, path
         for phrase in stale_phrases:
             assert phrase not in text, f"{path}: stale AUTO_PROCEED wording: {phrase}"

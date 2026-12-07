@@ -25,14 +25,18 @@ Given a broad research direction from the user, systematically generate, validat
 ## Constants
 
 Reviewer overrides apply to Phase 4 and reviewer-bearing children. Phase 2
-brainstorming and native lens workers keep their existing generation model; do
-not pass a selected MCP reviewer model into a native generation call.
+brainstorming resolves `--role ideation` via `reviewer_route.py` (reading
+`.aris/models.json` → `~/.aris/models.json`); when `ideation` resolves to
+`"backend": "local"`, brainstorm directly in the main executor rather than
+delegating to an external model. Native lens workers keep their existing
+generation model; do not pass a selected MCP reviewer model into a native
+generation call.
 
 - **PILOT_MAX_HOURS = 2** — Skip any pilot estimated to take > 2 hours per GPU. Flag as "needs manual pilot".
 - **PILOT_TIMEOUT_HOURS = 3** — Hard timeout: kill pilots exceeding 3 hours. Collect partial results if available.
 - **MAX_PILOT_IDEAS = 3** — Pilot at most 3 ideas in parallel. Additional ideas are validated on paper only.
 - **MAX_TOTAL_GPU_HOURS = 8** — Total GPU budget for all pilots combined.
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via a secondary Codex agent for brainstorming and review. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`).
+- **REVIEWER_MODEL** (resolved from `.aris/models.json` / `~/.aris/models.json` via `reviewer_route.py`) — Model used via a secondary Codex agent for brainstorming and review. For `backend=codex`, use an OpenAI model (resolved via `reviewer_route.py` / `models.json`).
 - **REVIEWER_BACKEND = `codex`** — Default: Codex xhigh reviewer through `spawn_agent` / `send_input`. Use `--reviewer: oracle-pro` only when explicitly requested; if Oracle is unavailable, warn and fall back to Codex xhigh.
 - **OUTPUT_DIR = `idea-stage/`** — All idea-stage outputs go here. Create the directory if it doesn't exist.
 
@@ -177,9 +181,11 @@ Map the research area to understand what exists and where the gaps are.
    - Scaling regimes that haven't been explored
    - Diagnostic questions that nobody has asked
 
-### Phase 2: Idea Generation (brainstorm with external LLM)
+### Phase 2: Idea Generation (brainstorm per configured `ideation` role)
 
-Use a secondary Codex generation agent for divergent thinking (this is not the reviewer slot):
+First resolve `--role ideation` via `reviewer_route.py` (`.aris/models.json` → `~/.aris/models.json` → default).
+- If `backend == "local"`: generate the 8–12 concrete research ideas directly in the main executor agent (do **not** delegate brainstorming to Codex/GPT), then proceed directly to Phase 3.
+- Otherwise, use the resolved `backend`, `model`, and `effort` for divergent thinking (this is not the reviewer slot; the `spawn_agent` block below shows the built-in `backend=codex` fallback):
 
 ```
 spawn_agent:
@@ -230,7 +236,7 @@ spawn_agent:
 
 Save the agent id for follow-up.
 
-Then spawn the **same bundle once more** with `model: gpt-6.1-sol` (same xhigh
+Then spawn the **same bundle once more** with `model: REVIEWER_FALLBACK_MODEL` (first fallback from `reviewer_route.py`, same xhigh
 reasoning, a fresh agent) and take the union — the two models fail differently
 as generators, and the union keeps either model's taste from capping the pool.
 This is another GPT model, not cross-family acceptance; if it equals the chosen
@@ -277,9 +283,9 @@ quality/novelty narrowing.
 
 For each surviving idea, run a deeper evaluation:
 
-1. **Novelty check**: Use the `/novelty-check` workflow (multi-source search + GPT-6-Astra cross-verification) for each idea
+1. **Novelty check**: Use the `/novelty-check` workflow (multi-source search + the configured reviewer cross-verification) for each idea
 
-2. **Critical review**: Use GPT-6-Astra via `send_input` (same agent):
+2. **Critical review**: Use the configured reviewer via `send_input` (same agent):
    ```text
    send_input:
      target: [saved reviewer id from the earlier idea review]
@@ -303,7 +309,7 @@ For each surviving idea, run a deeper evaluation:
        deserves a pilot slot and what result would convince you.
    ```
 
-3. **Combine rankings**: Merge your assessment with GPT-6-Astra's ranking. Select top 2-3 ideas for pilot experiments.
+3. **Combine rankings**: Merge your assessment with the configured reviewer's ranking. Select top 2-3 ideas for pilot experiments.
 
 ### Phase 5: Parallel Pilot Experiments (for top 2-3 ideas)
 

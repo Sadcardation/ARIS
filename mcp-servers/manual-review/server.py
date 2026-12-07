@@ -417,8 +417,6 @@ FILE_MODE_WARNING = """# ARIS Manual Review - Cross-Model Warning
 
 Use a reviewer from a DIFFERENT model family than the executor. A same-family response cannot satisfy an ARIS acceptance gate.
 
-请使用与执行器不同模型家族的评审模型；同家族回复不能通过 ARIS 验收门。
-
 ---
 
 """

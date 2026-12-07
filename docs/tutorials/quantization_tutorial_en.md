@@ -825,7 +825,7 @@ Recently (Ma et al. 2024) Microsoft released **BitNet b1.58**: weights are terna
 
 ## §12 25 Frequently-Asked Interview Questions
 
-Curated by codex (gpt-5.5 xhigh) from a top-lab interviewer's perspective, divided into 3 tiers by difficulty. Click each for answer points + common pitfalls.
+Curated by an independent Codex reviewer from a top-lab interviewer's perspective, divided into 3 tiers by difficulty. Click each for answer points + common pitfalls.
 
 ### L1 Must-Know (any ML engineer position will ask)
 

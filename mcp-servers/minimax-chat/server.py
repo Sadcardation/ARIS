@@ -46,9 +46,12 @@ debug_log(f"MINIMAX_API_KEY set: {bool(os.environ.get('MINIMAX_API_KEY'))}")
 debug_log(f"MINIMAX_BASE_URL: {os.environ.get('MINIMAX_BASE_URL', 'not set')}")
 debug_log(f"MINIMAX_MODEL: {os.environ.get('MINIMAX_MODEL', 'not set')}")
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _model_defaults import resolve_mcp_defaults
+
 MINIMAX_API_KEY = os.environ.get("MINIMAX_API_KEY", "")
 MINIMAX_BASE_URL = os.environ.get("MINIMAX_BASE_URL", "https://api.minimax.io/v1")
-DEFAULT_MODEL = os.environ.get("MINIMAX_MODEL", "MiniMax-M3")
+DEFAULT_MODEL, _ = resolve_mcp_defaults("minimax-chat", env_var="MINIMAX_MODEL")
 
 # MiniMax requires temperature in (0.0, 1.0]
 def clamp_temperature(temp):
@@ -191,7 +194,7 @@ def handle_request(request):
             "result": {
                 "tools": [{
                     "name": "minimax_chat",
-                    "description": "Send a message to MiniMax model and get a response. Use this for research reviews, code analysis, and general AI tasks. Supports MiniMax-M3 (default, 512K context), MiniMax-M2.7 (204K context) and MiniMax-M2.7-highspeed.",
+                    "description": f"Send a message to a MiniMax model and get a response. Use this for research reviews, code analysis, and general AI tasks. Default model ({DEFAULT_MODEL}) is resolved from MINIMAX_MODEL, models.json, or tools/default_models.json.",
                     "inputSchema": {
                         "type": "object",
                         "properties": {
@@ -201,9 +204,8 @@ def handle_request(request):
                             },
                             "model": {
                                 "type": "string",
-                                "description": "Model to use: MiniMax-M3 (default, 512K context), MiniMax-M2.7 (204K context) or MiniMax-M2.7-highspeed (faster, 204K context)",
-                                "default": "MiniMax-M3",
-                                "enum": ["MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.7-highspeed"]
+                                "description": f"MiniMax model name (default: {DEFAULT_MODEL}; override via MINIMAX_MODEL or models.json)",
+                                "default": DEFAULT_MODEL,
                             },
                             "system": {
                                 "type": "string",

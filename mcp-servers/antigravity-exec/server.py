@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Antigravity CLI 的 MCP 桥接，派生自同仓库 codex-exec/server.py。
+"""MCP bridge for Antigravity CLI, derived from codex-exec/server.py.
 
-保留 NDJSON、会话续接、进度/ping/取消与 {threadId, content} 契约。
-使用 agy 原生 stream-json 与 conversation ID，不改变既有 reviewer 路由。
+Preserves NDJSON framing, session continuation, progress/ping/cancel, and the
+{threadId, content} contract using native agy stream-json and conversation IDs
+without altering other reviewer routes.
 """
 
 from __future__ import annotations
@@ -35,8 +36,13 @@ THREADS_DIR = STATE_DIR / "threads"
 PROGRESS_INTERVAL_SEC = float(os.environ.get("AGY_EXEC_PROGRESS_INTERVAL_SEC", "15"))
 DEBUG_LOG = os.environ.get("AGY_EXEC_DEBUG_LOG", "")
 
-DEFAULT_MODEL = os.environ.get("AGY_EXEC_MODEL", "gemini-3.8-flash-high")
-DEFAULT_EFFORT = os.environ.get("AGY_EXEC_EFFORT", "high")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _model_defaults import resolve_mcp_defaults
+
+DEFAULT_MODEL, _DEFAULT_EFFORT = resolve_mcp_defaults(
+    "antigravity-exec", env_var="AGY_EXEC_MODEL", effort_env_var="AGY_EXEC_EFFORT"
+)
+DEFAULT_EFFORT = _DEFAULT_EFFORT or "high"
 TIMEOUT_SEC = float(os.environ.get("AGY_EXEC_TIMEOUT_SEC", "3600"))
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 AGENT = "aris-antigravity-review"
@@ -150,7 +156,7 @@ def normalize_options(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_argv(opts: dict[str, Any], log_path: str, thread_id: str | None) -> list[str]:
-    # 用单条 NDJSON stdin 传入提示，长文本不进入 argv；CLI 读到 EOF 后完成本轮退出。
+    # Pass prompt via a single NDJSON stdin line to avoid argv limits; CLI exits after EOF.
     argv = [
         AGY_BIN,
         "--input-format",
@@ -176,7 +182,7 @@ def build_argv(opts: dict[str, Any], log_path: str, thread_id: str | None) -> li
 
 
 def selected_variant(log_path: Path) -> tuple[str | None, str | None]:
-    # 这是 CLI 解析后选择的模型变体，不冒充服务端独立回传的型号或推理强度。
+    # CLI-resolved model variant label; not an independent server-side proof of model or effort.
     try:
         labels = re.findall(
             r'Propagating selected model override to backend: label="([^"\n]+)"',
@@ -197,8 +203,8 @@ class CallOutcome:
         self.thread_id: str | None = None
         self.last_message: str | None = None
         self.error: str | None = None
-        self.completed = False  # 已收到完整 result
-        self.failed = False  # 失败为终态，后续事件不能把它洗成成功
+        self.completed = False  # complete result received
+        self.failed = False  # failure is terminal; later events must not turn it into success
         self.cancelled = False
         self.cancel_reason: str | None = None
         self.model: str | None = None

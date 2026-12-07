@@ -1,0 +1,66 @@
+{
+  "comment": "Global (~/.aris/models.json) or project-local (.aris/models.json) ARIS role-to-model routing config. Edit model slugs here once instead of changing SKILL.md files.",
+  "roles": {
+    "ideation": {
+      "backend": "local"
+    },
+    "ablation_design": {
+      "backend": "local"
+    },
+    "writer": {
+      "backend": "local"
+    },
+    "reviewer_deep": {
+      "backend": "codex",
+      "model": "gpt-6.2-astra",
+      "effort": "max"
+    },
+    "reviewer_regular": {
+      "backend": "codex",
+      "model": "gpt-6.2-astra",
+      "effort": "max"
+    },
+    "reviewer_fallback": [
+      {
+        "backend": "codex",
+        "model": "gpt-6-astra",
+        "effort": "xhigh"
+      }
+    ]
+  },
+  "by_host": {
+    "antigravity": {
+      "reviewer_deep": {
+        "backend": "codex",
+        "model": "gpt-6.2-astra",
+        "effort": "max"
+      },
+      "reviewer_regular": {
+        "backend": "codex",
+        "model": "gpt-6.2-astra",
+        "effort": "max"
+      }
+    },
+    "claude-code": {
+      "reviewer_deep": {
+        "backend": "codex",
+        "model": "gpt-6.2-astra",
+        "effort": "max"
+      },
+      "reviewer_regular": {
+        "backend": "codex",
+        "model": "gpt-6.2-astra",
+        "effort": "max"
+      }
+    },
+    "codex": {
+      "reviewer_deep": {
+        "backend": "claude-code"
+      },
+      "reviewer_regular": {
+        "backend": "claude-code"
+      },
+      "reviewer_fallback": []
+    }
+  }
+}

@@ -27,11 +27,15 @@ CC reads available project files to build the full picture:
 - Confirmed and intended claims (from result-to-claim output or project notes)
 - Available compute resources (from CLAUDE.md server config, if present)
 
-### Step 2: Codex Designs Ablations
+### Step 2: Design Ablations (per configured `ablation_design` role)
+
+First resolve `--role ablation_design` via `reviewer_route.py` (per [reviewer-backends.md](../shared-references/reviewer-backends.md), checking `.aris/models.json` → `~/.aris/models.json` → default):
+- If `backend == "local"`: design the ablation plan directly in the main executor agent (do **not** call Codex/GPT) using the exact criteria below.
+- Otherwise, invoke the resolved `backend`, `model`, and `effort` (the block below shows the built-in `backend=codex` fallback):
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     You are a rigorous ML reviewer planning ablation studies.

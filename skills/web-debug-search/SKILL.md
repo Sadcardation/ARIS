@@ -51,7 +51,7 @@ Examples:
 
 ```text
 /web-debug-search "CUDA error: invalid device ordinal" — sources: github,stackexchange
-/web-debug-search "vLLM 国内镜像安装失败" — sources: github,chinese-tech — language: both
+/web-debug-search "vLLM mirror install failed" — sources: github,docs — language: en
 /web-debug-search "React Server Components production lessons" — sources: general-web
 ```
 
@@ -179,10 +179,10 @@ Prioritize technical Q&A/discussion sources before article platforms:
 3. Juejin, CSDN, Cnblogs, and other technical articles.
 
 ```text
-"EXACT ERROR" 包名 版本 解决方案
+"EXACT ERROR" PACKAGE VERSION workaround
 "EXACT ERROR" site:segmentfault.com OR site:v2ex.com
-中文症状 PACKAGE VERSION 报错
-PACKAGE VERSION 兼容性 site:cloud.tencent.com OR site:developer.aliyun.com
+SYMPTOM PACKAGE VERSION error
+PACKAGE VERSION compatibility site:github.com OR site:stackoverflow.com
 ```
 
 A Chinese translation is a recall aid. Verbatim original error text is

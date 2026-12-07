@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Cursor CLI (cursor-agent) 的 MCP 桥接，派生自同仓库 grok-exec/server.py。
+"""MCP bridge for Cursor CLI (cursor-agent), derived from grok-exec/server.py.
 
-保留 NDJSON、会话续接、进度/ping/取消与 {threadId, content} 契约。
-cursor-agent 没有只读沙箱或工具白名单参数，只读保护由桥接写入的私有
-权限策略（.cursor/cli.json 的 deny 规则）实施，见 README。
+Preserves NDJSON framing, session continuation, progress/ping/cancel, and the
+{threadId, content} contract. cursor-agent has no read-only sandbox flag, so
+read-only protection is enforced via a private .cursor/cli.json deny policy
+(see README).
 """
 
 from __future__ import annotations
@@ -32,8 +33,8 @@ STATE_DIR = Path(
     )
 )
 THREADS_DIR = STATE_DIR / "threads"
-# cursor-agent 子进程的工作目录。里面只有一份 deny 策略，评审的项目目录通过
-# --workspace 传入，因此桥接不会向被评审的项目写任何文件。
+# Working directory for cursor-agent subprocesses: holds only the deny policy
+# while the target repo is passed via --workspace, so nothing is written to it.
 GUARD_DIR = STATE_DIR / "guard"
 GUARD_POLICY = {
     "permissions": {"allow": [], "deny": ["Write(**)", "Shell(**)", "Mcp(*:*)"]}
@@ -41,7 +42,7 @@ GUARD_POLICY = {
 PROGRESS_INTERVAL_SEC = float(os.environ.get("CURSOR_EXEC_PROGRESS_INTERVAL_SEC", "15"))
 DEBUG_LOG = os.environ.get("CURSOR_EXEC_DEBUG_LOG", "")
 
-# 空字符串表示不传 --model，由 cursor-agent 自己的默认模型决定。
+# Empty string omits --model so cursor-agent uses its own default model.
 DEFAULT_MODEL = os.environ.get("CURSOR_EXEC_MODEL", "")
 TIMEOUT_SEC = float(os.environ.get("CURSOR_EXEC_TIMEOUT_SEC", "3600"))
 
@@ -108,8 +109,8 @@ def thread_file(thread_id: str) -> Path:
 
 
 def recall_thread(thread_id: str) -> dict[str, Any]:
-    # cursor-agent 对未知的 --resume ID 不报错，而是静默新建一个空会话，
-    # 所以续接只允许桥接自己记录过的会话。
+    # cursor-agent silently creates a new empty session for unknown --resume IDs,
+    # so continuation only allows sessions previously recorded by this bridge.
     try:
         data = json.loads(thread_file(thread_id).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -153,13 +154,13 @@ def normalize_options(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def write_guard_policy() -> None:
-    # 每次调用都重写，避免旧文件或被改动的文件削弱保护。
+    # Rewrite on every call so stale or modified files cannot weaken protection.
     policy_dir = GUARD_DIR / ".cursor"
     for directory in (STATE_DIR, GUARD_DIR, policy_dir):
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     path = policy_dir / "cli.json"
-    # 每个进程用自己的临时文件再原子替换：多个桥接进程共用同一个 guard 目录，
-    # cursor-agent 不会读到写了一半的策略
+    # Write to a per-process temp file then atomically replace so concurrent
+    # bridge processes sharing the guard dir never read a half-written policy.
     descriptor, temporary = tempfile.mkstemp(dir=policy_dir, suffix=".tmp")
     with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
         json.dump(GUARD_POLICY, stream)
@@ -167,8 +168,8 @@ def write_guard_policy() -> None:
 
 
 def build_argv(opts: dict[str, Any], resume_id: str | None = None) -> list[str]:
-    # 提示通过 stdin 传入，避免 argv 长度限制和 shell 插值。不传 --force、
-    # --yolo、--approve-mcps。--mode ask 只是辅助层：实测它单独不能阻止写入。
+    # Pass prompt via stdin to avoid argv limits and shell interpolation. Never pass
+    # --force, --yolo, or --approve-mcps. --mode ask is defense-in-depth only.
     argv = [
         CURSOR_BIN,
         "-p",
@@ -195,8 +196,8 @@ class CallOutcome:
         self.thread_id: str | None = None
         self.last_message: str | None = None
         self.error: str | None = None
-        self.completed = False  # 已收到完整 result
-        self.failed = False  # 失败为终态，后续事件不能把它洗成成功
+        self.completed = False  # complete result received
+        self.failed = False  # failure is terminal; later events must not turn it into success
         self.cancelled = False
         self.cancel_reason: str | None = None
         self.model: str | None = None
@@ -382,7 +383,7 @@ def run_cursor(
                     outcome.completed = True
                     outcome.last_message = event.get("result")
             if etype == "thinking" and event.get("subtype") == "delta":
-                # 逐 token 的思考增量不转发；心跳由 ticker 负责
+                # Do not forward per-token thinking deltas; ticker sends heartbeats
                 continue
             send_message(
                 {
@@ -408,7 +409,7 @@ def run_cursor(
     elif outcome.failed:
         pass  # terminal failure: the cursor error text stands
     elif proc.returncode != 0:
-        # 取开头：未知模型时 stderr 先给出原因，后面是很长的可用模型列表
+        # Take prefix: unknown-model stderr prints the reason before a long model list
         outcome.error = (
             "cursor-agent exited with status "
             + str(proc.returncode)

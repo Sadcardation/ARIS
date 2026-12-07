@@ -68,7 +68,7 @@ cp -r skills/* /path/to/your/project/.agents/skills/
 
 ### 3.2 Set up Codex MCP in Antigravity (for review skills)
 
-ARIS uses an external LLM (GPT-6-Astra via Codex) as a critical reviewer. To enable this in Antigravity:
+ARIS uses an external reviewer LLM (configured via `~/.aris/models.json` / `tools/default_models.json`, e.g. Codex MCP) as a critical reviewer. To enable this in Antigravity:
 
 1. Install Codex CLI and authenticate:
    ```bash
@@ -284,7 +284,7 @@ ARIS skills reference MCP tools by name. These work identically in Antigravity o
 
 | ARIS MCP tool | What it does | Required MCP server |
 |--------------|-------------|-------------------|
-| `mcp__codex__codex` | Send prompt to GPT-6-Astra | Codex |
+| `mcp__codex__codex` | Send prompt to configured Codex reviewer (`REVIEWER_MODEL`) | Codex |
 | `mcp__codex__codex-reply` | Continue conversation thread | Codex |
 | `mcp__llm-chat__chat` | Send prompt to any OpenAI-compatible model | llm-chat |
 | `mcp__zotero__*` | Search Zotero library | zotero (name may vary) |

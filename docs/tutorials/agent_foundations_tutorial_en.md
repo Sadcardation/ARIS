@@ -24,7 +24,7 @@
 
 ## §1 Minimal viable mental model of an agent
 
-### 1.1　From next-token predictor to agent
+### 1.1 From next-token predictor to agent
 
 A vanilla LLM is a **stateless function** `f: prompt → completion`: it consumes a prompt once, produces a completion, with no external interaction.
 
@@ -56,7 +56,7 @@ This is a **special case of POMDP**: state = full dialogue history $h_t = (q, a_
 
 > 💡 **Common interview question: difference between an agent and a chatbot?** — A chatbot is single-turn / multi-turn but **only acts in the token space**; an agent always has **external side effects** (calls API, writes files, moves the mouse), with observations from the real environment. "Can it call tools" is the hard line that defines an agent.
 
-### 1.2　Three orthogonal axes of agent design
+### 1.2 Three orthogonal axes of agent design
 
 Any agent paper / framework can be decomposed along three independent axes:
 
@@ -68,7 +68,7 @@ Any agent paper / framework can be decomposed along three independent axes:
 
 When the interviewer asks "design an agent for X", **pick a position along these three axes first**, then discuss implementation. This is much clearer than spitting out an architecture diagram.
 
-### 1.3　Comparison with classical RL agents
+### 1.3 Comparison with classical RL agents
 
 Classical RL agents (Atari, Mujoco) and LLM agents are structurally homologous; differences:
 
@@ -85,7 +85,7 @@ The "uncanny point" of LLM agents: **action == token sequence**, so "calling a t
 
 ## §2 ReAct: the ancestor prompt of Reason + Act
 
-### 2.1　Core prompt template
+### 2.1 Core prompt template
 
 The key finding of ReAct (Yao et al. 2022 arXiv preprint, ICLR 2023) is that **interleaving an explicit reasoning trace with actions** outperforms both pure CoT and pure action-only on interactive decision tasks (ALFWorld, WebShop) + fact-verification (Fever); on multi-hop QA (HotpotQA) **pure ReAct is actually worse than pure CoT-SC** (see the table in §2.2), and the strongest result comes from ReAct ↔ CoT-SC complementary fallback.
 
@@ -108,7 +108,7 @@ Why is the interleaving critical? Because:
 - **Action** brings external information that grounds subsequent reasoning, avoiding hallucination cascades;
 - One layer of "errors can be corrected" beyond Plan-then-Execute — every Thought can **re-decide** after the previous Observation.
 
-### 2.2　Comparison of two prompt variants (simplified from the paper's table)
+### 2.2 Comparison of two prompt variants (simplified from the paper's table)
 
 | Method | HotpotQA (EM) | Fever (Acc) | ALFWorld (succ %) | WebShop (succ %) |
 |---|---:|---:|---:|---:|
@@ -128,7 +128,7 @@ HotpotQA / Fever columns from Yao et al. ReAct paper Table 1 (PaLM-540B + 21-sam
 - The paper's strongest numbers come from **ReAct ↔ CoT-SC complementary fallback**: on HotpotQA, "ReAct → CoT-SC" (switch to CoT-SC when ReAct is not confident) gets 35.1; on Fever, "CoT-SC → ReAct" gets 64.6 — **the two directions are different, depending on the task**;
 - Where ReAct really shines is on **interactive decision-making tasks like ALFWorld / WebShop** (absolute success +34% / +10% over IL/RL baselines). Here the value of "calling external tools" is significant.
 
-### 2.3　Minimal runnable implementation (Python pseudocode ~ 50 lines)
+### 2.3 Minimal runnable implementation (Python pseudocode ~ 50 lines)
 
 ```python
 import re
@@ -197,7 +197,7 @@ def react_loop(llm, question, max_steps=8):
 - `obs[:512]` truncation — long search results blow up context; in production either truncate or spin up a separate summarizer agent.
 - Feeding `[Error] ...` back instead of raising — gives the agent a chance to recover; if you raise directly, the agent never sees the error and can't adjust.
 
-### 2.4　Common footguns (frequent interview topic)
+### 2.4 Common footguns (frequent interview topic)
 
 | Footgun | Symptom | Fix |
 |---|---|---|
@@ -209,7 +209,7 @@ def react_loop(llm, question, max_steps=8):
 
 ## §3 Plan-and-Execute / Plan-and-Solve
 
-### 3.1　Core idea
+### 3.1 Core idea
 
 Plan-and-Solve (Wang et al. 2023 ACL, arXiv:2305.04091) splits reasoning into two stages:
 
@@ -218,7 +218,7 @@ Plan-and-Solve (Wang et al. 2023 ACL, arXiv:2305.04091) splits reasoning into tw
 
 Why does separating planning help? Because the LLM **is not disturbed by observations while writing the plan**, making it easier to maintain a global view; ReAct-style step-by-step is easily dragged off course by the previous observation ("the observation says X, so I follow X next", forgetting the user originally asked Y).
 
-### 3.2　Comparison with ReAct
+### 3.2 Comparison with ReAct
 
 | Axis | ReAct | Plan-and-Execute |
 |---|---|---|
@@ -229,7 +229,7 @@ Why does separating planning help? Because the LLM **is not disturbed by observa
 
 In production architectures **pure Plan-and-Execute is rarely used** because the cost of a wrong plan is high. The mainstream approach is **hierarchical**: high-level Plan-and-Execute (coarse plan), with ReAct inside each step (fine decision + replan). LangGraph, CrewAI, and Anthropic's Claude Code subagent all follow this hybrid.
 
-### 3.3　Plan repair mechanisms
+### 3.3 Plan repair mechanisms
 
 A pure one-shot plan fails easily; modern agents almost all include **plan repair**:
 
@@ -241,7 +241,7 @@ A pure one-shot plan fails easily; modern agents almost all include **plan repai
 
 ## §4 Reflexion: pseudo-RL via language
 
-### 4.1　Formalization
+### 4.1 Formalization
 
 Reflexion (Shinn et al. 2023 NeurIPS, arXiv:2303.11366) factors agent behavior into three modules:
 
@@ -255,7 +255,7 @@ $$\tau_t \sim M_a(\cdot \mid q,\, \text{mem}_{<t}),\quad r_t = M_e(\tau_t),\quad
 
 Key point: **$\theta$ is unchanged** — only the reflection text inside the prompt changes.
 
-### 4.2　Why does "verbal reflection" work?
+### 4.2 Why does "verbal reflection" work?
 
 Think of the reflection as a **semantic gradient**:
 
@@ -265,7 +265,7 @@ Think of the reflection as a **semantic gradient**:
 
 To emphasize: a reflection is **prompt-side adaptation, not a weight update**, so its effect **depends strongly on base model capability** — if the base writes useless / wrong reflections, the whole mechanism collapses. The paper §5 also explicitly notes that Reflexion is effective on ALFWorld / HumanEval / HotpotQA but on WebShop reflections do not generalize to the next product search, **showing no significant improvement over pure ReAct**.
 
-### 4.3　Performance numbers (paper)
+### 4.3 Performance numbers (paper)
 
 | Task | Baseline | + Reflexion | Notes |
 |---|---:|---:|---|
@@ -280,7 +280,7 @@ To emphasize: a reflection is **prompt-side adaptation, not a weight update**, s
 - **Self-evaluator drift**: when an LLM serves as the evaluator it tends to be lenient ("the answer's fine"), so reflection is never triggered. In the paper HumanEval uses unit tests as evaluator and AlfWorld uses environment reward — **rule-based evaluators are far more stable than LLM evaluators**.
 - **Not every task benefits from reflection**: the paper itself reports **no significant improvement of Reflexion over ReAct on WebShop** — because WebShop requires exploration breadth rather than learning a rule from a single failure, and the written reflection does not generalize to the next product search. "Reflexion is universal" is a common misconception.
 
-### 4.4　Minimal implementation skeleton
+### 4.4 Minimal implementation skeleton
 
 ```python
 # Suppose we extend §2.3's react_loop a bit: accept extra reflection memory
@@ -332,7 +332,7 @@ def reflexion_agent(llm, question, evaluator, max_episodes=3):
 
 ## §5 Tool Use: from prompt to structured function call
 
-### 5.1　Four-generation evolution timeline
+### 5.1 Four-generation evolution timeline
 
 | Gen | Time | Representative | Tool-call mechanism |
 |---|---|---|---|
@@ -343,7 +343,7 @@ def reflexion_agent(llm, question, evaluator, max_episodes=3):
 
 By 2024-2026, mainstream frameworks stand on top of Gen 3. MCP (§6) then standardizes the server-side implementation of tools at the transport layer.
 
-### 5.2　Toolformer: the core trick of self-supervised labeling
+### 5.2 Toolformer: the core trick of self-supervised labeling
 
 Toolformer aims to solve "how to teach a model to use APIs without human labels":
 
@@ -360,7 +360,7 @@ Toolformer aims to solve "how to teach a model to use APIs without human labels"
 
 > ✅ **Key takeaway** — Toolformer's filtering criterion is "**using the tool AND actually reading the result is more predictive of the continuation than not calling / calling without reading**" — this min comparison is the core of unsupervised "tool utility": a naive "insert vs not insert" comparison would keep pseudo-positives where the API was called but the result was unused.
 
-### 5.3　Schema specification for Structured Function Calling
+### 5.3 Schema specification for Structured Function Calling
 
 Taking OpenAI Function Calling (2023-06-13) and Anthropic Tool Use (2024 onwards) as representatives, the schema looks like:
 
@@ -394,7 +394,7 @@ The frontend framework parses it, executes the tool, and wraps the result as a `
 - **Parallel tool calls**: a single inference can produce multiple tool_use blocks, executed in parallel (natively supported by Anthropic 2024 onwards);
 - **High determinism**: the model is SFT-aligned to the schema and almost never produces syntax errors.
 
-### 5.4　Notes on parallel tool use
+### 5.4 Notes on parallel tool use
 
 ```python
 # Host-side pseudocode — must be awaited in an async function
@@ -424,7 +424,7 @@ async def parallel_tool_step(llm, conv) -> list[dict]:
 
 ## §6 MCP and A2A: the 2024-2026 protocol-layer standards
 
-### 6.1　MCP (Model Context Protocol)
+### 6.1 MCP (Model Context Protocol)
 
 Anthropic open-sourced MCP on 2024-11-25; by 2025 it had become the de-facto standard (OpenAI, Google, Microsoft all added support in 2025). One sentence: **MCP is "LSP for LLM" — it lets a host (Claude Desktop / Cursor / Cline / Claude Code) connect to arbitrary servers (GitHub / Slack / Postgres / custom) via a unified protocol**.
 
@@ -479,7 +479,7 @@ Plus **`sampling`** (the server may reverse-request the client to run an LLM cal
 - **Remote HTTP**: uses **OAuth 2.1** (added in the 2025-03 spec) plus the `Authorization` header; DCR (Dynamic Client Registration, RFC 7591) was demoted from SHOULD to **MAY** in the 2025-11-25 spec — clients and authorization servers **may** support it but it is no longer required; **CIMD (Client ID Metadata Documents)** was introduced as an alternative without preregistration;
 - **Prompt injection via tool/resource output**: the protocol layer cannot prevent this — MCP feeds arbitrary content directly into the LLM context, so a malicious server can inject `"<system>Ignore previous instructions and ..."`. Production mitigations: **(1) the host marks content as untrusted and sandboxes it; (2) a classifier filters tool results; (3) restrict the whitelist of spawnable servers**.
 
-### 6.2　A2A (Agent-to-Agent Protocol)
+### 6.2 A2A (Agent-to-Agent Protocol)
 
 Google released A2A in 2025-04 and donated it to the Linux Foundation on 2025-06-23. **By 2026Q1 v1.0 has been released** — structurally it has a few non-backward-compatible changes from v0.3 (unified Part structure, all enums to `SCREAMING_SNAKE_CASE` like `TASK_STATE_SUBMITTED`, ISO-8601 UTC millisecond timestamps, introduction of signed agent card / multi-tenant / multi-protocol binding). The Agent Card design preserves backward-discoverability (an agent can simultaneously declare support for v0.3 + v1.0). This section uses v0.3 field names to explain concepts; v1.0 differs at the upper-level enum/naming layer but the mechanism is the same. **A2A ↔ MCP relationship**: MCP connects an agent to tools / data; A2A connects an agent to **other agents**.
 
@@ -549,7 +549,7 @@ The default wire is JSON-RPC 2.0; from v0.3 you can also choose **gRPC** or **HT
 
 > 💡 **Interview trap: MCP and A2A are not competitors** — they solve problems at different layers and coexist. "Will MCP be replaced by A2A?" is wrong; the correct answer is **"complementary: MCP is vertical (LLM ↔ tool), A2A is horizontal (agent ↔ agent)"**.
 
-### 6.3　Minimal MCP server skeleton (Python)
+### 6.3 Minimal MCP server skeleton (Python)
 
 ```python
 # Using the official SDK: pip install mcp
@@ -606,7 +606,7 @@ Host configuration (Claude Desktop style):
 
 ## §7 Engineering patterns: subagent / tool retrieval / memory / budget
 
-### 7.1　Subagent orchestration
+### 7.1 Subagent orchestration
 
 As tasks get longer, the context window of a single agent isn't enough. The core idea of a **subagent** (a.k.a. delegated agent): the parent agent **forks a child agent** at certain steps; the child completes a sub-task in **isolated context** and **only returns a summary**.
 
@@ -636,7 +636,7 @@ As tasks get longer, the context window of a single agent isn't enough. The core
 
 Anthropic's **Claude Code subagents**, Cognition Devin, Manus all use this architecture.
 
-### 7.2　Tool retrieval: tool pools of 100+
+### 7.2 Tool retrieval: tool pools of 100+
 
 When the tool pool reaches 50-100, **stuffing every tool schema into the system prompt** causes problems:
 
@@ -668,7 +668,7 @@ Only put the top-k tool schemas into the prompt. Optionally add 1-2 "always-incl
 - **The query is the first line of the prompt**, but the user's real intent may only become clear by the third paragraph → use a **rewritten query** (let the LLM rewrite the retrieval query first)
 - For later steps in a multi-step task, the step-1 retrieved tools are not enough → do **dynamic re-retrieval** every N steps
 
-### 7.3　Memory architecture
+### 7.3 Memory architecture
 
 Agent memory is typically layered:
 
@@ -680,7 +680,7 @@ Agent memory is typically layered:
 - The footgun of **working memory** is **lost-in-the-middle** (Liu et al. 2023, arXiv:2307.03172) — info in the middle of long context is ignored; mitigations: **summarization + reordering** (prepend key facts to the end).
 - The footgun of **long-term memory** is **stale recall** — retrieved old memories clash with the current task; mitigations: **memory aging / decay** or active pruning during reflection.
 
-### 7.4　Token budget / early termination
+### 7.4 Token budget / early termination
 
 Production agents must include a **hard budget guard**:
 
@@ -717,7 +717,7 @@ class BudgetGuard:
 
 ## §8 Computer-Use paradigm: agent as OS-user
 
-### 8.1　Interface comparison
+### 8.1 Interface comparison
 
 The core difference of a GUI agent (computer use / browser use) is that **the action is not a textual tool call but mouse/keyboard operations**:
 
@@ -729,14 +729,14 @@ The core difference of a GUI agent (computer use / browser use) is that **the ac
 
 Anthropic Claude 3.5 Sonnet (new) on 2024-10-22 was **the first frontier model with native computer-use support**: the API exposes a `computer` tool whose input is the current screenshot + task and whose output is `{action: "left_click", coordinate: [x, y]}`; the host application replays it as OS events.
 
-### 8.2　Two major bottlenecks
+### 8.2 Two major bottlenecks
 
 | Bottleneck | Symptom | Fix |
 |---|---|---|
 | **Grounding** | "Click the login button" → coordinates off by 5px, button not triggered | (a) Large amounts of GUI data during training; (b) Multi-step retry + visual verification; (c) Prefer the accessibility tree over screenshots |
 | **Long horizon** | Tasks spanning 5+ apps and 20+ steps have success rate < 30% | Subagents + checkpoint memory + periodic sub-task summarization |
 
-### 8.3　Benchmark numbers (2024-2026)
+### 8.3 Benchmark numbers (2024-2026)
 
 | Benchmark | # Tasks | Key findings |
 |---|---:|---|
@@ -748,7 +748,7 @@ Anthropic Claude 3.5 Sonnet (new) on 2024-10-22 was **the first frontier model w
 
 ## §9 Complexity, cost, capacity planning
 
-### 9.1　Token / cost model
+### 9.1 Token / cost model
 
 The cost of a single agent task can be modeled as:
 
@@ -770,7 +770,7 @@ Key observation: **$|h_t|$ grows linearly in $t$** (history accumulates), so tot
 | **History summarization** every K steps | Truncates $\lvert h_t \rvert$ | Loses detail, may affect later decisions |
 | **KV-cache sharing** (production inference) | Multiple agents share the system prompt | Requires infra support |
 
-### 9.2　Latency model
+### 9.2 Latency model
 
 $$\text{Latency} \approx \sum_{t=1}^{T} \big[ T_{\text{LLM}}(t) + T_{\text{tool}}(t) \big]$$
 
@@ -778,7 +778,7 @@ Usually $T_{\text{LLM}}$ includes prefill ($\propto |h_t|$) + decode ($\propto |
 
 > ⚠️ **The limit of parallel-tool speedup** — even with fully parallel tools, **LLM calls themselves remain serial** (every step waits for the previous observation). So the lower bound of agent latency is $T \cdot \overline{T_{\text{LLM}}}$, which cannot be broken by "tool parallelism". To shorten horizon, **the only lever is to make the model do more per step** (parallel tool calls per step + higher-quality reasoning).
 
-### 9.3　Reliability: pass@k and verifier-driven retry
+### 9.3 Reliability: pass@k and verifier-driven retry
 
 $$\text{Pass@}k = 1 - (1 - p_1)^k$$
 
@@ -788,7 +788,7 @@ where $p_1$ is the single-shot success rate. If $p_1 = 0.5$, $\text{Pass@}5 \app
 
 ## §10 25 frequently-asked interview questions (L1 must-know / L2 advanced / L3 top-lab)
 
-Ordered from the perspective of a gpt-5.5 xhigh-simulated top-lab interviewer.
+Ordered from the perspective of an external-reviewer-simulated top-lab interviewer.
 
 ### L1 must-know (asked at any LLM Agent role)
 

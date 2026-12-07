@@ -19,8 +19,7 @@ description: "Verify research idea novelty against recent literature. Use when u
 Check whether a proposed method/idea has already been done in the literature: **$ARGUMENTS**
 
 ## Constants
-
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via a secondary Codex agent. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`)
+- REVIEWER_MODEL (resolved via `reviewer_route.py`) — Model used via a secondary Codex agent. For `backend=codex`, use an OpenAI model (resolved via `reviewer_route.py` / `models.json`)
 - **REVIEWER_BACKEND = `codex`** — Default: Codex xhigh reviewer. Use `--reviewer: oracle-pro` only when explicitly requested; if Oracle is unavailable, warn and fall back to Codex xhigh.
 
 ## Instructions

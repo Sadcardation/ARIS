@@ -27,7 +27,7 @@ tests/test_skill_picker.py; only run_picker() touches curses.
 import argparse
 import sys
 
-UNGROUPED = ("ungrouped", "未分组", "上游存在但 catalog 尚未归组的 skill")
+UNGROUPED = ("ungrouped", "Ungrouped", "Upstream skills not yet assigned to a catalog group")
 
 
 def parse_catalog(path):
@@ -127,13 +127,13 @@ def render_line(rows, idx, selected, width):
             mark, row.name, row.display, row.desc, hit, len(members))
     else:
         mark = "[x]" if row.name in selected else "[ ]"
-        dep = "  (+依赖自动带入)" if row.has_deps else ""
+        dep = "  (+auto-included deps)" if row.has_deps else ""
         desc = ("  %s" % row.desc) if row.desc else ""
         line = "    %s %s%s%s" % (mark, row.display, desc, dep)
     return line[: max(1, width - 1)]
 
 
-HEADER = "ARIS skill 选择 — Space 勾选(组行=整组) · a 全选 · n 清空 · Enter 确认 · q 退出"
+HEADER = "ARIS skill picker — Space toggle (group=all) · a all · n none · Enter confirm · q quit"
 
 
 def run_picker(rows, selected):  # pragma: no cover — curses UI, tested via pty
@@ -165,7 +165,7 @@ def run_picker(rows, selected):  # pragma: no cover — curses UI, tested via pt
                                width - 1, attr)
             n_skills = sum(1 for r in rows if r.kind == "skill")
             stdscr.addnstr(height - 1, 0,
-                           " 已选 %d / %d " % (len(selected), n_skills),
+                           " Selected %d / %d " % (len(selected), n_skills),
                            width - 1, curses.A_REVERSE)
             stdscr.refresh()
             key = stdscr.getch()

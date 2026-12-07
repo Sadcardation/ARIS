@@ -7,21 +7,44 @@ Generation workers and the main executor do not change.
 
 ## Select once, preserve the session
 
-Selection order is **this invocation → project configuration → host default**.
+Selection order is **this invocation → project config (`.aris/models.json` → `.aris/reviewer.json`) → global config (`$ARIS_MODELS_CONFIG` or `~/.aris/models.json` → `~/.aris/reviewer.json`) → host default**.
 Use `— reviewer: <backend>` with optional `reviewer model:` and `reviewer effort:`
-directives. The project file is `.aris/reviewer.json`, for example:
+directives for one-off overrides. For persistent multi-role routing without editing
+hardcoded model slugs in `SKILL.md` files, create `~/.aris/models.json` (global) or
+`.aris/models.json` (project override) — see `templates/MODELS_CONFIG_TEMPLATE.json`:
 
 ```json
-{"backend": "antigravity", "model": "gemini-4-argon-high", "effort": "high"}
+{
+  "roles": {
+    "ideation":         {"backend": "local"},
+    "ablation_design":  {"backend": "local"},
+    "writer":           {"backend": "local"},
+    "reviewer_deep":    {"backend": "codex", "model": "<your-reviewer-model>", "effort": "max"},
+    "reviewer_regular": {"backend": "codex", "model": "<your-reviewer-model>", "effort": "max"},
+    "reviewer_fallback":[{"backend": "codex", "model": "<your-fallback-model>", "effort": "xhigh"}]
+  },
+  "by_host": {
+    "codex": {"reviewer_deep": {"backend": "claude-code"}, "reviewer_regular": {"backend": "claude-code"}, "reviewer_fallback": []}
+  }
+}
 ```
+
+Legacy `.aris/reviewer.json` (and `~/.aris/reviewer.json`), e.g.
+`{"backend": "antigravity", "model": "<configured-antigravity-model>", "effort": "high"}`,
+remains supported for single-reviewer overrides.
+
+Supported roles in `models.json`:
+- Reviewer roles (`reviewer_deep`, `reviewer_regular`, or shorthand `reviewer`): select the external reviewer backend, model, effort, and optional `reviewer_fallback` list. `"backend": "local"` is rejected for reviewer roles.
+- Non-reviewer roles (`ideation`, `ablation_design`, `writer`): support `"backend": "local"` so the main executor handles brainstorming, ablation planning, or drafting directly while reserving external models for reviewing.
+- Optional `"by_host"` (`codex`, `claude-code`, `antigravity`, `copilot`): overrides `roles` per main executor host so one `~/.aris/models.json` works across all executors.
 
 Supported routes:
 
 | Backend | Transport and default pair |
 |---|---|
-| `codex` | Codex host: fresh native reviewer agent; Claude Code host: Codex MCP. `gpt-6-astra`, deep tier `ultra`, regular tier `xhigh`. |
-| `antigravity` / `gemini` | Antigravity MCP; `gemini-4-argon-high` / `high`. To use its Claude option, explicitly select e.g. `claude-opus-5-5-high` / `high`. |
-| `grok` | Grok MCP; `grok-4.7` / `xhigh`. |
+| `codex` | Codex host: fresh native reviewer agent; Claude Code / Copilot host: Codex MCP; Antigravity host: `codex exec`. Built-in fallback default `REVIEWER_MODEL` (deep `ultra`, regular `xhigh`); superseded by `models.json` / `reviewer.json`. |
+| `antigravity` / `gemini` | Antigravity MCP; `<configured-antigravity-model>` / `high`. To use its Claude option, explicitly select e.g. `<configured-claude-model>` / `high`. |
+| `grok` | Grok MCP; `<configured-grok-model>` / `xhigh`. |
 | `claude-code` / `claude` / `claude-review` | Local Claude Code through `claude-review` MCP. No model override by default; it uses the CLI's configured provider, which can be DeepSeek. |
 
 The aliases identify a transport, not proof of a model family. Always record the
@@ -36,7 +59,10 @@ the user supplied. For example, an explicit Gemini review in the Codex host:
 
 ```bash
 python3 "$REVIEWER_ROUTE" --project "$PWD" --host codex --tier deep \
-  --reviewer antigravity --model gemini-4-argon-high --effort high
+  --reviewer antigravity --model <configured-antigravity-model> --effort high
+# Or resolve a specific role from .aris/models.json / ~/.aris/models.json:
+python3 "$REVIEWER_ROUTE" --project "$PWD" --host antigravity --role ideation
+python3 "$REVIEWER_ROUTE" --project "$PWD" --host claude-code --show-all
 ```
 
 Without an override, Claude Code retains Codex MCP and Codex retains its native
@@ -59,8 +85,10 @@ Forward an invocation override to child skills instead of silently resetting it
 to their default. A resumed run uses its saved route; changing provider/model or
 fixed session options starts a new review session. A step requiring a fresh
 reviewer always starts a fresh session, even when another reviewer session exists.
-The model/effort pins in a skill's Codex examples apply when `backend=codex`;
-use the selected backend's contract below for other routes.
+The hardcoded model/effort pins in a skill's Codex examples are built-in fallback
+defaults only when `backend=codex` and no external config overrides them; always use
+the `backend`, `model`, `effort`, and `fallback` returned by `reviewer_route.py`,
+and use the selected backend's contract below for other routes.
 
 ## First call and continuation
 

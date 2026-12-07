@@ -329,46 +329,46 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 </li>
 <li><a href="#2-scaled-dot-product-attention">§2 Scaled Dot-Product Attention</a>
 <ul>
-<li><a href="#21-formula">2.1　Formula</a></li>
-<li><a href="#22-why-divide-by-dk-mandatory-know-the-variance-derivation">2.2　Why divide by √d_k (mandatory: know the variance derivation)</a></li>
-<li><a href="#23-mask-and-the-nan-pitfall--classic-bug-mandatory-interview-topic">2.3　Mask and the NaN pitfall (💣 classic bug, mandatory interview topic)</a></li>
-<li><a href="#24-code-core-20-lines">2.4　Code (core 20 lines)</a></li>
+<li><a href="#21-formula">2.1 Formula</a></li>
+<li><a href="#22-why-divide-by-dk-mandatory-know-the-variance-derivation">2.2 Why divide by √d_k (mandatory: know the variance derivation)</a></li>
+<li><a href="#23-mask-and-the-nan-pitfall--classic-bug-mandatory-interview-topic">2.3 Mask and the NaN pitfall (💣 classic bug, mandatory interview topic)</a></li>
+<li><a href="#24-code-core-20-lines">2.4 Code (core 20 lines)</a></li>
 </ul>
 </li>
 <li><a href="#3-multi-head-attention">§3 Multi-Head Attention</a>
 <ul>
-<li><a href="#31-formula">3.1　Formula</a></li>
-<li><a href="#32-why-multi-head-would-a-single-head-work">3.2　Why multi-head (would a single head work?)</a></li>
-<li><a href="#33-parameter-count-and-flops">3.3　Parameter count and FLOPs</a></li>
-<li><a href="#34-code-core-30-lines">3.4　Code (core 30 lines)</a></li>
+<li><a href="#31-formula">3.1 Formula</a></li>
+<li><a href="#32-why-multi-head-would-a-single-head-work">3.2 Why multi-head (would a single head work?)</a></li>
+<li><a href="#33-parameter-count-and-flops">3.3 Parameter count and FLOPs</a></li>
+<li><a href="#34-code-core-30-lines">3.4 Code (core 30 lines)</a></li>
 </ul>
 </li>
 <li><a href="#4-self--cross--causal--padding">§4 Self / Cross / Causal / Padding</a>
 <ul>
-<li><a href="#41-self-vs-cross-attention-mandatory">4.1　Self vs Cross Attention (mandatory)</a></li>
-<li><a href="#42-causal-mask-decoder--gpt">4.2　Causal Mask (Decoder / GPT)</a></li>
-<li><a href="#43-padding-mask-variable-length-sequences">4.3　Padding Mask (variable-length sequences)</a></li>
+<li><a href="#41-self-vs-cross-attention-mandatory">4.1 Self vs Cross Attention (mandatory)</a></li>
+<li><a href="#42-causal-mask-decoder--gpt">4.2 Causal Mask (Decoder / GPT)</a></li>
+<li><a href="#43-padding-mask-variable-length-sequences">4.3 Padding Mask (variable-length sequences)</a></li>
 </ul>
 </li>
 <li><a href="#5-complexity-analysis">§5 Complexity Analysis</a>
 </li>
 <li><a href="#6-kv-cache--mqa--gqa">§6 KV Cache + MQA / GQA</a>
 <ul>
-<li><a href="#61-kv-cache-key-optimization-for-autoregressive-inference">6.1　KV Cache (key optimization for autoregressive inference)</a></li>
-<li><a href="#62-mqa--gqa-attacking-kv-cache-memory">6.2　MQA / GQA (attacking KV-cache memory)</a></li>
+<li><a href="#61-kv-cache-key-optimization-for-autoregressive-inference">6.1 KV Cache (key optimization for autoregressive inference)</a></li>
+<li><a href="#62-mqa--gqa-attacking-kv-cache-memory">6.2 MQA / GQA (attacking KV-cache memory)</a></li>
 </ul>
 </li>
 <li><a href="#7-flashattention-core-tricks">§7 FlashAttention Core Tricks</a>
 </li>
 <li><a href="#8-position-encoding-rope--alibi--absolute">§8 Position Encoding (RoPE / ALiBi / Absolute)</a>
 <ul>
-<li><a href="#81-attention-sink-advanced-topic">8.1　Attention Sink (advanced topic)</a></li>
+<li><a href="#81-attention-sink-advanced-topic">8.1 Attention Sink (advanced topic)</a></li>
 </ul>
 </li>
 <li><a href="#9-attention-in-diffusion-mandatory-if-you-mention-generative-work">§9 Attention in Diffusion (mandatory if you mention generative work)</a>
 <ul>
-<li><a href="#91-cross-attention-in-latent-diffusion-stable-diffusion">9.1　Cross-Attention in Latent Diffusion (Stable Diffusion)</a></li>
-<li><a href="#92-attention-in-video-diffusion">9.2　Attention in video diffusion</a></li>
+<li><a href="#91-cross-attention-in-latent-diffusion-stable-diffusion">9.1 Cross-Attention in Latent Diffusion (Stable Diffusion)</a></li>
+<li><a href="#92-attention-in-video-diffusion">9.2 Attention in video diffusion</a></li>
 </ul>
 </li>
 <li><a href="#10-25-frequently-asked-interview-questions">§10 25 Frequently-Asked Interview Questions</a>
@@ -406,18 +406,18 @@ footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--
 <p>Contrast with RNNs: an RNN <strong>compresses past information into a fixed-size hidden state</strong>, so long sequences inevitably lose information; attention <strong>directly, globally, and dynamically</strong> retrieves all past positions at every step, which is why it suits long-range dependencies.</p>
 <p>"Q/K/V come from the same vector passed through three different projections" — proactively say this in interviews, since newcomers often mistakenly think Q/K/V are three separate inputs.</p>
 <h2 id="2-scaled-dot-product-attention">§2 Scaled Dot-Product Attention</h2>
-<h3 id="21-formula">2.1　Formula</h3>
+<h3 id="21-formula">2.1 Formula</h3>
 <p>$$\boxed{\;\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V\;}$$</p>
 <p>Shapes:</p>
 <ul><li>$Q \in \mathbb{R}^{L_q \times d_k}$, $K \in \mathbb{R}^{L_k \times d_k}$, $V \in \mathbb{R}^{L_k \times d_v}$</li><li>Scores $QK^\top \in \mathbb{R}^{L_q \times L_k}$ (similarity of each query to all keys)</li><li>Softmax over the <strong>key dimension</strong>: weights per query row sum to 1</li><li>Output $\in \mathbb{R}^{L_q \times d_v}$</li></ul>
-<h3 id="22-why-divide-by-dk-mandatory-know-the-variance-derivation">2.2　Why divide by √d_k (mandatory: know the variance derivation)</h3>
+<h3 id="22-why-divide-by-dk-mandatory-know-the-variance-derivation">2.2 Why divide by √d_k (mandatory: know the variance derivation)</h3>
 <p>Assume $q, k \in \mathbb{R}^{d_k}$ have i.i.d. components with $q_i, k_i \sim \mathcal{N}(0,1)$. Consider the dot product:</p>
 <p>$$q \cdot k = \sum_{i=1}^{d_k} q_i k_i$$</p>
 <p>By independence, each term $q_i k_i$ has mean $= \mathbb{E}[q_i]\mathbb{E}[k_i] = 0$ and variance $= \mathbb{E}[q_i^2]\mathbb{E}[k_i^2] = 1$. So:</p>
 <p>$$\mathbb{E}[q\cdot k] = 0, \quad \text{Var}[q\cdot k] = d_k$$</p>
 <p>When $d_k$ is large (e.g., 64, 128), the typical magnitude of $q\cdot k$ is $\sqrt{d_k}$. After softmax, <strong>the largest logit easily grabs nearly all the probability mass</strong>, softmax enters its saturation regime, gradients shrink dramatically, and training slows or stalls. Dividing by $\sqrt{d_k}$ pulls variance back to 1, <strong>alleviating saturation and improving gradient scale</strong>.</p>
 <div class="callout callout-warn"><div class="callout-title">Bonus interview point: FP16 overflow</div><p>even after dividing by √d_k, the <code>QK^T</code> accumulation itself can overflow in FP16 (fp16 max ≈ 65504). Production implementations use fused SDPA / FlashAttention or <strong>fp32 accumulation</strong> to solve this. <code>torch.softmax</code> internally does log-sum-exp stabilization (subtract max logit before exp), but that happens inside the softmax step and cannot prevent matmul accumulation overflow.</p></div>
-<h3 id="23-mask-and-the-nan-pitfall--classic-bug-mandatory-interview-topic">2.3　Mask and the NaN pitfall (💣 classic bug, mandatory interview topic)</h3>
+<h3 id="23-mask-and-the-nan-pitfall--classic-bug-mandatory-interview-topic">2.3 Mask and the NaN pitfall (💣 classic bug, mandatory interview topic)</h3>
 <p>Standard practice: fill positions to be masked with $-\infty$ in the scores; after softmax their probability is 0.</p>
 <p>But there's a pitfall: <strong>if every key in a row is masked</strong> (e.g., query 0 in cross-attn where context is all padding; causal + left padding; a query with no legal token after it), that row's scores are all $-\infty$, and softmax outputs:</p>
 <p>$$\text{softmax}([-\infty, -\infty, ..., -\infty]) = \text{NaN}$$</p>
@@ -437,7 +437,7 @@ weights = weights.masked_fill(all_masked, 0.0)</code></pre>
 <div class="callout callout-warn"><div class="callout-title">Mask semantics are inconsistent (proactively disambiguate)</div><p>this implementation / <code>F.scaled_dot_product_attention</code>: <strong>True = keep</strong></p></div>
 <p><code>nn.MultiheadAttention</code>'s <code>attn_mask</code> / <code>key_padding_mask</code>: <strong>True = mask out</strong> (opposite!)</p>
 <p>Before writing code in an interview, ask the interviewer for the convention, or proactively state your convention, otherwise it's easy to get this backward.</p>
-<h3 id="24-code-core-20-lines">2.4　Code (core 20 lines)</h3>
+<h3 id="24-code-core-20-lines">2.4 Code (core 20 lines)</h3>
 <pre><code class="language-python">def scaled_dot_product_attention(Q, K, V, mask=None, dropout_p=0.0, training=True):
     d_k = Q.size(-1)
     scores = Q @ K.transpose(-2, -1)                 # [..., L_q, L_k]
@@ -460,7 +460,7 @@ weights = weights.masked_fill(all_masked, 0.0)</code></pre>
 
     return weights @ V, weights                       # output, weights</code></pre>
 <h2 id="3-multi-head-attention">§3 Multi-Head Attention</h2>
-<h3 id="31-formula">3.1　Formula</h3>
+<h3 id="31-formula">3.1 Formula</h3>
 <p>$$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_H) W_o$$</p>
 <p>$$\text{head}_h = \text{Attention}(Q W_q^{(h)},\; K W_k^{(h)},\; V W_v^{(h)})$$</p>
 <p>Each head has $W_q^{(h)}, W_k^{(h)}, W_v^{(h)} \in \mathbb{R}^{D \times d_k}$ with $d_k = D/H$. <strong>In practice we concat the H per-head projection matrices into one $D \times D$ matrix</strong> and run all heads' projections in a single matmul (GPU-friendly):</p>
@@ -480,13 +480,13 @@ heads [B, H, L_q, d_k]
    │  transpose + reshape → [B, L_q, D]   (concat heads)
    ↓
 W_o ∈ R^{D×D}    →    Output [B, L_q, D]</code></pre>
-<h3 id="32-why-multi-head-would-a-single-head-work">3.2　Why multi-head (would a single head work?)</h3>
+<h3 id="32-why-multi-head-would-a-single-head-work">3.2 Why multi-head (would a single head work?)</h3>
 <ul><li><strong>Different subspaces</strong>: each head learns one relational pattern in its own $d_k$-dim subspace (syntax, coreference, long-distance dependency, local n-gram, ...)</li><li><strong>Expressiveness</strong>: a single head learns only one attention pattern; H heads give H different weighted-sum outputs <strong>in parallel</strong> at inference</li><li><strong>Parameter efficiency</strong>: $d_k = D/H$ rather than $D$, so parameter count doesn't grow linearly with H</li><li>Common interview question: are more heads always better? <strong>No.</strong> $d_k = D/H$ being too small (e.g., $d_k < 16$) limits each head's expressiveness; Mistral / LLaMA use head_dim ≈ 64-128 as the sweet spot</li></ul>
-<h3 id="33-parameter-count-and-flops">3.3　Parameter count and FLOPs</h3>
+<h3 id="33-parameter-count-and-flops">3.3 Parameter count and FLOPs</h3>
 <table><thead><tr><th>Component</th><th>Shape</th><th>Parameter count</th></tr></thead><tbody><tr><td>$W_q$</td><td>$D \times D$</td><td>$D^2$</td></tr><tr><td>$W_k$</td><td>$D \times D$</td><td>$D^2$</td></tr><tr><td>$W_v$</td><td>$D \times D$</td><td>$D^2$</td></tr><tr><td>$W_o$</td><td>$D \times D$</td><td>$D^2$</td></tr><tr><td><strong>Total</strong></td><td></td><td><strong>$4D^2$</strong> (independent of $H$)</td></tr></tbody></table>
 <p>FLOPs (single self-attention forward, $L_q = L_k = L$):</p>
 <ul><li>QKV projection: $3 \cdot 2 B L D^2 = 6 B L D^2$</li><li>$QK^\top$: $2 B H L^2 d_k = 2 B L^2 D$</li><li>Softmax weight × V: $2 B L^2 D$</li><li>Output projection $W_o$: $2 B L D^2$</li><li><strong>Total $\approx 8 B L D^2 + 4 B L^2 D$</strong> — the first term is linear in $L$, the second quadratic (long-sequence bottleneck)</li></ul>
-<h3 id="34-code-core-30-lines">3.4　Code (core 30 lines)</h3>
+<h3 id="34-code-core-30-lines">3.4 Code (core 30 lines)</h3>
 <pre><code class="language-python">class MultiHeadAttention(nn.Module):
     def __init__(self, d_model, num_heads, dropout=0.0, bias=False):
         super().__init__()
@@ -521,9 +521,9 @@ W_o ∈ R^{D×D}    →    Output [B, L_q, D]</code></pre>
         out, w = scaled_dot_product_attention(Q, K, V, mask=mask, dropout_p=self.dropout_p, training=self.training)
         return self.W_o(self._merge(out)), w</code></pre>
 <h2 id="4-self--cross--causal--padding">§4 Self / Cross / Causal / Padding</h2>
-<h3 id="41-self-vs-cross-attention-mandatory">4.1　Self vs Cross Attention (mandatory)</h3>
+<h3 id="41-self-vs-cross-attention-mandatory">4.1 Self vs Cross Attention (mandatory)</h3>
 <table><thead><tr><th></th><th>Self-Attention</th><th>Cross-Attention</th></tr></thead><tbody><tr><td><strong>Q source</strong></td><td>$X$</td><td>$X_\text{decoder}$ / latent / learnable queries</td></tr><tr><td><strong>K, V source</strong></td><td>$X$ (same)</td><td>$X_\text{encoder}$ / context / memory</td></tr><tr><td><strong>$L_q$ vs $L_k$</strong></td><td>equal</td><td>can differ</td></tr><tr><td><strong>Typical mask</strong></td><td>causal (decoder) or padding (encoder)</td><td>K/V-side padding mask (no causal)</td></tr><tr><td><strong>Purpose</strong></td><td>intra-position correlation</td><td>retrieve relevant info from external memory</td></tr><tr><td><strong>Examples</strong></td><td>every BERT layer; every GPT layer; ViT</td><td>Transformer Decoder's second sub-layer; DETR; Perceiver; Stable Diffusion (image Q × text K/V)</td></tr></tbody></table>
-<h3 id="42-causal-mask-decoder--gpt">4.2　Causal Mask (Decoder / GPT)</h3>
+<h3 id="42-causal-mask-decoder--gpt">4.2 Causal Mask (Decoder / GPT)</h3>
 <p>Lower-triangular matrix (including diagonal): row $i$ may attend to keys $j \le i$.</p>
 <pre><code class="language-python">def causal_mask(L, device=None):
     return torch.tril(torch.ones(L, L, dtype=torch.bool, device=device))
@@ -532,7 +532,7 @@ W_o ∈ R^{D×D}    →    Output [B, L_q, D]</code></pre>
 #  [T T F F]
 #  [T T T F]
 #  [T T T T]]</code></pre>
-<h3 id="43-padding-mask-variable-length-sequences">4.3　Padding Mask (variable-length sequences)</h3>
+<h3 id="43-padding-mask-variable-length-sequences">4.3 Padding Mask (variable-length sequences)</h3>
 <p>Each sample has a different valid length; padding tokens must not be attended:</p>
 <pre><code class="language-python">def padding_mask(lengths, max_len=None):
     if max_len is None: max_len = int(lengths.max())
@@ -548,7 +548,7 @@ out, _ = mha(x, x, x, mask=pmask)</code></pre>
 <p>Key points:</p>
 <ul><li>Self-attention's $L^2$ <strong>compute</strong> is acceptable (GPU parallel), but <strong>$L^2$ memory</strong> (score matrix) is the real bottleneck — this is the pain point Flash Attention attacks</li><li>At LLM inference, the prefill stage is $O(L^2)$; the decode stage with KV cache is $O(L)$ per step (see §6)</li><li>When $L \approx D$, attention and FFN take similar time; when $L \gg D$, attention dominates</li></ul>
 <h2 id="6-kv-cache--mqa--gqa">§6 KV Cache + MQA / GQA</h2>
-<h3 id="61-kv-cache-key-optimization-for-autoregressive-inference">6.1　KV Cache (key optimization for autoregressive inference)</h3>
+<h3 id="61-kv-cache-key-optimization-for-autoregressive-inference">6.1 KV Cache (key optimization for autoregressive inference)</h3>
 <p>Problem: when GPT generates autoregressively, every new token re-runs the entire prefix through the forward pass — across $t$ steps that's $O(t^2)$ redundant computation.</p>
 <p>Solution: cache each layer's $K^{(\ell)}, V^{(\ell)}$. When generating the $(t+1)$-th token:</p>
 <ul><li>Compute only the new token's $q_{t+1}, k_{t+1}, v_{t+1}$ (size $1 \times D$)</li><li>Append $k_{t+1}, v_{t+1}$ to the cache</li><li>The new $q$ attends over the full cache ($O(t)$, not $O(t^2)$)</li></ul>
@@ -556,7 +556,7 @@ out, _ = mha(x, x, x, mask=pmask)</code></pre>
 <p><strong>KV cache memory (per sample)</strong>:</p>
 <p>$$\text{KV cache} = L_\text{ctx} \cdot n_\text{layers} \cdot \underbrace{2}_{K, V} \cdot H_\text{kv} \cdot d_\text{head} \cdot \text{bytes\_per\_elem}$$</p>
 <p>Note: under MQA/GQA $H_\text{kv} \ll H$, shrinking the cache dramatically. For LLaMA-2-70B (GQA, $H_\text{kv}=8$), $L_\text{ctx}=4096$, 80 layers, fp16: about <strong>1.25 GB / sample</strong> — this is why LLaMA-2 uses GQA instead of MHA (vanilla MHA would reach 10 GB / sample).</p>
-<h3 id="62-mqa--gqa-attacking-kv-cache-memory">6.2　MQA / GQA (attacking KV-cache memory)</h3>
+<h3 id="62-mqa--gqa-attacking-kv-cache-memory">6.2 MQA / GQA (attacking KV-cache memory)</h3>
 <table><thead><tr><th>Variant</th><th>Q heads</th><th>K/V heads</th><th>KV cache reduction</th><th>Used in</th></tr></thead><tbody><tr><td><strong>MHA</strong> (vanilla)</td><td>$H$</td><td>$H$</td><td>1×</td><td>original Transformer</td></tr><tr><td><strong>MQA</strong> (Multi-Query)</td><td>$H$</td><td><strong>1</strong></td><td>$H \times$</td><td>PaLM, Falcon</td></tr><tr><td><strong>GQA</strong> (Grouped-Query)</td><td>$H$</td><td>$G$ ($1 < G < H$)</td><td>$H/G \times$</td><td>LLaMA-2/3, Mistral</td></tr></tbody></table>
 <p>Core idea: <strong>multiple Q heads share one set of K/V</strong>. MQA is extreme but slightly hurts quality; GQA is a compromise (e.g., H=32, G=8) that cuts memory/bandwidth by 4× with essentially no quality loss.</p>
 <div class="callout callout-bad"><div class="callout-title">Footgun</div><p>MQA/GQA reduce <strong>KV-cache memory + memory bandwidth</strong>, <strong>not</strong> Q-projection compute (Q head count is unchanged). Interviewers love to push back with "what exactly did it reduce?".</p></div>
@@ -569,11 +569,11 @@ out, _ = mha(x, x, x, mask=pmask)</code></pre>
 <div class="callout callout-info"><div class="callout-title">FlashAttention v1/v2/v3 key differences</div><p>v1 (2022): online softmax + block tiling + recompute. v2 (2023): swap the inner/outer loops (Q-outer, KV-inner) + better warp-level parallelism + fewer non-matmul FLOPs. v3 (2024): targets H100 Hopper with WGMMA / TMA / FP8 + asynchronous pipeline. Interviews usually focus on v1/v2 and online-softmax details.</p></div>
 <h2 id="8-position-encoding-rope--alibi--absolute">§8 Position Encoding (RoPE / ALiBi / Absolute)</h2>
 <table><thead><tr><th>Method</th><th>Principle</th><th>Extrapolation</th><th>Used in</th></tr></thead><tbody><tr><td><strong>Sinusoidal absolute</strong></td><td>Fixed sin/cos position vector added to the input embedding</td><td>Position encoding itself can be defined for any length, but the model may not generalize past trained lengths</td><td>Original Transformer (Vaswani 2017)</td></tr><tr><td><strong>Learned absolute</strong></td><td>Treat position as a token and learn an embedding table</td><td>Poor (the table is fixed-size, a hard limit)</td><td>BERT, GPT-2</td></tr><tr><td><strong>RoPE</strong> (Rotary)</td><td>Apply position-dependent rotation to $Q, K$: $q_m \to q_m e^{im\theta}$ (complex-number view) — <strong>the position-dependent term enters via relative shift $m-n$ in the inner product</strong> (content vectors still influence scores)</td><td>Medium (naturally captures relative position; out-of-length needs NTK-aware / YaRN)</td><td>LLaMA-1/2/3, Mistral, Qwen</td></tr><tr><td><strong>ALiBi</strong></td><td>Add a positional-distance bias to scores: $\text{score}_{ij} - m \cdot \lvert i-j \rvert$</td><td>Good (linear bias extrapolates naturally)</td><td>BLOOM, MPT</td></tr></tbody></table>
-<h3 id="81-attention-sink-advanced-topic">8.1　Attention Sink (advanced topic)</h3>
+<h3 id="81-attention-sink-advanced-topic">8.1 Attention Sink (advanced topic)</h3>
 <p>In trained LLMs, attention at decode time concentrates abnormally on the first 1-4 tokens (especially [BOS] / the first token), even when those tokens are content-irrelevant. This phenomenon is called <strong>attention sink</strong>. <strong>A common intuitive explanation</strong>: softmax forces weights to sum to 1, so when a query doesn't really want to attend to anything, it needs a "junk slot" to absorb probability mass; and because early tokens are visible to all subsequent tokens, training naturally produces a global sink. StreamingLLM (Xiao et al., ICLR 2024) exploits this for long-sequence inference (keep the attention sink + a sliding window).</p>
 <h2 id="9-attention-in-diffusion-mandatory-if-you-mention-generative-work">§9 Attention in Diffusion (mandatory if you mention generative work)</h2>
 <p>For candidates with a diffusion background, interviewers almost always ask about attention in generative models.</p>
-<h3 id="91-cross-attention-in-latent-diffusion-stable-diffusion">9.1　Cross-Attention in Latent Diffusion (Stable Diffusion)</h3>
+<h3 id="91-cross-attention-in-latent-diffusion-stable-diffusion">9.1 Cross-Attention in Latent Diffusion (Stable Diffusion)</h3>
 <pre><code>
 Image latent (z_t)  [B, C, H, W]
    │
@@ -588,10 +588,10 @@ Cross-Attention:
 FFN → next layer</code></pre>
 <p>Key points:</p>
 <ul><li>Text-to-image conditioning is realized via cross-attention: image tokens are queries, text embeddings are keys/values</li><li>Classifier-Free Guidance (CFG): two forwards (with text / without text), then take the difference. For $\epsilon$-pred: $\epsilon_\text{CFG} = \epsilon_\text{uncond} + s (\epsilon_\text{cond} - \epsilon_\text{uncond})$; for v-pred / x0-pred swap in the corresponding prediction — the linear guidance form is analogous</li><li>SD / SDXL U-Nets alternate self-attn and cross-attn inside Transformer blocks at multiple spatial resolutions</li><li>DiT (Diffusion Transformer) replaces the U-Net with a pure Transformer; conditioning enters via AdaLN / cross-attn / token-concat</li></ul>
-<h3 id="92-attention-in-video-diffusion">9.2　Attention in video diffusion</h3>
+<h3 id="92-attention-in-video-diffusion">9.2 Attention in video diffusion</h3>
 <ul><li><strong>Spatial attention</strong>: within each frame (between image patches)</li><li><strong>Temporal attention</strong>: across frames (between the same position at different time steps)</li><li><strong>Spatiotemporal / full attention</strong>: all frames × all positions — most expensive, infeasible for long video</li><li>Long-video attention is an open problem ($L \sim 10^4$-$10^5$ tokens); common routes: factorization (spatial + temporal alternated), sparse window, hierarchical pooling, chunked attention</li></ul>
 <h2 id="10-25-frequently-asked-interview-questions">§10 25 Frequently-Asked Interview Questions</h2>
-<p>Compiled from the perspective of a top-lab interviewer by codex (gpt-5.5 xhigh), in 3 difficulty tiers. Click each question to see the key answer points + common pitfalls.</p>
+<p>Compiled from the perspective of a top-lab interviewer by an independent Codex reviewer, in 3 difficulty tiers. Click each question to see the key answer points + common pitfalls.</p>
 <h3 id="l1-must-know-any-ml-engineering-role-will-ask">L1 must-know (any ML engineering role will ask)</h3>
 <details>
 

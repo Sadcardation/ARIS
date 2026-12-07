@@ -13,12 +13,10 @@ SKILLS_ROOT = REPO_ROOT / "skills"
 CODEX_ROOT = SKILLS_ROOT / "skills-codex"
 CATALOG = REPO_ROOT / "docs" / "SKILLS_CATALOG.md"
 README = REPO_ROOT / "README.md"
-README_CN = REPO_ROOT / "README_CN.md"
 AGENT_GUIDE = REPO_ROOT / "AGENT_GUIDE.md"
 ARIS_INTRO = REPO_ROOT / "docs" / "ARIS_INTRO.md"
 ARIS_INTRO_HTML = REPO_ROOT / "docs" / "ARIS_INTRO.html"
 CODEX_README = CODEX_ROOT / "README.md"
-CODEX_README_CN = CODEX_ROOT / "README_CN.md"
 BOM = b"\xef\xbb\xbf"
 
 FORBIDDEN_CODEX_REVIEWER_STRINGS = (
@@ -28,10 +26,9 @@ FORBIDDEN_CODEX_REVIEWER_STRINGS = (
     "threadId",
 )
 
-# Phase A (issue #240): cross-language anchor IDs that MUST exist as
-# explicit `<a id="..."></a>` in both README.md and README_CN.md so that
-# cross-language hyperlinks resolve identically. Adding a new numbered
-# section means adding it to both READMEs AND extending this list.
+# Explicit `<a id="..."></a>` anchor IDs that MUST exist in README.md so that
+# hyperlinks resolve stably across edits. Adding a new numbered section means
+# extending this list.
 REQUIRED_README_ANCHORS = (
     "contents",
     "more-than-just-a-prompt",
@@ -160,29 +157,22 @@ def check_inventory() -> list[str]:
 
     catalog_text = read(CATALOG)
     readme = read(README)
-    readme_cn = read(README_CN)
     agent_guide = read(AGENT_GUIDE)
     aris_intro = read(ARIS_INTRO)
     aris_intro_html = read(ARIS_INTRO_HTML)
     codex_readme = read(CODEX_README)
-    codex_readme_cn = read(CODEX_README_CN)
 
     expected_count = len(main)
     count_checks = [
         (CATALOG, catalog_text, r"\*\*(?P<count>\d+) skills\*\*"),
         (README, readme, r"📊\s+\*\*(?P<count>\d+) composable skills\*\*"),
         (README, readme, r"ARIS ships \*\*(?P<count>\d+)\+ skills\*\*"),
-        (README_CN, readme_cn, r"📊\s+\*\*(?P<count>\d+) 个可组合 skill\*\*"),
-        (README_CN, readme_cn, r"ARIS 现有 \*\*(?P<count>\d+)\+ 个 skill\*\*"),
         (AGENT_GUIDE, agent_guide, r"Full catalog.*?\*\*(?P<count>\d+) skills\*\*"),
         (ARIS_INTRO, aris_intro, r"collection of \*\*(?P<count>\d+) composable Claude Code skills\*\*"),
         (ARIS_INTRO, aris_intro, r"## The (?P<count>\d+) Skills"),
-        (ARIS_INTRO, aris_intro, r"一组 (?P<count>\d+) 个可组合的 Claude Code skills"),
         (ARIS_INTRO_HTML, aris_intro_html, r"collection of <strong>(?P<count>\d+) composable Claude Code skills</strong>"),
         (ARIS_INTRO_HTML, aris_intro_html, r'id="the-(?P<count>\d+)-skills"'),
-        (ARIS_INTRO_HTML, aris_intro_html, r"一组 (?P<count>\d+) 个可组合的 Claude Code skills"),
         (CODEX_README, codex_readme, r"all `(?P<count>\d+)` mainline skills"),
-        (CODEX_README_CN, codex_readme_cn, r"`(?P<count>\d+)`[^\n]*skill"),
     ]
     for path, text, pattern in count_checks:
         require_count(path, text, pattern, expected_count, failures)
@@ -195,19 +185,14 @@ def check_inventory() -> list[str]:
             if forbidden in text:
                 failures.append(f"{skill_file.relative_to(REPO_ROOT)} contains forbidden reviewer string: {forbidden}")
 
-    # README parity (EN ↔ CN) — Phase A invariant from #240
+    # README anchor & section invariants
     en_anchors = readme_anchors(readme)
-    cn_anchors = readme_anchors(readme_cn)
     for required in REQUIRED_README_ANCHORS:
         if required not in en_anchors:
             failures.append(f"README.md missing required anchor: <a id=\"{required}\"></a>")
-        if required not in cn_anchors:
-            failures.append(f"README_CN.md missing required anchor: <a id=\"{required}\"></a>")
 
     en_h2 = numbered_h2_count(readme)
-    cn_h2 = numbered_h2_count(readme_cn)
     require(en_h2 == 16, f"README.md has {en_h2} numbered H2 sections; expected 16 (Phase A)", failures)
-    require(cn_h2 == 16, f"README_CN.md has {cn_h2} numbered H2 sections; expected 16 (Phase A)", failures)
 
     # Agent-grant hygiene (WB2): `Agent` in allowed-tools is the Tier-2
     # fan-out capability gate. Per shared-references/fan-out-pattern.md it is

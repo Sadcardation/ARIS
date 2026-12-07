@@ -1,6 +1,6 @@
 ---
 name: embodiment-description
-description: "Write detailed embodiment descriptions for patent specifications. Use when user says \"撰写实施例\", \"write embodiment\", \"实施例描述\", \"detailed description\", or wants to describe how to practice an invention."
+description: "Write detailed embodiment descriptions for patent specifications. Use when user says \"write embodiment\", \"detailed description\", or wants to describe how to practice an invention."
 argument-hint: "[claims-path-or-embodiment-details]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob
 ---
@@ -118,8 +118,8 @@ Each embodiment section should be self-contained but cross-reference other embod
 - Multiple embodiments strengthen the specification against enablement challenges.
 - Describe the invention, do NOT evaluate it empirically ("The embodiment achieves 95% accuracy" is wrong; "The processor classifies the input data" is correct).
 - **CRITICAL — NO experimental data, test results, accuracy percentages, detection rates, precision values, or comparative performance data.** These belong in papers, not patents. The embodiment teaches HOW to make and use, not HOW WELL it performs.
-- WRONG: "传感器对直径超过150μm的金属颗粒实现了100%的检测精度，即使在检测限处仍保持94%的高精度。"
-- RIGHT: "当不锈钢颗粒通过间隙传感区域时，谐振频率下降。颗粒直径越大，频率偏移幅度越大。"
+- WRONG: "The sensor achieved 100% detection accuracy on metal particles above 150 um and maintained 94% accuracy at the detection limit."
+- RIGHT: "When a stainless-steel particle passes through the gap sensing region, the resonant frequency shifts downward, with larger particle diameters producing larger frequency shifts."
 - Do NOT include tables of experimental results, graphs of measurement data, or comparisons with prior art performance.
 - **CRITICAL — An embodiment is NOT an experiment.** Do NOT describe "repeated experiments", "accuracy evaluation", "precision testing", "calibration experiments", or "comparison with reference methods". An embodiment describes ONE way to make and use the invention — it is a recipe, not a test report.
 - Do NOT copy experimental sections from source papers verbatim. Transform the experimental setup into a manufacturing/operation description.

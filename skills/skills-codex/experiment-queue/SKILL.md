@@ -1,6 +1,6 @@
 ---
 name: experiment-queue
-description: SSH job queue for multi-seed/multi-config ML experiments with OOM-aware retry, stale-screen cleanup, and wave-transition race prevention. Use when user says "batch experiments", "队列实验", "run grid", "multi-seed sweep", "auto-chain experiments", or when /run-experiment is insufficient for 10+ jobs that need orchestration.
+description: SSH job queue for multi-seed/multi-config ML experiments with OOM-aware retry, stale-screen cleanup, and wave-transition race prevention. Use when user says "batch experiments", "run grid", "multi-seed sweep", "auto-chain experiments", or when /run-experiment is insufficient for 10+ jobs that need orchestration.
 argument-hint: "[manifest-or-grid-spec]"
 allowed-tools: Bash(*), Read, Grep, Glob, Edit, Write, Skill(run-experiment), Skill(monitor-experiment)
 ---
@@ -369,7 +369,7 @@ If scheduler crashes / is killed:
 
 ## Example Session
 
-User: "跑 T5+T6 全部实验：T5 = N∈{80,192} × n 4 values × seed {200,201}, T6 = N∈{384,512} × n 4 values × seed {42,200,201}; T6 需要先 train teacher"
+User: "Run all T5+T6 experiments: T5 = N in {80,192} x 4 values of n x seeds {200,201}, T6 = N in {384,512} x 4 values of n x seeds {42,200,201}; T6 needs teacher training first"
 
 Claude invokes `/experiment-queue`:
 1. Parses description into 2-phase manifest
@@ -390,7 +390,7 @@ Then user can check anytime or wait for summary report.
 
 ## Rationale / Source
 
-Identified via 2026-04-16 post-mortem analysis (Codex GPT-5.5 xhigh) of a 1.5-day
+Identified via 2026-04-16 post-mortem analysis (external Codex reviewer) of a 1.5-day
 multi-seed paper experiment session:
 
 - Wall-clock sink: stale screens, OOM, wave transitions, manual parser

@@ -182,7 +182,7 @@ An overnight `research-pipeline` heartbeat may wake on a cadence,
 detect that a phase has **stalled** (no progress since last tick,
 process died, waiting on a freed resource), and **nudge** it forward —
 unblock a stuck step, restart a dropped job, prod a phase to continue
-("搞快点"). That is fire-control: it changes *when/whether work
+("speed up"). That is fire-control: it changes *when/whether work
 resumes*, not *whether work is good*.
 
 The heartbeat must **NEVER** become a quality gate. It may not decide

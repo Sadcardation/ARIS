@@ -1,4 +1,4 @@
-"""验证 Grok 桥接的真实 stdio 接线、会话固定设置和失败语义。"""
+"""Verify real stdio wiring, session pinning, and failure semantics of the Grok bridge."""
 
 import json
 import os
@@ -226,7 +226,7 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(self.log.exists())
 
     def test_long_prompt_file_and_no_unrequested_tool_access(self):
-        prompt = "数据\n" * 40000
+        prompt = "data-\u03b1\n" * 40000
         r = self.client.call(1, "grok", {"prompt": prompt, "tools": ""})["result"]
         self.assertNotIn("isError", r)
         call = self.calls()[0]

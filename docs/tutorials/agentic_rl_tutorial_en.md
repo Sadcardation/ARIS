@@ -22,7 +22,7 @@
 
 ## §1 Intuition: from RLHF to Agentic RL
 
-### 1.1　Upgrading an LLM from "policy that writes" to "agent that acts"
+### 1.1 Upgrading an LLM from "policy that writes" to "agent that acts"
 
 RLHF trains an LLM into a policy that "writes per human preference"; but an RLHF policy is still fragile on tool calling / multi-turn interaction / long-horizon tasks:
 
@@ -32,7 +32,7 @@ RLHF trains an LLM into a policy that "writes per human preference"; but an RLHF
 
 The essence of Agentic RL is to hang the RL signal on **objective trajectory-terminal outcomes** (test pass, math correct, web task completed) rather than the RM's subjective preference. This step upgrades alignment-style RL into **decision-making RL**.
 
-### 1.2　Mental model: MDP / POMDP formulation
+### 1.2 Mental model: MDP / POMDP formulation
 
 | Element | RLHF (single-turn) | Agentic RL |
 |---|---|---|
@@ -65,7 +65,7 @@ The essence of Agentic RL is to hang the RL signal on **objective trajectory-ter
                      └─→ back to π_θ
 ```
 
-### 1.3　Agentic RL relative to three RL neighbors
+### 1.3 Agentic RL relative to three RL neighbors
 
 | Neighbor | Common ground | Differences |
 |---|---|---|
@@ -83,7 +83,7 @@ These three sentences anchor the interviewer's expectations within 30 seconds.
 
 ## §2 Key modifications PPO / GRPO need for agents
 
-### 2.1　Token mask: loss only on agent tokens
+### 2.1 Token mask: loss only on agent tokens
 
 **This is the first iron law of Agentic RL**. Tokens in an agent trajectory split into two classes:
 
@@ -100,7 +100,7 @@ The implementation is an **action_mask: [B, L]** tensor: 1 marks agent-generated
 
 > ⚠️ **Common bug** — early open-source implementations (including the early TRL agent example) missed the observation mask, causing training metrics to look like they were improving while task success dropped — a classic reward hack on tool output. OpenRLHF / verl / TRL 2024 versions have all fixed this; if you write your own trainer you must add it explicitly.
 
-### 2.2　Trajectory-level GAE for agents
+### 2.2 Trajectory-level GAE for agents
 
 Agent trajectories are long (50-200 steps) and rewards are extremely sparse (only at the terminal). Let:
 
@@ -122,7 +122,7 @@ $$A_t^{\text{GAE}(\gamma, \lambda)} = \sum_{l=0}^{\infty} (\gamma\lambda)^l \del
 
 **How GAE degenerates in LLM agents**: under sparse terminal reward, $\lambda = 1$ + $\gamma = 1$ is equivalent to sequence-level MC return minus baseline. This is exactly the implicit explanation of GRPO directly using trace-level reward.
 
-### 2.3　PPO loss adapted to agents
+### 2.3 PPO loss adapted to agents
 
 Masked PPO-Clip (outer expectation over the whole trajectory, inner sum over tokens):
 
@@ -136,7 +136,7 @@ $$\tilde{r}_t = m_t \cdot \big(\text{rule}\_\text{reward}_t - \beta \log \tfrac{
 
 Note: KL is computed only on agent tokens; the $\pi$ on observation tokens is meaningless (those are emitted by the environment, not sampled by the model).
 
-### 2.4　GRPO for agents: trace-level group-relative advantage
+### 2.4 GRPO for agents: trace-level group-relative advantage
 
 GRPO fits agents better because:
 
@@ -171,7 +171,7 @@ KL typically uses the K3 estimator (Schulman 2020 blog): $\text{KL}_{i,t} = \exp
 
 Reward is the lifeline of Agentic RL. **If the reward is wrong, no model size or new algorithm will save you**; if the reward is right, plain GRPO can hit SOTA.
 
-### 3.1　Outcome reward vs process reward
+### 3.1 Outcome reward vs process reward
 
 | Dimension | **Outcome reward** | **Process reward** |
 |---|---|---|
@@ -184,7 +184,7 @@ Reward is the lifeline of Agentic RL. **If the reward is wrong, no model size or
 
 **Interview take**: reasoning RL (R1) chose outcome reward because math/code can be programmatically verified; mainstream agent RL also chose outcome reward because agent task ground truth is clearer (task completed yes/no). **Process reward is mainly used for reasoning-heavy tasks** (PRM on math steps); it is rare in tool-use agents.
 
-### 3.2　Verifier-based reward (rule-based)
+### 3.2 Verifier-based reward (rule-based)
 
 This is the cleanest reward form for Agentic RL: write the reward as an **executable verifier function**.
 
@@ -227,7 +227,7 @@ def verifier_reward(trajectory) -> float:
 
 **Core limitation**: usable only on "verifiable tasks" — math, code, formal verification, grader-able web/GUI tasks. Open-ended tasks (writing, dialogue) still need an RM.
 
-### 3.3　Format reward / shaping reward
+### 3.3 Format reward / shaping reward
 
 With outcome reward alone, agents often learn "format-broken but happens to be correct" trajectories — e.g. skipping the `<think>` block and going straight to `Action: answer(42)`. A **format reward** adds a lightweight format constraint signal:
 
@@ -263,7 +263,7 @@ $$r_\text{total} = \alpha \cdot r_\text{outcome} + \beta \cdot r_\text{format} +
 
 R1 / R1-Zero use a simple `accuracy_reward + format_reward` sum; ToolRL / RAGEN etc. add tool-call efficiency shaping.
 
-### 3.4　Length penalty (prevent the agent from dragging too long)
+### 3.4 Length penalty (prevent the agent from dragging too long)
 
 An emergent failure mode of agent RL: **the model learns that "dragging out the trajectory raises the probability of a correct answer"** — for a 5-step task the agent goes 50 steps. This is a form of reward hacking.
 
@@ -277,7 +277,7 @@ $$r_\text{adjusted} = r_\text{outcome} \cdot \sigma\!\big(-(T - T_\text{target})
 
 DAPO reports "overlong shaping" — exponential reward decay after exceeding the length budget, preventing the agent from extending to the context limit.
 
-### 3.5　Tool-call shaping reward
+### 3.5 Tool-call shaping reward
 
 Reward "calling the right tool", penalize "calling the wrong tool / repeated calls":
 
@@ -302,7 +302,7 @@ def tool_shaping(trajectory) -> float:
 
 > ⚠️ **Risks of shaping reward** — if shaping is given improperly, the agent will over-fit the shaping signal and ignore the outcome. **Mainstream practice**: shaping reward weight ≪ outcome reward weight (typically 0.1 : 1), and shaping must be capped (cannot accumulate without bound).
 
-### 3.6　RLAIF for agents: LLM as reward
+### 3.6 RLAIF for agents: LLM as reward
 
 When an external verifier is hard to write (open-ended tasks), use a strong LLM as judge:
 
@@ -331,7 +331,7 @@ Mainstream mitigations: (a) **judge ensemble** (3-5 different models judge, majo
 
 ## §4 Long-horizon credit assignment
 
-### 4.1　Sparse reward is the core pain of agent RL
+### 4.1 Sparse reward is the core pain of agent RL
 
 Classical game RL (Atari, Mujoco) has dense reward; an LLM agent on a long trajectory **gets reward 0 almost everywhere and a signal only at the terminal**. This causes:
 
@@ -339,7 +339,7 @@ Classical game RL (Atari, Mujoco) has dense reward; an LLM agent on a long traje
 - Per-token policy gradient has huge variance
 - The causal chain from early steps to reward is diluted — did "step 3 picking search tool" cause "step 50 being correct"?
 
-### 4.2　Degeneration of discount + GAE on agents
+### 4.2 Degeneration of discount + GAE on agents
 
 Recall GAE:
 
@@ -353,7 +353,7 @@ That is, **advantage ≈ discounted return - baseline**. If $V_\phi$ is inaccura
 
 **Practical take**: on agent RL, GAE is less stable than group-relative advantage (GRPO); this is one of the fundamental reasons why GRPO is more sample efficient than PPO on agents.
 
-### 4.3　Hindsight relabeling for agents
+### 4.3 Hindsight relabeling for agents
 
 Hindsight Experience Replay (Andrychowicz et al. 2017 NeurIPS) originated in robot manipulation: failed trajectories aren't thrown away; instead the **state actually reached is treated as the goal** and reward is relabeled.
 
@@ -377,7 +377,7 @@ def hindsight_relabel(trajectory):
 
 > 💡 **Difficulty of agentic hindsight** — requires that "any terminal state can be described as a reasonable task". Easy for open web environments (shopping, navigation); hard for math/code tasks (a wrong answer can't be rewritten as "the correct answer to another problem").
 
-### 4.4　Subgoal decomposition + process reward
+### 4.4 Subgoal decomposition + process reward
 
 Slicing a long trajectory into subgoals is another credit-assignment route:
 
@@ -393,7 +393,7 @@ Implementations:
 
 > ⚠️ **Cost of subgoal RL** — wrong subgoal boundaries make the agent learn "deliberately trigger subgoal reward without actually completing the task". This is the general problem of process reward.
 
-### 4.5　Per-step KL penalty to prevent policy collapse
+### 4.5 Per-step KL penalty to prevent policy collapse
 
 Over long agent trajectories the policy easily "all-ins" (generates high-confidence tokens at every step), causing entropy collapse:
 
@@ -405,7 +405,7 @@ R1-Zero uses $\beta = 0.001$; agent tasks commonly use $\beta \in [0.001, 0.05]$
 
 ## §5 Self-rewarding & exploration in agent RL
 
-### 5.1　Self-Rewarding LM (Yuan et al. 2024 Meta arXiv 2401.10020)
+### 5.1 Self-Rewarding LM (Yuan et al. 2024 Meta arXiv 2401.10020)
 
 Core idea: have the policy serve as judge, iterative DPO:
 
@@ -420,7 +420,7 @@ Core idea: have the policy serve as judge, iterative DPO:
 
 Effect: on AlpacaEval, iterative self-scoring continuously improves.
 
-### 5.2　Risks of self-rewarding on agents
+### 5.2 Risks of self-rewarding on agents
 
 Biggest difference between agent task and alignment task: alignment has an "objective preference distribution" (humans find it helpful, polite) suitable for LLM judging; **agent tasks have objective ground truth (test pass / task success)** — self-rewarding then:
 
@@ -430,7 +430,7 @@ Biggest difference between agent task and alignment task: alignment has an "obje
 
 **Mainstream practice**: agent RL **prefers rule-based ground truth**, with self-rewarding only as an auxiliary signal (e.g. open-ended task fallback).
 
-### 5.3　Exploration in agent RL
+### 5.3 Exploration in agent RL
 
 Agent action space includes:
 
@@ -450,7 +450,7 @@ Classical practices:
 
 The key insight of **RAGEN / StarPO** (Wang et al. 2025 arXiv 2504.20073): in multi-turn agent RL **rollout diversity is the "firebreak" for collapse** — single-trajectory training causes the policy to degenerate into deterministic mode.
 
-### 5.4　Curriculum & difficulty scheduling
+### 5.4 Curriculum & difficulty scheduling
 
 Sort agent tasks from easy to hard, schedule based on the model's current ability:
 
@@ -463,13 +463,13 @@ Sort agent tasks from easy to hard, schedule based on the model's current abilit
 
 Sorted by "time + data/task type", each with one sentence + key formula.
 
-### 6.1　VPT (Baker et al. 2022 NeurIPS OpenAI, arXiv 2206.11795)
+### 6.1 VPT (Baker et al. 2022 NeurIPS OpenAI, arXiv 2206.11795)
 
 **Setting**: Minecraft; first pretrain an inverse dynamics model (IDM) on 70k hours of YouTube videos, then have the IDM auto-label action → behavior clone → RL fine-tune.
 
 **Key**: the first large-scale "video → action label → policy → RL" pipeline. The early blueprint for agent RL, proving **scaling RL with imitation pretrain** is feasible.
 
-### 6.2　AgentTuning (Zeng et al. 2023 THU arXiv 2310.12823)
+### 6.2 AgentTuning (Zeng et al. 2023 THU arXiv 2310.12823)
 
 **Setting**: construct the AgentInstruct dataset (demonstrations from 6 agent tasks), multi-task SFT.
 
@@ -477,13 +477,13 @@ Sorted by "time + data/task type", each with one sentence + key formula.
 
 > 💡 **Position of AgentTuning** — in the Agentic RL pipeline, AgentTuning-style SFT is a necessary warm-start before RL. Doing RL on an agent from scratch is extremely hard because the base model does not know how to emit legal tool-call schemas.
 
-### 6.3　Agent-FLAN (Chen et al. 2024 ACL Findings, arXiv 2403.12881)
+### 6.3 Agent-FLAN (Chen et al. 2024 ACL Findings, arXiv 2403.12881)
 
 **Setting**: Agent SFT data split into three classes — multi-turn dialogue / formatted tool calls / negative examples (refusal / failure cases).
 
 **Key**: **negative examples significantly reduce hallucinated tool calls** — SFT doesn't just see "how to do it right", it also sees "why this is wrong". An important milestone for agent SFT engineering.
 
-### 6.4　ReFT (Trung et al. 2024 ACL arXiv 2401.08967)
+### 6.4 ReFT (Trung et al. 2024 ACL arXiv 2401.08967)
 
 **Setting**: math reasoning agent; SFT warm-start, then PPO with rule-based outcome reward (answer correctness).
 
@@ -493,7 +493,7 @@ $$r(\tau) = \mathbb{1}[\text{answer}(\tau) = y^*] - \beta \cdot \text{KL}(\pi_\t
 
 **Result**: GSM8K +9pp over SFT, MathQA +7pp. Proves PPO + outcome reward is stable and feasible on reasoning agents — the predecessor experiment for R1.
 
-### 6.5　DeepSeek-R1 (DeepSeek-AI 2025 arXiv 2501.12948) extension on agents
+### 6.5 DeepSeek-R1 (DeepSeek-AI 2025 arXiv 2501.12948) extension on agents
 
 R1 itself isn't an agent paper, but R1's GRPO + rule-based reward + format reward methodology was directly inherited by ToolRL / ReSearch / RAGEN. **R1 = the algorithmic baseline template of Agentic RL**.
 
@@ -505,7 +505,7 @@ Review of GRPO on agents:
 - Per-step KL with K3 estimator
 - Agent token mask
 
-### 6.6　ToolRL (Qian et al. 2025 arXiv 2504.13958)
+### 6.6 ToolRL (Qian et al. 2025 arXiv 2504.13958)
 
 **Setting**: GRPO on a tool-augmented LLM with reward = correctness + format + tool-use efficiency.
 
@@ -517,13 +517,13 @@ where $r_\text{tool-eff}$ penalizes redundant/invalid tool calls.
 
 **Result**: 7B model approaches GPT-4 on BFCL (Berkeley Function Calling Leaderboard). Open-source validation of GRPO + tool shaping stability.
 
-### 6.7　ReSearch (Chen et al. 2025 arXiv 2503.19470)
+### 6.7 ReSearch (Chen et al. 2025 arXiv 2503.19470)
 
 **Setting**: search-augmented agent treating search as a first-class action; reward = answer correctness only (rule-based).
 
 **Key idea**: multi-hop search can be learned without process reward; **outcome-only + GRPO is enough** — provided the base model, after SFT warm-start, can already emit legal search queries.
 
-### 6.8　RAGEN / StarPO (Wang et al. 2025 arXiv 2504.20073)
+### 6.8 RAGEN / StarPO (Wang et al. 2025 arXiv 2504.20073)
 
 **Paper**: "Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning".
 
@@ -535,7 +535,7 @@ where $r_\text{tool-eff}$ penalizes redundant/invalid tool calls.
 2. **Rollout diversity = collapse firebreak**: empirically, group size $G = 16$ is significantly more stable than $G = 4$
 3. **Trajectory length signal**: when failed-trajectory length is large, reward shaping should add a length penalty
 
-### 6.9　WebRL (Qi et al. 2024 ICLR-25 arXiv 2411.02337)
+### 6.9 WebRL (Qi et al. 2024 ICLR-25 arXiv 2411.02337)
 
 **Setting**: web agent (WebArena), self-evolving curriculum + ORM + retrospective rollout.
 
@@ -547,31 +547,31 @@ where $r_\text{tool-eff}$ penalizes redundant/invalid tool calls.
 
 **Result**: Llama-3.1-8B reaches 43% on WebArena (vs GPT-4 14.4%), proving that small model + good RL pipeline > large model + zero-shot.
 
-### 6.10　AgentQ (Putta et al. 2024 arXiv 2408.07199)
+### 6.10 AgentQ (Putta et al. 2024 arXiv 2408.07199)
 
 **Setting**: web agent, MCTS + AI critique + offline DPO.
 
 **Key idea**: MCTS searches for "reward-balanced" preference pairs (high-score trajectory vs low-score trajectory) and DPO offline-trains them. No online RL infra needed; practical for compute-limited scenarios.
 
-### 6.11　WebGUM (Furuta et al. 2024 ICLR arXiv 2305.11854)
+### 6.11 WebGUM (Furuta et al. 2024 ICLR arXiv 2305.11854)
 
 **Setting**: HTML + screenshot multimodal web agent, offline SFT from demonstrations (**not RL fine-tune** — the paper is the imitation/supervised paradigm).
 
 **Key**: feeds DOM + screenshot together into the model, improving grounding accuracy over pure text. It's the dataset + base stage for Computer-Use / web agent RL (e.g. WebRL, AgentQ). Subsequent web agent RL often does RL fine-tune on top of WebGUM-class bases.
 
-### 6.12　CodeRL (Le et al. 2022 NeurIPS arXiv 2207.01780)
+### 6.12 CodeRL (Le et al. 2022 NeurIPS arXiv 2207.01780)
 
 **Setting**: code generation + actor-critic, reward = unit-test pass.
 
 **Key formula**: classical actor-critic with the critic as a token-level baseline; the PG signal comes from final test-pass.
 
-### 6.13　PPOCoder (Shojaee et al. 2023 arXiv 2301.13816)
+### 6.13 PPOCoder (Shojaee et al. 2023 arXiv 2301.13816)
 
 **Setting**: code generation + PPO with composite reward = compilable + functional correctness.
 
 **Key**: early attempt at PPO for code-gen. Proves multi-component reward is more stable than single test-pass training.
 
-### 6.14　SWE-RL (Wei et al. 2025 Meta FAIR arXiv 2502.18449)
+### 6.14 SWE-RL (Wei et al. 2025 Meta FAIR arXiv 2502.18449)
 
 **Setting**: SWE-bench / GitHub PR data, rule-based reward = patch similarity + test-pass, GRPO.
 
@@ -583,13 +583,13 @@ where $r_\text{tool-eff}$ penalizes redundant/invalid tool calls.
 
 **Result**: Llama-3.3-70B + SWE-RL reaches 41% on SWE-bench Verified (no scaffold), proving **rule-based RL on real PR data can let the model learn emergent reasoning behavior** — e.g. file-level retrieval planning, root-cause analysis, test self-validation.
 
-### 6.15　OpenVLA (Kim et al. 2024 arXiv 2406.09246)
+### 6.15 OpenVLA (Kim et al. 2024 arXiv 2406.09246)
 
 **Setting**: a 7B vision-language-action model for robot manipulation, fine-tuned on 970K real robot demonstrations (open-source base + LoRA fine-tuning recipe); the paper focuses on imitation learning + parameter-efficient adaptation, **not task-specific RL fine-tune**.
 
 **Key**: a robot agent rather than an LLM agent; often used to compare "LLM agent vs robot agent". Subsequent work (OpenVLA-OFT, π-RL family, etc.) does RL on top of the OpenVLA base, but the OpenVLA paper itself does not.
 
-### 6.16　Anthropic Computer-Use (public knowledge — training details undisclosed)
+### 6.16 Anthropic Computer-Use (public knowledge — training details undisclosed)
 
 Anthropic Claude 3.5 Sonnet (new) supports Computer-Use since 2024-10-22; 3.7 / 4.0 / 4.5 / Opus 4.x continue to iterate.
 
@@ -605,7 +605,7 @@ Community **speculation** (**speculative only, not official**): possibly GRPO/PP
 
 The most easily mis-implemented pieces when writing Agentic RL. Each block is independently readable.
 
-### 7.1　Agent rollout (state, action, reward collection)
+### 7.1 Agent rollout (state, action, reward collection)
 
 ```python
 import torch
@@ -669,7 +669,7 @@ def rollout(policy, env, prompt, max_steps=20, max_tokens_per_step=512):
     return trajectory, final_reward
 ```
 
-### 7.2　Trajectory-level GAE advantage
+### 7.2 Trajectory-level GAE advantage
 
 ```python
 import torch
@@ -694,7 +694,7 @@ def trajectory_gae(rewards, values, dones, gamma=0.99, lam=0.95):
     return advantages, returns
 ```
 
-### 7.3　PPO loss adapted to agents (with action_mask)
+### 7.3 PPO loss adapted to agents (with action_mask)
 
 **This is the most important piece of Agentic RL code**. Difference from RLHF PPO: observation tokens must be explicitly masked out.
 
@@ -761,7 +761,7 @@ def ppo_agent_step(policy, value, batch, eps_clip=0.2, c_v=0.5, c_e=0.01):
 - **Separator tokens** (e.g. `<action>`, `</thought>`) count as agent tokens; mask = 1
 - Multi-turn batches have **different mask patterns for different trajectories**; must be computed per-sample
 
-### 7.4　GRPO group-relative reward on agent trajectories
+### 7.4 GRPO group-relative reward on agent trajectories
 
 ```python
 import torch
@@ -829,7 +829,7 @@ def grpo_agent_loss(policy, ref_policy, batch, eps_clip=0.2, beta=0.04):
     }
 ```
 
-### 7.5　Outcome + step reward combination
+### 7.5 Outcome + step reward combination
 
 ```python
 def composite_reward(trajectory, weights=None):
@@ -852,7 +852,7 @@ def composite_reward(trajectory, weights=None):
 
 > 💡 **Process-then-outcome composite form** — if you have a PRM, you can let the PRM provide step-level shaping first, but **at least 50% of the final trajectory reward should come from outcome**, otherwise the agent will exploit a local optimum that only cares about PRM scores.
 
-### 7.6　Verifier-based reward (code test / math match)
+### 7.6 Verifier-based reward (code test / math match)
 
 ```python
 import re
@@ -903,7 +903,7 @@ def verifier_reward(trajectory, task_type, ground_truth):
 
 ## §8 Frontier (key 2024-2026 trends)
 
-### 8.1　Critic-free RL is the new default
+### 8.1 Critic-free RL is the new default
 
 After DeepSeek-R1 (Jan 2025), **critic-free RL (the GRPO family) became the open-source agent RL mainstream**. Reasons:
 
@@ -913,7 +913,7 @@ After DeepSeek-R1 (Jan 2025), **critic-free RL (the GRPO family) became the open
 
 verl (ByteDance 2024+), OpenRLHF, TRL have all made GRPO / RLOO / ReMax first-class trainers.
 
-### 8.2　The victory of rule-based reward on agents
+### 8.2 The victory of rule-based reward on agents
 
 What WebRL / ReSearch / SWE-RL / RAGEN have in common: **outcome reward + format reward, all rule-based**, avoiding the main failure mode of reward hacking on learned RMs.
 
@@ -923,7 +923,7 @@ What WebRL / ReSearch / SWE-RL / RAGEN have in common: **outcome reward + format
 - DeepSeek-R1 proved rule-based reward is stable and scalable for LLM RL
 - Learned RMs are more easily hacked in multi-turn settings (the trajectory space is large)
 
-### 8.3　The infra challenges of long-horizon training
+### 8.3 The infra challenges of long-horizon training
 
 Agent RL rollout is slow because every trajectory includes tool I/O latency. Infra trends:
 
@@ -934,7 +934,7 @@ Agent RL rollout is slow because every trajectory includes tool I/O latency. Inf
 
 Representative implementations: **verl** (ByteDance Seed open source), **AReaL** (Ant Group + Tsinghua, async RL system arXiv 2505.24298), **OpenRLHF v0.5+**.
 
-### 8.4　Tool-RL on TAU-bench / SWE-bench / OSWorld
+### 8.4 Tool-RL on TAU-bench / SWE-bench / OSWorld
 
 Industry-benchmark SOTA trends (public numbers in 2025-2026):
 
@@ -948,7 +948,7 @@ Industry-benchmark SOTA trends (public numbers in 2025-2026):
 
 Note: benchmark contamination risk is high; **as of 2026Q1, OpenAI has retired SWE-bench Verified** (reasons: contamination + test flaws); more credible benchmarks now are SWE-Lancer, SWE-bench Multilingual, private holdouts.
 
-### 8.5　Anthropic Computer-Use (Claude 3.5 → 4.5 → Opus 4.x)
+### 8.5 Anthropic Computer-Use (Claude 3.5 → 4.5 → Opus 4.x)
 
 **Public knowledge**:
 
@@ -964,7 +964,7 @@ Note: benchmark contamination risk is high; **as of 2026Q1, OpenAI has retired S
 - Reward likely includes a task-completion grader (LLM-as-judge) + safety classifier
 - Possibly GRPO / RLOO style critic-free RL (multiple public papers mention critic-free)
 
-### 8.6　2025-2026 papers panorama
+### 8.6 2025-2026 papers panorama
 
 | Paper | Direction | Core contribution |
 |---|---|---|
@@ -982,7 +982,7 @@ Note: benchmark contamination risk is high; **as of 2026Q1, OpenAI has retired S
 
 ## §9 Failure modes & engineering experience
 
-### 9.1　The "seven deadly sins" of Agentic RL
+### 9.1 The "seven deadly sins" of Agentic RL
 
 | Failure mode | Symptom | Root cause | Mitigation |
 |---|---|---|---|
@@ -994,7 +994,7 @@ Note: benchmark contamination risk is high; **as of 2026Q1, OpenAI has retired S
 | **Group $\sigma = 0$ collapse** | Advantage = NaN / 0 | All success or all fail | Data filter + std clamp |
 | **KL collapse** | Policy entropy → 0 | β too small | Per-step KL + entropy bonus |
 
-### 9.2　Online vs offline RL trade-offs
+### 9.2 Online vs offline RL trade-offs
 
 | Dimension | Online RL (PPO/GRPO) | Offline RL (DPO/RFT) |
 |---|---|---|
@@ -1006,7 +1006,7 @@ Note: benchmark contamination risk is high; **as of 2026Q1, OpenAI has retired S
 
 **Practical advice**: start with offline RL (agent SFT + DPO) to establish a baseline; once compute is available, migrate to online RL (PPO/GRPO + verifier).
 
-### 9.3　Rollout optimization tips
+### 9.3 Rollout optimization tips
 
 - **vLLM PagedAttention** is 5-10× faster than HF generate; a must-install for agent rollout
 - **Tool sandbox** with Docker + gVisor; 64-128 trajectories per machine in parallel is fine
@@ -1014,7 +1014,7 @@ Note: benchmark contamination risk is high; **as of 2026Q1, OpenAI has retired S
 - **Trajectory replay buffer**: mix FIFO + priority; weight replay by reward
 - **Batch size = group_size × prompt_per_batch**: typical $G = 16$, prompt = 32 → 512 trajectories / batch
 
-### 9.4　Debug checklist
+### 9.4 Debug checklist
 
 When agent RL crashes, troubleshoot in order:
 

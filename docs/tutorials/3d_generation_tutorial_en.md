@@ -38,7 +38,7 @@ The first multiple-choice question in 3D generation is **representation** — pi
 
 ## §2 NeRF: derivation of volume rendering (must-know)
 
-### 2.1　Continuous volume-rendering equation
+### 2.1 Continuous volume-rendering equation
 
 NeRF (Mildenhall 2020 ECCV **Best Paper Honorable Mention**) represents a scene as a **5D neural field** $f_\theta : (\mathbf{x}, \mathbf{d}) \to (\sigma, \mathbf{c})$:
 
@@ -53,7 +53,7 @@ where **transmittance** (the probability that the ray has not been blocked betwe
 
 $$\boxed{\;T(t) = \exp\!\left(-\int_{t_n}^{t}\sigma(\mathbf{r}(s))\,ds\right)\;}$$
 
-### 2.2　Why this form? — derivation from physics
+### 2.2 Why this form? — derivation from physics
 
 Consider a light ray traveling through a participating medium. Over $[t, t+dt]$:
 
@@ -74,7 +74,7 @@ $$dC = T(t)\,\sigma(t)\,\mathbf{c}(t)\,dt$$
 
 Integrating gives $C(\mathbf{r})$.
 
-### 2.3　Discretization: $\alpha$-compositing (**must-derive**)
+### 2.3 Discretization: $\alpha$-compositing (**must-derive**)
 
 Continuous integration is impossible in practice. Slice $[t_n, t_f]$ into $N$ segments with $\delta_i = t_{i+1} - t_i$, and assume $\sigma, \mathbf{c}$ are constants $\sigma_i, \mathbf{c}_i$ within each segment.
 
@@ -98,7 +98,7 @@ This is exactly the graphics **front-to-back alpha-compositing** formula. **Key 
 
 > ✅ **Physical consistency** — $\sigma \ge 0$ and $\alpha = 1 - e^{-\sigma\delta} \in [0, 1)$ guarantee that composited color **always lies in [0, 1]**; and regardless of how the ray traverses, $\sum T_i\alpha_i \le 1$ (the remaining $T_{N+1}$ goes to background).
 
-### 2.4　Positional encoding $\gamma(p)$: representing high-frequency detail
+### 2.4 Positional encoding $\gamma(p)$: representing high-frequency detail
 
 MLPs default to a low-frequency bias (NTK analysis); fitting $f(\mathbf{x})$ directly produces blur. NeRF uses **positional encoding** to lift the frequency:
 
@@ -106,14 +106,14 @@ $$\gamma(p) = \big(\sin(2^0\pi p),\cos(2^0\pi p),\sin(2^1\pi p),\cos(2^1\pi p),\
 
 Use $L=10$ for $\mathbf{x}$ (60 dims) and $L=4$ for $\mathbf{d}$ (24 dims). Tancik et al. 2020 "Fourier Features" later gave an NTK explanation: high-frequency $\sin/\cos$ slow the kernel decay, allowing the MLP to learn high frequencies.
 
-### 2.5　Hierarchical sampling: coarse → fine
+### 2.5 Hierarchical sampling: coarse → fine
 
 - **Coarse network**: uniformly sample $N_c = 64$ points, render to get weights $w_i = T_i \alpha_i$
 - **Fine network**: normalize $w$ to a PDF and importance-sample $N_f = 128$ new points (**importance sampling**: regions near the surface have larger weights and should be densely sampled)
 - Composite the final color with all $N_c + N_f$ coarse + fine points
 - Loss: $\mathcal{L} = \|C_c - C_\text{gt}\|^2 + \|C_f - C_\text{gt}\|^2$ (supervise both networks; the coarse one provides a well-defined gradient for the sampler)
 
-### 2.6　NeRF training code (core 30 lines)
+### 2.6 NeRF training code (core 30 lines)
 
 ```python
 import torch
@@ -155,14 +155,14 @@ def volume_render(sigma: torch.Tensor, color: torch.Tensor, t_vals: torch.Tensor
 
 > ⚠️ **Numerical footgun** — `1 - alpha` underflows to 0 when alpha approaches 1, after cumprod the entire T is zeroed; the `+ 1e-10` prevents `log(0)` during backward. The final `δ → 1e10` forces background transmittance to 0, otherwise rays through unsampled regions pick up color contamination.
 
-### 2.7　Mip-NeRF / Mip-NeRF 360 (anti-aliasing)
+### 2.7 Mip-NeRF / Mip-NeRF 360 (anti-aliasing)
 
 Vanilla NeRF aliases badly at low resolution / when zoomed (the same pixel corresponds to cones of different scales, but NeRF treats them as rays).
 
 - **Mip-NeRF** (Barron 2021 ICCV): treats the ray as a cone (view frustum), uses **Integrated Positional Encoding (IPE)** — closed-form Gaussian expectation of PE over the cone segment $\mathbb{E}_{\mathbf{x}\sim\mathcal{N}(\mu,\Sigma)}[\gamma(\mathbf{x})]$. For frequency $\omega = 2^k\pi$, $\mathbb{E}[\sin\omega x] = \sin(\omega\mu)\,e^{-\frac{1}{2}\omega^\top\Sigma\,\omega}$; **high-frequency coefficients are automatically attenuated by the cone covariance $\Sigma$ via $e^{-\frac{1}{2}\omega^\top\Sigma\omega}$**, naturally achieving multi-scale behavior.
 - **Mip-NeRF 360** (Barron 2022 CVPR): for unbounded scenes, applies contraction $f(x) = (2 - 1/\|x\|)\,x/\|x\|$ for $\|x\| > 1$, squashing infinity into a ball; adds distortion / proposal MLP losses.
 
-### 2.8　NeuS / VolSDF: volume rendering + SDF (key to mesh extraction)
+### 2.8 NeuS / VolSDF: volume rendering + SDF (key to mesh extraction)
 
 NeRF is density-based; mesh extraction requires choosing a $\sigma$ threshold (unstable). **NeuS** (Wang 2021 NeurIPS) replaces density with **SDF $d(\mathbf{x})$**:
 
@@ -176,7 +176,7 @@ where $\Phi_s$ is the sigmoid and $s$ is a learnable "sharpness". Properties: th
 
 Training a vanilla NeRF on one scene takes 1-2 days. **Instant-NGP** (Müller 2022 SIGGRAPH **Best Paper**) fits a simple scene in 5 seconds.
 
-### 3.1　Core idea: multi-resolution hash grid
+### 3.1 Core idea: multi-resolution hash grid
 
 Replace "dense grid vs big MLP" with "**sparse hash grid + tiny MLP**".
 
@@ -185,13 +185,13 @@ Replace "dense grid vs big MLP" with "**sparse hash grid + tiny MLP**".
 - Query point $\mathbf{x}$: trilinear-interpolate at the 8 corner points per level → concatenate to a $L \times F$-dim feature ($F = 2$)
 - Feed into a **tiny MLP** (2 layers, hidden 64) to output $\sigma, \mathbf{c}$
 
-### 3.2　Hash function
+### 3.2 Hash function
 
 $$\text{hash}(\mathbf{x}) = \bigg(\bigoplus_{i=1}^{d} x_i \cdot \pi_i\bigg) \bmod T$$
 
 $\pi_i$ are large primes ($\pi_1 = 1, \pi_2 = 2654435761, \pi_3 = 805459861$). $\oplus$ is XOR. This is a **spatial hash**, commonly used in physics-simulation BVHs.
 
-### 3.3　How are hash collisions disambiguated? (**L3 high-frequency follow-up**)
+### 3.3 How are hash collisions disambiguated? (**L3 high-frequency follow-up**)
 
 When $N_\ell^d > T$ (inevitable at fine levels), multiple grid points map to the same entry → collision. Why does it still work?
 
@@ -202,7 +202,7 @@ When $N_\ell^d > T$ (inevitable at fine levels), multiple grid points map to the
 
 > 💡 **Interview gold answer** — "Hash collisions seem to break uniqueness, but the **effective region is actually sparse** (a scene's thin surface occupies a tiny fraction of the voxel total), and colliding regions are mostly unsupervised background; even at colliding surface entries, the non-colliding features from other multi-resolution levels + the tiny MLP can still learn a consistent output. This is **'lazy collision resolution'**: rather than pay the cost of perfect hashing, use redundancy + data-driven disambiguation."
 
-### 3.4　Instant-NGP training equations
+### 3.4 Instant-NGP training equations
 
 Parameters: hash table $\theta_\text{hash} \in \mathbb{R}^{L \times T \times F}$ + MLP weights $\theta_\text{MLP}$. The loss is still photometric MSE, but the 5-seconds-vs-1-day gap comes from:
 
@@ -211,7 +211,7 @@ Parameters: hash table $\theta_\text{hash} \in \mathbb{R}^{L \times T \times F}$
 - **Fused CUDA kernels**: tiny-cuda-nn fuses forward + backward
 - **Occupancy grid**: a coarse occupancy grid skips sampling in empty regions, avoiding wasted queries
 
-### 3.5　Plenoxels / TensoRF (contemporary explicit methods)
+### 3.5 Plenoxels / TensoRF (contemporary explicit methods)
 
 **Plenoxels** (Fridovich-Keil 2022 CVPR): pure voxel grid + spherical harmonics SH coefficients + density, **no MLP at all**, directly gradient-descend on voxels; speed similar to Instant-NGP but heavy on VRAM. **TensoRF** (Chen 2022 ECCV): compresses the 4D tensor field via **VM / CP decomposition**, reducing parameters from $O(N^4)$ to $O(N)$ or $O(N^2)$.
 
@@ -219,7 +219,7 @@ Parameters: hash table $\theta_\text{hash} \in \mathbb{R}^{L \times T \times F}$
 
 **3DGS** (Kerbl 2023 SIGGRAPH **Best Paper**) addressed NeRF's two big pain points: slow rendering and hard editing.
 
-### 4.1　Scene representation
+### 4.1 Scene representation
 
 Scene = a set of 3D Gaussians $\{G_i\}$, each:
 
@@ -230,7 +230,7 @@ Scene = a set of 3D Gaussians $\{G_i\}$, each:
 
 Why $R S S R^\top$ and not learn $\Sigma$ directly? — to ensure $\Sigma$ is positive definite. Learning $\Sigma$ as a raw matrix under gradient descent escapes the positive-semidefinite cone; the decomposition only requires $R$ to be orthogonal (parameterized via quaternion $q$) and $S$ to be positive (parameterized via $\exp(s)$), so it is satisfied automatically.
 
-### 4.2　3D → 2D projection Jacobian (**L3 must-derive**)
+### 4.2 3D → 2D projection Jacobian (**L3 must-derive**)
 
 To splat a 3D Gaussian to the screen for rasterization, the 3D covariance $\Sigma$ must be projected to a 2D covariance $\Sigma'$.
 
@@ -250,7 +250,7 @@ $$\boxed{\;\Sigma' = J\,W\,\Sigma\,W^\top\,J^\top \in \mathbb{R}^{2\times 2}\;}$
 
 Derivation: if $\mathbf{x} \sim \mathcal{N}(\mu, \Sigma)$, then first-order $\pi(\mathbf{x}) \approx \pi(\mu) + J(\mathbf{x} - \mu)$, so $\text{Cov}[\pi(\mathbf{x})] \approx J\,\Sigma_\text{cam}\,J^\top = J W \Sigma W^\top J^\top$. This is the classic corollary of EWA splatting (Zwicker 2001).
 
-### 4.3　Differentiable rasterization: tile-based front-to-back alpha-blending
+### 4.3 Differentiable rasterization: tile-based front-to-back alpha-blending
 
 The color at pixel $\mathbf{p}$:
 
@@ -265,7 +265,7 @@ where $G_i'(\mathbf{p}) = \exp\!\big(-\tfrac{1}{2}(\mathbf{p} - \mu_i')^\top \Si
 3. **Front-to-back early stop**: exit when accumulated $\prod(1 - \alpha G') < 10^{-4}$
 4. **CUDA kernel**: the authors release `diff-gaussian-rasterization`; both forward and backward are manual derivatives
 
-### 4.4　3DGS forward pass (PyTorch reference implementation)
+### 4.4 3DGS forward pass (PyTorch reference implementation)
 
 ```python
 def quat_to_rot(q: torch.Tensor) -> torch.Tensor:
@@ -357,7 +357,7 @@ def gaussian_splat_forward(
 
 > ⚠️ **Pedagogical vs production gap** — the above is $O(N \cdot HW)$; 30k Gaussians + an 800×800 image would already take seconds. Real `gsplat` is (a) tile-based: each tile only processes Gaussians "touching" it; (b) GPU radix sort with composite keys; (c) the whole forward / backward is manual CUDA, achieving ≤ 10ms at 1080p.
 
-### 4.5　Adaptive density control (**frequent interview topic**)
+### 4.5 Adaptive density control (**frequent interview topic**)
 
 3DGS initializes from sparse SfM (COLMAP) point clouds, but training must "spread" more Gaussians.
 
@@ -406,11 +406,11 @@ def densify_and_prune(gaussians, grad_thresh=2e-4, scale_thresh=0.01,
 
 > 💡 **Typical hyperparameters** — Kerbl 2023 paper: densify every 100 iters; max Gaussian count 5e6; 30k iters total; from ~30 minutes to a few hours.
 
-### 4.6　2DGS / Surfels (surface-aligned)
+### 4.6 2DGS / Surfels (surface-aligned)
 
 3DGS ellipsoids are not surface-aware; mesh extraction needs SuGaR / GSDF post-processing. **2DGS** (Huang 2024 SIGGRAPH) **degenerates the 3D ellipsoid into a 2D disk** (one axis = 0), directly aligning with the surface, which works better with normal/depth supervision and produces clearly higher-quality meshes.
 
-### 4.7　Dynamic 4DGS
+### 4.7 Dynamic 4DGS
 
 **Dynamic 3DGS** (Luiten 2024 3DV) uses independent per-frame Gaussians + physics prior to link them; **4DGS** (Wu 2024 CVPR / Yang 2024 ICLR) writes $\mu(t), \Sigma(t)$ as functions of time (MLP or spline); **SC-GS** (Huang 2024) drives dense Gaussians from sparse control points (analogous to LBS).
 
@@ -418,7 +418,7 @@ def densify_and_prune(gaussians, grad_thresh=2e-4, scale_thresh=0.01,
 
 After NeRF / 3DGS reconstruction, downstream (simulator, AR, 3D printing) often needs a mesh.
 
-### 5.1　Marching Cubes (**classic must-know**)
+### 5.1 Marching Cubes (**classic must-know**)
 
 Input: 3D scalar field $f(\mathbf{x})$ (density / SDF) + threshold $\tau$. Output: triangle mesh of the level set $\{f = \tau\}$.
 
@@ -446,7 +446,7 @@ def marching_cubes_sketch(density: torch.Tensor, threshold: float):
 
 > ⚠️ **NeRF mesh-extraction footgun** — vanilla NeRF has no notion of "surface"; the threshold $\tau$ is hard to pick when extracting mesh, and floaters get extracted too. **Use NeuS / VolSDF for stable mesh extraction** (the 0 level set of the SDF is well defined).
 
-### 5.2　Differentiable: DMTet / FlexiCubes (end-to-end mesh learning)
+### 5.2 Differentiable: DMTet / FlexiCubes (end-to-end mesh learning)
 
 Marching Cubes is not differentiable (the lookup table is discrete).
 
@@ -457,13 +457,13 @@ Marching Cubes is not differentiable (the lookup table is discrete).
 
 ## §6 SDS Loss: supervising 3D with 2D diffusion (DreamFusion family)
 
-### 6.1　Problem setup
+### 6.1 Problem setup
 
 We want to generate 3D assets but **have no 3D training data** — 3D data is scarce (ShapeNet ~50k objects, Objaverse-XL 10M but uneven quality). **Pretrained 2D diffusion** (Stable Diffusion, Imagen) is abundant. Can we use 2D diffusion as a teacher to supervise 3D?
 
 **DreamFusion** (Poole et al. 2022 arXiv → **ICLR 2023 Outstanding Paper**) proposed **Score Distillation Sampling (SDS)**.
 
-### 6.2　Setup
+### 6.2 Setup
 
 - 3D representation $\theta$ (NeRF parameters / DMTet vertices / 3DGS point cloud)
 - Differentiable renderer $g(\theta, \pi) \to x$, where $x$ is an image ($\pi$ is the camera viewpoint)
@@ -471,7 +471,7 @@ We want to generate 3D assets but **have no 3D training data** — 3D data is sc
 
 **Goal**: make $g(\theta, \pi)$ look like a "photo of $y$", i.e. $g(\theta, \pi)$ lies on the data manifold learned by the diffusion model.
 
-### 6.3　SDS gradient derivation (**L3 must-know**)
+### 6.3 SDS gradient derivation (**L3 must-know**)
 
 Intuition: backprop the diffusion training loss into $\theta$. **Naive idea**: treat the rendered image $x = g(\theta, \pi)$ as a training sample and minimize
 
@@ -489,13 +489,13 @@ $$\boxed{\;\nabla_\theta \mathcal{L}_\text{SDS} \;=\; \mathbb{E}_{t, \epsilon}\B
 
 (The original DreamFusion paper writes it as $\partial L/\partial \theta$; $\alpha_t$ and the constant 2 are absorbed into $w(t)$.)
 
-### 6.4　Why does dropping the Jacobian still work?
+### 6.4 Why does dropping the Jacobian still work?
 
 **First explanation (original DreamFusion, score view)**: $\epsilon_\phi(x_t; y, t)/\sigma_t \approx -\nabla_{x_t}\log p_\phi(x_t|y)$ (score). The SDS gradient = `(predicted score - noise) × renderer Jacobian`, i.e. it pushes the rendered image toward high-probability regions.
 
 **Second explanation (mode-seeking)**: SDS is equivalent to a mode-seeking form of $\mathbb{E}_t[D_\text{KL}(q(x_t|\theta) \,\|\, p_\phi(x_t|y))]$: drive toward high-probability regions of $p_\phi(\cdot|y)$.
 
-### 6.5　SDS side effects: over-saturation / mode collapse / Janus
+### 6.5 SDS side effects: over-saturation / mode collapse / Janus
 
 - **Over-saturation**: oversaturated colors, excessive contrast ("plastic-y look")
 - **Over-smoothing**: blurred details
@@ -506,7 +506,7 @@ $$\boxed{\;\nabla_\theta \mathcal{L}_\text{SDS} \;=\; \mathbb{E}_{t, \epsilon}\B
 
 > ⚠️ **Interview high score point** — the SDS formula "drops the Jacobian" to save compute, but **at the cost** of implicitly becoming a mode-seeking KL that needs huge CFG to escape mean-seeking blur; huge CFG in turn causes over-saturation. This is an **information-theoretic trade-off**: simulation-free + computationally cheap = mode-seeking artifact.
 
-### 6.6　SDS code (core 30 lines)
+### 6.6 SDS code (core 30 lines)
 
 ```python
 def sds_loss(
@@ -549,7 +549,7 @@ def sds_loss(
 
 > 💡 **Training loop** — each iter, randomly sample viewpoint $\pi$, render $x$, compute SDS loss, backprop to $\theta$. For NeRF representations, train 10k-100k steps (hours on GPU); for 3DGS representations (GaussianDreamer / DreamGaussian), minutes to one hour.
 
-### 6.7　VSD: variational SDS (**ProlificDreamer**, NeurIPS 2023 Spotlight)
+### 6.7 VSD: variational SDS (**ProlificDreamer**, NeurIPS 2023 Spotlight)
 
 **VSD** (Wang 2023 NeurIPS) views SDS as a special case of "point estimation for a single $\theta$" and generalizes to **variational inference over a distribution $\mu(\theta)$ on $\theta$**.
 
@@ -576,7 +576,7 @@ Compared to SDS: replace the raw noise $\epsilon$ with an **auxiliary score** $\
 
 > ✅ **Key insight VSD vs SDS** — SDS is "**single-point + mode-seeking**"; VSD is "**particle / variational + relative score**". The latter is essentially adding a **learnable baseline** ($\epsilon_\psi$) to SDS to reduce variance, conceptually analogous to the value baseline in RL actor-critic.
 
-### 6.8　SDS derivative family: mesh / 3DGS + SDS
+### 6.8 SDS derivative family: mesh / 3DGS + SDS
 
 | Method | Representation / Stages | Key point |
 | --- | --- | --- |
@@ -590,7 +590,7 @@ Compared to SDS: replace the raw noise $\epsilon$ with an **auxiliary score** $\
 
 A more practical setting: **given one image, generate 3D**.
 
-### 7.1　Zero-1-to-3 paradigm (novel view via diffusion)
+### 7.1 Zero-1-to-3 paradigm (novel view via diffusion)
 
 **Zero-1-to-3** (Liu 2023 ICCV): finetune Stable Diffusion on Objaverse so it accepts (input view, target camera) → output novel view.
 
@@ -605,7 +605,7 @@ A more practical setting: **given one image, generate 3D**.
 - **SyncDreamer** (Liu 2024 ICLR): **joint** prediction of multiple views in latent space (cross-attention lets views see each other), ensuring 3D consistency
 - **MVDream** (Shi 2024 ICLR): text-to-multi-view, generates 4 views simultaneously; followed by SDS refinement
 
-### 7.2　One-2-3-45 / InstantMesh / TripoSR / Stable Fast 3D
+### 7.2 One-2-3-45 / InstantMesh / TripoSR / Stable Fast 3D
 
 | Method | Input | Output | Speed | Key |
 | --- | --- | --- | --- | --- |
@@ -617,7 +617,7 @@ A more practical setting: **given one image, generate 3D**.
 
 **LRM (Hong et al. 2023 arXiv → ICLR 2024) setting**: treat the image as tokens + Plucker ray embedding, transformer outputs a NeRF triplane. This is the parent model of TripoSR / InstantMesh.
 
-### 7.3　LRM Triplane representation (**high-frequency interview topic**)
+### 7.3 LRM Triplane representation (**high-frequency interview topic**)
 
 - **Triplane** (Chan 2022 EG3D): 3 axis-aligned 2D planes (XY, YZ, XZ), total $3 \times C \times N \times N$ dim
 - Query 3D point $(x, y, z)$: bilinearly interpolate on each plane → concat → small MLP → $(\sigma, \mathbf{c})$
@@ -626,7 +626,7 @@ A more practical setting: **given one image, generate 3D**.
 
 ## §8 3D Foundation Models (the 2024 open-source wave)
 
-### 8.1　Trellis (Microsoft 2024, open source)
+### 8.1 Trellis (Microsoft 2024, open source)
 
 **Trellis** (Xiang 2024 arXiv) is the first attempt at "Stable Diffusion for 3D" in the open-source space.
 
@@ -637,7 +637,7 @@ A more practical setting: **given one image, generate 3D**.
 - **Training data**: a subset of Objaverse-XL + internal high-quality set
 - **Effects**: text-to-3D / image-to-3D, seconds to tens of seconds, quality surpassing the SDS family
 
-### 8.2　Hunyuan3D-1 / -2 (Tencent 2024-25, open source)
+### 8.2 Hunyuan3D-1 / -2 (Tencent 2024-25, open source)
 
 **Hunyuan3D** follows the **shape-then-texture** two-stage route.
 
@@ -651,7 +651,7 @@ A more practical setting: **given one image, generate 3D**.
   - High-quality PBR texture (production-ready for game / VR assets)
 - **Open source**: complete weights + inference code on HuggingFace
 
-### 8.3　CLAY (Zhang 2024 SIGGRAPH)
+### 8.3 CLAY (Zhang 2024 SIGGRAPH)
 
 - **3DShape2VecSet** latent diffusion: represent the mesh as a vector set + cross-attention DiT
 - Large-scale training (Objaverse-XL + internal curated set)
@@ -660,7 +660,7 @@ A more practical setting: **given one image, generate 3D**.
 
 **Rodin** (Microsoft 2023, commercial): early production-grade text-to-3D-avatar system, diffusion on triplane, focused on characters / avatars.
 
-### 8.4　Comparison table
+### 8.4 Comparison table
 
 | Method | Representation | Prior | Training scale | Open source |
 | --- | --- | --- | --- | --- |
@@ -689,7 +689,7 @@ A more practical setting: **given one image, generate 3D**.
 
 ## §10 Comparison with related methods & Embodied AI applications
 
-### 10.1　Key differences between 3D and 2D generation
+### 10.1 Key differences between 3D and 2D generation
 
 | Dimension | 2D generation (Stable Diffusion) | 3D generation |
 | --- | --- | --- |
@@ -699,7 +699,7 @@ A more practical setting: **given one image, generate 3D**.
 | **Evaluation** | FID, CLIP score | Chamfer / IoU / PSNR (recon) + perceptual + user study |
 | **Downstream** | Output image directly | Output asset → rendering / simulation / editing |
 
-### 10.2　Embodied AI / AR / VR practical routes
+### 10.2 Embodied AI / AR / VR practical routes
 
 | Task | Recommended representation | Key toolchain / constraints |
 | --- | --- | --- |
@@ -716,11 +716,11 @@ A more practical setting: **given one image, generate 3D**.
 
 ## §11 Engineering practice & common footguns
 
-### 11.1　COLMAP / SfM preprocessing (essential for reconstruction)
+### 11.1 COLMAP / SfM preprocessing (essential for reconstruction)
 
 Input multi-view → output intrinsics $K$ + extrinsics $\{R_i, t_i\}$ + sparse point cloud; standard pipeline SIFT → matching → incremental SfM → bundle adjustment. **Common pitfalls**: SfM fails on texture-less / specular objects; dynamic objects pollute extrinsics.
 
-### 11.2　Numerical stability (general NeRF/3DGS)
+### 11.2 Numerical stability (general NeRF/3DGS)
 
 | Issue | Symptom | Fix |
 | --- | --- | --- |
@@ -731,7 +731,7 @@ Input multi-view → output intrinsics $K$ + extrinsics $\{R_i, t_i\}$ + sparse 
 | SDS Janus | Faces / heads in multiple views | Add view-conditioning ("front view" / "back view"); MVDream |
 | SDS over-saturation | Saturated colors | Lower CFG; switch to VSD; or negative prompt |
 
-### 11.3　Multi-machine distributed & evaluation metrics
+### 11.3 Multi-machine distributed & evaluation metrics
 
 **Distributed**: NeRF / Instant-NGP / 3DGS are single-GPU standard; large 3DGS scenes use chunk-wise (VastGaussian, CityGaussian); SDS/VSD runs 2 SD forwards per iter, 8×A100 gives significant speedup; Trellis / Hunyuan3D training is large-scale multi-node DDP.
 
@@ -1184,11 +1184,11 @@ Saying only "VSD introduces variational inference" without explaining the role o
 
 ## §A Appendix: full code skeleton + references
 
-### A.1　Complete from-scratch code includes
+### A.1 Complete from-scratch code includes
 
 `volume_render()` (NeRF α-compositing with numerical stability) · `positional_encoding()` (γ(p) Fourier features) · `gaussian_splat_forward()` (3DGS pedagogical forward + projection Jacobian) · `densify_and_prune()` (3DGS densification heuristics) · `sds_loss()` (SDS gradient surrogate) · `marching_cubes_sketch()` (mesh extraction interface using scikit-image).
 
-### A.2　Key papers reading list
+### A.2 Key papers reading list
 
 - **NeRF family**: Mildenhall 2020 ECCV (HM); Müller **Instant-NGP** SIGGRAPH 2022 Best; Barron **Mip-NeRF** / **360** ICCV 2021 / CVPR 2022; Wang **NeuS** + Yariv **VolSDF** NeurIPS 2021; Fridovich-Keil **Plenoxels** CVPR 2022; Chen **TensoRF** ECCV 2022.
 - **3DGS family**: Kerbl **3D Gaussian Splatting** SIGGRAPH 2023 Best; Huang **2D Gaussian Splatting** SIGGRAPH 2024; Luiten **Dynamic 3DGS** 3DV 2024; Wu **4DGS** CVPR 2024; Guédon **SuGaR** CVPR 2024.
@@ -1197,7 +1197,7 @@ Saying only "VSD introduces variational inference" without explaining the role o
 - **Single-image 3D**: Liu **Zero-1-to-3** ICCV 2023 / **One-2-3-45** NeurIPS 2023 / **SyncDreamer** ICLR 2024; Shi **Zero-1-to-3++** arXiv 2023 / **MVDream** ICLR 2024; Hong **LRM** arXiv 2023.11 → ICLR 2024; Tochilkin **TripoSR** arXiv 2024; Xu **InstantMesh** arXiv 2024; Boss **Stable Fast 3D** arXiv 2024.
 - **3D Foundation Models**: Xiang **Trellis** arXiv 2024 (Microsoft); Tencent **Hunyuan3D-2** arXiv 2501.12202 (2025); Zhang **CLAY** SIGGRAPH 2024.
 
-### A.3　Common Embodied AI / AR / VR follow-ups
+### A.3 Common Embodied AI / AR / VR follow-ups
 
 3DGS connected to a physics engine → first extract mesh via 2DGS / SuGaR → IsaacSim / MuJoCo; dynamic NeRF → 4DGS / D-NeRF / K-Planes; real-time AR 3DGS → mobile-friendly (PostShot, Luma) + pruning / quantization; insufficient 3D data → Objaverse-XL (Trellis), 2D distillation (DreamFusion family), or multi-view heuristics (MVDream).
 

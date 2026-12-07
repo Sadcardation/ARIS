@@ -2,15 +2,15 @@
 
 ## Default Reviewer Contract
 
-Resolve invocation directives, `.aris/reviewer.json`, then the host default via
-[reviewer-backends.md](reviewer-backends.md). That shared contract governs the
+Resolve invocation directives, `.aris/models.json` / `.aris/reviewer.json`, global `~/.aris/models.json` / `~/.aris/reviewer.json`, then the host default via
+[reviewer-backends.md](reviewer-backends.md) and `reviewer_route.py`. When `models.json` configures `reviewer_deep`, `reviewer_regular`, or `reviewer_fallback`, use its returned model, effort, and fallback chain instead of the built-in `REVIEWER_MODEL` defaults below. That shared contract governs the
 selectable routes and their session/completion rules. The default below applies
 when no override is selected.
 
 All reviewer-heavy Codex base skills use the same default contract:
 
 - executor: current Codex main agent
-- reviewer: second Codex reviewer, model `gpt-6-astra` (GPT-6-Astra)
+- reviewer: second Codex reviewer, the configured `REVIEWER_MODEL` (resolved via `reviewer_route.py`)
 - reasoning effort: **two tiers** (since 2026-07-10; `ultra`/`max` need codex-cli ≥ 0.144.1) —
   **deep-audit** skills use `ultra` (`proof-checker`, `kill-argument` core threads, `research-review`,
   `experiment-audit`, `paper-claim-audit`, `result-to-claim`, `meta-apply`); **every other**
@@ -21,7 +21,7 @@ All reviewer-heavy Codex base skills use the same default contract:
 
 This is the base default for `skills/skills-codex/`. No ARIS `— effort:` level or unrelated parameter changes the tier (ARIS `— effort: max` ≠ `reasoning_effort: max` — pipeline workload vs reviewer reasoning are different axes).
 
-**Capability fallback (first spawn of each tier only):** if `spawn_agent` errors explicitly on the effort enum (older codex-cli — applies only to the deep tier's `ultra`; `xhigh` predates 0.144.1), retry `reasoning_effort: xhigh`; if it errors explicitly on the model being unknown/unavailable to this account, retry `model: gpt-6.1-sol` + `xhigh`, then `model: gpt-5.6-sol` + `xhigh`, then `model: gpt-5.5` + `xhigh`. When a complete host model list is available, skip every unlisted model in this fallback chain, including `gpt-6.1-sol`; without a complete host model list, use the same explicit capability-error test. Any GPT-to-GPT model change here remains same-family provisional, never accepted. NEVER downgrade on timeout / rate-limit / auth / transport / server / context-length errors (risk of double-running). Never run a verdict-bearing review below `xhigh`; if no allowed pair works, report `REVIEW_UNAVAILABLE` — never substitute the executor's own judgment.
+**Capability fallback (first spawn of each tier only):** if `spawn_agent` errors explicitly on the effort enum (older codex-cli — applies only to the deep tier's `ultra`; `xhigh` predates 0.144.1), retry `reasoning_effort: xhigh`; if it errors explicitly on the model being unknown/unavailable to this account, try each entry in `reviewer_route.py`'s `fallback` list in order (configured via `reviewer_fallback` in `models.json` or `tools/default_models.json`). When a complete host model list is available, skip every unlisted model in this fallback chain; without a complete host model list, use the same explicit capability-error test. Any GPT-to-GPT model change here remains same-family provisional, never accepted. NEVER downgrade on timeout / rate-limit / auth / transport / server / context-length errors (risk of double-running). Never run a verdict-bearing review below `xhigh`; if no allowed pair works, report `REVIEW_UNAVAILABLE` — never substitute the executor's own judgment.
 
 > ⚠️ **Same-family by default — provisional, never accepted.** The executor here
 > is Codex (GPT family) and the reviewer is a fresh Codex agent from the same
@@ -53,7 +53,7 @@ cwd/tools and any explicit model override. They do not use native Codex ids.
 
 These are formal reviewer routes at existing review steps. They preserve the
 review task, primary evidence, fresh-context requirements and verdict schema.
-Antigravity defaults to `gemini-4-argon-high` / `high`, Grok to `grok-4.7` /
+Antigravity defaults to `<configured-antigravity-model>` / `high`, Grok to `<configured-grok-model>` /
 `xhigh`, and Claude Code uses the CLI's configured provider without an effort
 argument. Antigravity can return Claude; Claude Code can return DeepSeek.
 Derive families from actual returned model identities, not route names.
@@ -77,7 +77,7 @@ Single-round review:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh   # deep-audit skills: ultra (see tier table above)
   message: |
     [role + task]
@@ -88,7 +88,7 @@ Multi-round review:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: REVIEWER_MODEL
   reasoning_effort: xhigh   # deep-audit skills: ultra (see tier table above)
   message: |
     [initial review prompt]
@@ -119,7 +119,7 @@ If the resolved backend is codex:
 If reviewer=oracle-pro:
   check Oracle MCP availability
   if available:
-    call mcp__oracle__consult with model gpt-5.5-pro
+    call mcp__oracle__consult with the configured Oracle model
   if unavailable:
     print a clear warning
     fall back to the default Codex reviewer at the call's declared tier

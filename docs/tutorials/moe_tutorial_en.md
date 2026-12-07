@@ -56,7 +56,7 @@ Why is this a good idea? A three-level answer:
 
 ## §2 Routing: From Top-k Token-Choice to Expert Choice to Loss-Free
 
-### 2.1　Token-Choice Top-k (GShard / Switch / Mixtral / DeepSeek)
+### 2.1 Token-Choice Top-k (GShard / Switch / Mixtral / DeepSeek)
 
 The most classic and most-tested. The gate computes the affinity per (token, expert) pair, and the token picks the top-k experts:
 
@@ -78,7 +78,7 @@ $$y = \sum_{i \in \mathcal{T}_k(x)} \tilde{g}_i(x) \cdot E_i(x), \quad \tilde{g}
 | Llama 4 Scout | 1 (only 1 routed) + 1 shared | 16 experts, 1 shared |
 | Llama 4 Maverick | 1 routed + 1 shared | 128 experts |
 
-### 2.2　Auxiliary Load Balancing Loss (Switch formula, must-memorize)
+### 2.2 Auxiliary Load Balancing Loss (Switch formula, must-memorize)
 
 Problem: pure top-k has no mechanism to **balance** the use of all experts — it can easily collapse into "only 1-2 experts used".
 
@@ -100,7 +100,7 @@ where
 3. The Switch top-1 formula is exactly this; for top-k, change $f_i$ to "top-k hit frequency" (see GShard paper for the more precise form).
 4. **Too large $\alpha$ interferes with the main task gradient** — this is the root motivation for DeepSeek to switch to aux-loss-free.
 
-### 2.3　Expert Choice Routing (Zhou et al. 2022, NeurIPS)
+### 2.3 Expert Choice Routing (Zhou et al. 2022, NeurIPS)
 
 Reverse thinking: instead of letting tokens pick experts, let **experts pick tokens**. Each expert picks the top-$M$ tokens by capacity, $M = (T \cdot k) / N$ (the average number of tokens each expert gets).
 
@@ -119,7 +119,7 @@ $$s(x) \in \mathbb{R}^{T \times N}, \quad \mathcal{T}_M^{(i)} = \text{TopM}_{t}\
 
 > ⚠️ **Interview trap** — asked "Expert Choice solves routing collapse, so why do Mixtral / DeepSeek still use token-choice?" Answer: autoregressive decoder + the need for each token to strictly use $k$ experts makes expert-choice unusable; DeepSeek-V3 switches to aux-loss-free to do balance **within the token-choice framework**.
 
-### 2.4　Auxiliary-Loss-Free Balance (DeepSeek-V3 trademark, must-know)
+### 2.4 Auxiliary-Loss-Free Balance (DeepSeek-V3 trademark, must-know)
 
 DeepSeek (Wang et al., arXiv 2408.15664, 2024)'s proposal, fully adopted by V3. Core in one sentence: **add a bias term $b_i$ to each expert, used only for top-k selection, not in the gradient**.
 
@@ -145,7 +145,7 @@ $$b_i \leftarrow b_i + u \cdot \text{sign}(\bar{c}_i - c_i)$$
 
 > ✅ **Why this is a non-trivial win** — the problem with aux loss is that it injects "balance" as a **gradient signal** into the router → interfering with the main task gradient; for balance, the model may sacrifice quality. Loss-free turns balance into an **offline control signal** (PID-flavored sign update), completely outside the computation graph — the router's gradient is still only for "language-modeling loss", but expert selection is nudged by $b_i$. **Does not break the semantics of sparse routing, does not pollute the main gradient, does not introduce an $\alpha$ to tune.**
 
-### 2.5　Noisy Top-k (Shazeer 2017 original scheme, now rarely used)
+### 2.5 Noisy Top-k (Shazeer 2017 original scheme, now rarely used)
 
 Shazeer et al. 2017 paper adds learnable Gaussian noise to the score:
 
@@ -242,7 +242,7 @@ class MoELayer(nn.Module):
 
 > ⚠️ **Key difference from production implementations** — the pedagogical version uses a Python `for e in range(num_experts)` to call each expert serially, but **production (Megatron / vLLM) all use grouped GEMM or fused kernels**, batching computations across all experts; otherwise, with large $N$, the GPU spends most time launching kernels. This is the truly hard layer of MoE.
 
-### 3.1　Aux-Loss-Free Bias Update (DeepSeek-V3 style)
+### 3.1 Aux-Loss-Free Bias Update (DeepSeek-V3 style)
 
 Remove the aux loss in §3 and switch to expert bias updates:
 
@@ -302,7 +302,7 @@ Notes:
 2. **biased_logits is used only for selecting top-k; the gating weight comes from the original logits** (this is the point the V3 paper repeatedly emphasizes). If even the gating weight used biased values, that would pollute the main gradient path with the control signal, defeating the benefit of aux-loss-free.
 3. V3 actually uses sigmoid + 256 experts + 9 selected (8 routed + 1 shared, see §6); here it is simplified to softmax + top-k to demonstrate the principle.
 
-### 3.2　Fine-Grained + Shared Expert Layer (DeepSeekMoE style)
+### 3.2 Fine-Grained + Shared Expert Layer (DeepSeekMoE style)
 
 ```python
 class DeepSeekMoELayer(nn.Module):
@@ -361,7 +361,7 @@ class DeepSeekMoELayer(nn.Module):
 
 ## §4 Capacity, Token Dropping, Routing Collapse
 
-### 4.1　Capacity Factor (must-memorize engineering detail)
+### 4.1 Capacity Factor (must-memorize engineering detail)
 
 It is impossible for an expert to accept arbitrarily many tokens — GPU memory + EP communication both need static buffers. So each expert is pre-set with a capacity $C$:
 
@@ -374,7 +374,7 @@ $$\boxed{\;C = \left\lceil \alpha \cdot \frac{T \cdot k}{N} \right\rceil\;}$$
 
 **$\alpha = 1$**: just enough under uniform distribution, but any slight imbalance causes drops; **$\alpha = 1.25$** (Switch / GShard default): leaves 25% headroom buffer for imbalance; **$\alpha > 2$**: basically no drops but wastes memory.
 
-### 4.2　Token Dropping vs Residual Bypass
+### 4.2 Token Dropping vs Residual Bypass
 
 When some expert has filled its $C$ tokens, what happens to the next token? **Two routes**:
 
@@ -387,7 +387,7 @@ Benefit of residual bypass: dropped tokens **are not turned to 0** — on the re
 
 > ⚠️ **Must-test pitfall** — interviews often ask "why does MoE not catastrophically break". Answer: residual bypass + multi-layer stacking, **single-layer drop is not fatal** — the next layer's router can still pick a suitable expert for that token.
 
-### 4.3　Routing Collapse (💣 classic bug)
+### 4.3 Routing Collapse (💣 classic bug)
 
 If the router has no balance mechanism, in early training some experts get accidentally over-selected → their parameters get updated more → they are more likely to be selected next time → the strong get stronger → **a few experts dominate, the rest starve**. This is routing collapse.
 
@@ -405,7 +405,7 @@ Fixes:
 4. **Aux-loss-free bias** (§2.4, DeepSeek-V3)
 5. **Moderately enlarge capacity factor** (let collapse trigger drops, indirectly punishing concentration)
 
-### 4.4　How does Top-k's "hard" selection backprop gradients?
+### 4.4 How does Top-k's "hard" selection backprop gradients?
 
 Classic question: $\text{TopK}$ is a non-differentiable discrete operation.
 
@@ -440,7 +440,7 @@ Arranged by time and "engineering threshold" in 7 rows (must-memorize timeline +
 | 2025.4 | **Llama 4 (Meta)** | Scout (17B/16E), Maverick (17B/128E), Behemoth (288B/16E) | (Meta blog) |
 | 2025.5 | **Qwen3 MoE** | Qwen3-235B-A22B (22B active) | 2505.09388 |
 
-### 5.1　Horizontal comparison of mainstream open-source MoE (frequently asked in 2026 interviews)
+### 5.1 Horizontal comparison of mainstream open-source MoE (frequently asked in 2026 interviews)
 
 | Model | Total params | Active / token | Routed experts | Top-k | Shared expert | Aux scheme | Released |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -459,7 +459,7 @@ Arranged by time and "engineering threshold" in 7 rows (must-memorize timeline +
 
 DeepSeek-V3 (DeepSeek-AI, arXiv 2412.19437, 2024.12) is the highest-frequency MoE system in the 2026 interview season. Unpacking its design points:
 
-### 6.1　Architecture level
+### 6.1 Architecture level
 
 ```
                   DeepSeek-V3 MoE Layer
@@ -496,7 +496,7 @@ Key numbers:
 - **Attention** uses **MLA** (Multi-head Latent Attention), compressing KV to a low-rank latent → KV cache drops ~93%
 - **MTP** (Multi-Token Prediction) as an auxiliary objective; can do speculative decode at inference
 
-### 6.2　Auxiliary-Loss-Free Balance (see §2.4 for details)
+### 6.2 Auxiliary-Loss-Free Balance (see §2.4 for details)
 
 The V3 paper documents two things combined:
 
@@ -505,11 +505,11 @@ The V3 paper documents two things combined:
 
 The second point is often overlooked: V3 is not "completely without aux loss" but **mainly relies on bias for balance, with a sequence-level minimal aux as backup**. In interviews, saying "V3 has no aux loss at all" is inaccurate.
 
-### 6.3　Node-Limited Routing
+### 6.3 Node-Limited Routing
 
 V3 training runs 64-way EP across 8 nodes. Naive top-8 routing might scatter a token's 8 experts across all 8 nodes → severe all-to-all communication. V3 adds a hard constraint: **each token routes to at most 4 nodes** and at most 3 experts per node. This is algorithm × system joint optimization.
 
-### 6.4　System: DualPipe + DeepEP
+### 6.4 System: DualPipe + DeepEP
 
 - **DualPipe** (github: deepseek-ai/DualPipe): bidirectional pipeline parallelism, overlapping forward and backward compute/communication to near-zero bubble.
 - **DeepEP** (github: deepseek-ai/DeepEP): a communication library specifically optimized for MoE all-to-all, supporting FP8 dispatch + asymmetric inter/intra-node bandwidth.
@@ -518,7 +518,7 @@ These two open-source libraries are the engineering foundation behind V3's $5.6M
 
 ## §7 Complexity, Memory, Inference Accounting
 
-### 7.1　Training-time FLOPs / parameter comparison
+### 7.1 Training-time FLOPs / parameter comparison
 
 Set the dense baseline to use $D$ hidden, $d_\text{ff} = 4D$, $L$ layers, $T$ tokens. FFN FLOPs (dense):
 
@@ -536,7 +536,7 @@ $$\text{Params}_\text{FFN}^\text{MoE} = N \cdot 8D^2 + D \cdot N \;(\text{router
 
 **Conclusion**: MoE has "parameter capacity $N\times$, compute $k\times$" — exactly why Mixtral 8x7B (47B total / 13B active) outperforms a same-active 13B dense model.
 
-### 7.2　Inference memory (must-know!)
+### 7.2 Inference memory (must-know!)
 
 **Common interview trap question: at inference, is MoE memory accounted for by "active parameters" or "total parameters"?**
 
@@ -552,7 +552,7 @@ Specifically, single-GPU inference of a 671B model (FP8 / FP16):
 
 **Bandwidth benefit**: each token only reads `active_param / total_param` fraction of weights for matmul → **memory bandwidth bottleneck alleviated** (inference is mostly memory-bound). 671B / 37B → each token reads ~5% of weights — this is the source of V3's inference throughput matching dense 30B on H800.
 
-### 7.3　KV Cache
+### 7.3 KV Cache
 
 MoE does not directly affect KV cache size — KV is related to attention, not FFN sparsity. But V2/V3 also introduced **MLA** that compresses KV to a low-rank latent, so V3's KV cache is ~5% of LLaMA-3 70B. **In interviews, distinguish "MoE reduces FFN memory (FP8 OK), MLA reduces KV memory"** — these are two independent optimization lines.
 
@@ -560,7 +560,7 @@ MoE does not directly affect KV cache size — KV is related to attention, not F
 
 Dense LLM training commonly uses DP + TP + PP (data / tensor / pipeline) three-dimensional parallelism. MoE must add a 4th dimension: **Expert Parallelism (EP)**.
 
-### 8.1　Expert Parallelism
+### 8.1 Expert Parallelism
 
 Slice $N$ experts across different GPUs (e.g., 64 EP, 4 experts per GPU). Forward flow:
 
@@ -578,7 +578,7 @@ Slice $N$ experts across different GPUs (e.g., 64 EP, 4 experts per GPU). Forwar
 
 Two **all-to-all** operations are the soul of MoE and also its pain point: communication volume $\propto T \cdot k \cdot D$, easily eating half the time.
 
-### 8.2　EP × DP × TP × PP
+### 8.2 EP × DP × TP × PP
 
 | Dimension | Splits | Communication |
 | --- | --- | --- |
@@ -593,7 +593,7 @@ Practical combination (DeepSeek-V3 training):
 - Single H800 cluster: 8 GPU per node × 256 nodes = 2048 GPUs
 - DualPipe makes PP bubbles near zero; DeepEP overlaps EP all-to-all with expert compute
 
-### 8.3　EP communication accounting
+### 8.3 EP communication accounting
 
 Let each token average $k$ experts, $D$ hidden, $G$ EP group size, $T$ tokens per step:
 
@@ -605,7 +605,7 @@ For V3: $T \sim$ few-M tokens/step, $k=8$, $D=7168$, $G=64$ → per-layer commun
 
 ## §9 Comparison with Related Methods
 
-### 9.1　MoE vs Dense (same FLOPs / same parameters)
+### 9.1 MoE vs Dense (same FLOPs / same parameters)
 
 | Perspective | Dense | MoE |
 | --- | --- | --- |
@@ -617,7 +617,7 @@ For V3: $T \sim$ few-M tokens/step, $k=8$, $D=7168$, $G=64$ → per-layer commun
 | Deployment difficulty | Low | High (needs EP / multi-card) |
 | Fine-tuning | Simple | **Complex** (see §9.3 ESFT) |
 
-### 9.2　MoE vs Mixture-of-Depths (MoD)
+### 9.2 MoE vs Mixture-of-Depths (MoD)
 
 MoD (Raposo et al. 2024) takes a different approach: **at each layer, pick top-k tokens to go through the whole layer; other tokens skip the entire layer** (sparsify along depth). Compared to MoE which sparsifies along width (each token picks part of experts).
 
@@ -630,7 +630,7 @@ MoD (Raposo et al. 2024) takes a different approach: **at each layer, pick top-k
 
 Not mutually exclusive — theoretically can be used together; some works after 2025 (e.g., Llama 4 details, certain Qwen3 experiments) started mixing them.
 
-### 9.3　MoE fine-tuning: ESFT and its peers
+### 9.3 MoE fine-tuning: ESFT and its peers
 
 Standard LoRA has several pitfalls on MoE:
 
@@ -645,7 +645,7 @@ Standard LoRA has several pitfalls on MoE:
 
 > 💡 **Interview bonus** — why this is more suitable for MoE than LoRA in essence: MoE is already specialized, and fine-tuning should only specialize further, not stir up general experts. This is the natural extension of "sparse pretrain → sparse fine-tune".
 
-### 9.4　MoE vs MQA/GQA
+### 9.4 MoE vs MQA/GQA
 
 Completely orthogonal:
 

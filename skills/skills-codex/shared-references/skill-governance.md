@@ -34,8 +34,8 @@ it *is* the authorization to auto-curate.
 
 - **A strict accepted provenance record cannot be same-family.** `stamp()` calls
   `assert_cross_family(author, reviewer)` and **refuses (raises)** if the author and
-  the reviewer are the same model family — e.g. `claude`+`sonnet`, or `gpt-5.5`+`codex`,
-  or the trap `gpt-5.5`+`oracle-pro` (oracle routes to a GPT-Pro tier, so it is the
+  the reviewer are the same model family — e.g. `claude`+`sonnet`, or `<configured-codex-model>`+`codex`,
+  or the trap `<configured-codex-model>`+`oracle-pro` (oracle routes to a GPT-Pro tier, so it is the
   **openai** family, not a separate one). You therefore *cannot produce* a valid
   authorization for a self-acquitted artifact. This is the structural form of the
   cross-model invariant from [`reviewer-independence.md`](reviewer-independence.md)
@@ -75,7 +75,7 @@ alone does not establish completion, scope or the substantive verdict.
   "created_by": "aris-auto",
   "author_model": "claude-opus-4-8",
   "author_family": "anthropic",
-  "reviewer_model": "gpt-5.5",
+  "reviewer_model": "<resolved-model>",
   "reviewer_family": "openai",
   "verdict_id": "codex_thread_abc123",
   "content_hash": "<sha256 of the artifact>",

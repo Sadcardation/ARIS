@@ -95,7 +95,7 @@ class ModelTest(unittest.TestCase):
         self.assertIn("(1/2)", sp.render_line(rows, g1, selected, 200))
         self.assertIn("[x]", sp.render_line(rows, a, selected, 200))
         self.assertIn("[ ]", sp.render_line(rows, b, selected, 200))
-        self.assertIn("依赖", sp.render_line(rows, b, selected, 200))
+        self.assertIn("auto-included deps", sp.render_line(rows, b, selected, 200))
 
     def test_no_tty_exits_2(self):
         avail = self.tmp / "avail.txt"

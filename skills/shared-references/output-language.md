@@ -3,9 +3,8 @@
 ## Language Detection
 
 Determine the output language using this priority:
-1. Check `CLAUDE.md` for a `language:` field in `## Pipeline Status` — if `language: zh` or `language: cn`, output in Chinese
-2. If the user's most recent message is in Chinese, output in Chinese
-3. Default: English
+1. Default: English
+2. If `CLAUDE.md` explicitly sets a `language:` field in `## Pipeline Status`, honor that setting
 
 ## What to Localize
 
@@ -18,7 +17,7 @@ Determine the output language using this priority:
 
 - Code, shell commands, file paths, directory names
 - Paper titles, author names, venue names, BibTeX entries
-- Technical terms with no standard Chinese translation (keep English, optionally annotate: "attention mechanism (注意力机制)")
+- Technical terms, standard ML/math nomenclature, and canonical venue terminology
 - LaTeX content — paper-writing workflow always outputs English for venue submission
 - JSON state files — keys and structure remain English
 - **Machine-parsed markers** — never localize the following, regardless of language setting:
