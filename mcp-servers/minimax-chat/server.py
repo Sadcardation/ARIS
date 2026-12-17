@@ -6,6 +6,8 @@ import json
 import os
 import sys
 import tempfile
+from pathlib import Path
+
 import httpx
 
 _stdio_initialized = False
@@ -52,6 +54,10 @@ from _model_defaults import resolve_mcp_defaults
 MINIMAX_API_KEY = os.environ.get("MINIMAX_API_KEY", "")
 MINIMAX_BASE_URL = os.environ.get("MINIMAX_BASE_URL", "https://api.minimax.io/v1")
 DEFAULT_MODEL, _ = resolve_mcp_defaults("minimax-chat", env_var="MINIMAX_MODEL")
+# Advertise the catalog as examples so callers can still use custom model IDs.
+_defaults_path = Path(__file__).resolve().parents[2] / "tools" / "default_models.json"
+MODEL_CATALOG = json.loads(_defaults_path.read_text(encoding="utf-8"))["model_catalog"]["minimax-chat"]
+MODEL_OPTIONS = ", ".join(f"{name} ({detail})" for name, detail in MODEL_CATALOG.items())
 
 # MiniMax requires temperature in (0.0, 1.0]
 def clamp_temperature(temp):
@@ -194,7 +200,11 @@ def handle_request(request):
             "result": {
                 "tools": [{
                     "name": "minimax_chat",
-                    "description": f"Send a message to a MiniMax model and get a response. Use this for research reviews, code analysis, and general AI tasks. Default model ({DEFAULT_MODEL}) is resolved from MINIMAX_MODEL, models.json, or tools/default_models.json.",
+                    "description": (
+                        "Send a message to a MiniMax model for research reviews, code analysis, or general tasks. "
+                        f"The default model ({DEFAULT_MODEL}) is resolved from MINIMAX_MODEL, models.json, "
+                        f"or tools/default_models.json. Available models include {MODEL_OPTIONS}."
+                    ),
                     "inputSchema": {
                         "type": "object",
                         "properties": {
@@ -204,8 +214,9 @@ def handle_request(request):
                             },
                             "model": {
                                 "type": "string",
-                                "description": f"MiniMax model name (default: {DEFAULT_MODEL}; override via MINIMAX_MODEL or models.json)",
+                                "description": f"MiniMax model name. Defaults to {DEFAULT_MODEL}. Options include {MODEL_OPTIONS}.",
                                 "default": DEFAULT_MODEL,
+                                "examples": list(MODEL_CATALOG),
                             },
                             "system": {
                                 "type": "string",

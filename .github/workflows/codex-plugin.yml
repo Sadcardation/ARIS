@@ -1,0 +1,61 @@
+name: Codex plugin installation
+on:
+  pull_request:
+    paths:
+      - '.claude-plugin/**'
+      - '.codex-plugin/**'
+      - '.github/workflows/codex-plugin.yml'
+      - 'skills/skills-codex/*/agents/openai.yaml'
+      - 'tools/audit_codex_invocation.py'
+      - 'tools/requirements-codex-policy-audit.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-marketplace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python -m pip install -r tools/requirements-codex-policy-audit.txt
+      - name: Install the CLI reported in issue 523
+        run: npm install -g @openai/codex@0.172.0
+      - name: Verify the model-visible catalog without a model call
+        run: |
+          export HOME="$(mktemp -d)"
+          export CODEX_HOME="$HOME/.codex"
+          mkdir -p "$CODEX_HOME"
+          codex plugin marketplace add "$GITHUB_WORKSPACE"
+          codex plugin add aris@aris
+          cat "$CODEX_HOME/plugins/cache/aris/aris/local/.codex-plugin/plugin.json"
+          python tools/audit_codex_invocation.py > "$HOME/policy.json"
+          cd "$HOME"
+          codex debug prompt-input > prompt.json
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          policy = json.loads(Path("policy.json").read_text())["skills"]
+          skills = Path(os.environ["CODEX_HOME"]) / "plugins/cache/aris/aris/local/skills/skills-codex"
+          installed = {p.parent.name for p in skills.glob("*/SKILL.md")}
+          expected = {row["skill"] for row in policy}
+          assert installed == expected, installed ^ expected
+
+          # Explicit-only skills ship in the plugin but stay out of the implicit catalog.
+          implicit = {row["skill"] for row in policy if row["invocation"] != "explicit-only"}
+          prompt = Path("prompt.json").read_text()
+          visible = {name for name in installed if f"aris:{name}:" in prompt}
+          assert visible == implicit, visible ^ implicit
+          print(f"Installed {len(installed)} ARIS skills, {len(visible)} visible by default")
+          PY

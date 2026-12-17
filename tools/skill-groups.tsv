@@ -38,6 +38,7 @@ skill	deepxiv	lit-search	-	Progressive section-level paper reading via DeepXiv
 skill	semantic-scholar	lit-search	-	Search published venue papers with citation counts
 skill	openalex	lit-search	-	OpenAlex citation graph and affiliation metadata
 skill	exa-search	lit-search	-	Exa AI web search with content extraction
+skill	webrouter-search	lit-search	-	Keyless web search and public page or PDF reading via WebRouter
 skill	keenable-search	lit-search	-	Keyless web search and Markdown fetch via Keenable
 skill	firecrawl-search	lit-search	-	Firecrawl web search and full-page Markdown scraping
 skill	web-debug-search	lit-search	-	Multi-source developer debugging search (GitHub, Stack Exchange, docs, web)
@@ -52,7 +53,7 @@ skill	research-refine	ideation	-	Refine a rough direction into a focused proposa
 skill	research-refine-pipeline	ideation	research-refine,experiment-plan	Chain proposal refinement and experiment planning
 skill	research-wiki	ideation	-	Persistent cross-lifecycle research knowledge base
 skill	wiki-enrich	ideation	research-wiki	Fill TODO sections in research-wiki paper pages
-skill	research-pipeline	ideation	idea-discovery,experiment-bridge,auto-review-loop,render-html	End-to-end pipeline: ideation -> experiments -> review -> paper
+skill	research-pipeline	ideation	idea-discovery,experiment-bridge,result-to-claim,auto-review-loop,render-html	End-to-end pipeline: ideation -> experiments -> review -> paper
 skill	research-review	review-loop	-	Critical external review of proposals, code, or results
 skill	auto-review-loop	review-loop	result-to-claim,training-check,render-html	Multi-round external review and revision loop
 skill	auto-review-loop-llm	review-loop	-	Automated review loop using any OpenAI-compatible API

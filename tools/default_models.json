@@ -35,6 +35,14 @@
       "effort": null
     }
   },
+  "model_catalog": {
+    "minimax-chat": {
+      "MiniMax-M3": "512K context",
+      "MiniMax-M4": "1M context",
+      "MiniMax-M2.7": "204K context",
+      "MiniMax-M2.7-highspeed": "faster, 204K context"
+    }
+  },
   "codex_fallback": [
     {
       "backend": "codex",

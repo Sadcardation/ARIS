@@ -13,8 +13,11 @@ Tests marked with @unittest.skipUnless will be skipped without the API key.
 
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
@@ -55,13 +58,39 @@ class TestMCPInitializationFlow(unittest.TestCase):
         self.assertEqual(len(tools), 1)
         self.assertEqual(tools[0]["name"], "minimax_chat")
 
-        # Verify M3 + M2.7 models are listed
-        model_enum = tools[0]["inputSchema"]["properties"]["model"]["enum"]
-        self.assertIn("MiniMax-M3", model_enum)
-        self.assertIn("MiniMax-M2.7", model_enum)
-        self.assertIn("MiniMax-M2.7-highspeed", model_enum)
+        # Catalog entries are suggestions. Configured and per-call model IDs stay open.
+        model = tools[0]["inputSchema"]["properties"]["model"]
+        self.assertNotIn("enum", model)
+        examples = model["examples"]
+        self.assertIn("MiniMax-M4", examples)
+        self.assertIn("MiniMax-M3", examples)
+        self.assertIn("MiniMax-M2.7", examples)
+        self.assertIn("MiniMax-M2.7-highspeed", examples)
         # Older M2.5 variants have been removed
-        self.assertNotIn("MiniMax-M2.5", model_enum)
+        self.assertNotIn("MiniMax-M2.5", examples)
+        self.assertNotIn("MiniMax-M2.5-highspeed", examples)
+
+    def test_catalog_respects_custom_defaults(self):
+        server = Path(__file__).resolve().parents[1] / "mcp-servers" / "minimax-chat" / "server.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "models.json"
+            config.write_text(json.dumps({
+                "backend_defaults": {"minimax-chat": {"model": "custom-model"}}
+            }), encoding="utf-8")
+            env = dict(os.environ, ARIS_MODELS_CONFIG=str(config))
+            env.pop("MINIMAX_MODEL", None)
+            for override, expected in (({}, "custom-model"), ({"MINIMAX_MODEL": "env-model"}, "env-model")):
+                proc = subprocess.run(
+                    [sys.executable, str(server)], env={**env, **override}, cwd=tmp, check=True,
+                    input='{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n',
+                    capture_output=True, text=True, timeout=10,
+                )
+                tool = json.loads(proc.stdout)["result"]["tools"][0]
+                model = tool["inputSchema"]["properties"]["model"]
+                self.assertEqual(model["default"], expected)
+                self.assertIn(expected, tool["description"])
+                self.assertIn("MiniMax-M4", model["examples"])
+                self.assertNotIn("enum", model)
 
     def test_ping_during_session(self):
         """Ping should work at any point during the session."""

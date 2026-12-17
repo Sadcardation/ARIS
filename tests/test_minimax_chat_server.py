@@ -83,11 +83,12 @@ class TestDefaultConfig(unittest.TestCase):
         )
 
     def test_default_model(self):
-        """Default model should be MiniMax-M3."""
-        self.assertEqual(
-            os.environ.get("MINIMAX_MODEL", "MiniMax-M3"),
-            "MiniMax-M3"
-        )
+        """The server should use the fork's backend configuration."""
+        from tests._minimax_helpers import DEFAULT_MODEL
+        from tools.reviewer_route import resolve_backend_default
+
+        expected, _ = resolve_backend_default("minimax-chat", env_var="MINIMAX_MODEL")
+        self.assertEqual(DEFAULT_MODEL, expected)
 
 
 class TestHandleRequest(unittest.TestCase):
@@ -113,27 +114,18 @@ class TestHandleRequest(unittest.TestCase):
         self.assertEqual(response["result"], {})
 
     def test_tools_list_response(self):
-        """tools/list should return minimax_chat tool with M3 default."""
-        from tests._minimax_helpers import handle_request
+        """tools/list should advertise the catalog and the resolved default."""
+        from tests._minimax_helpers import DEFAULT_MODEL, MODEL_CATALOG, handle_request
         request = {"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {}}
         response = handle_request(request)
         tools = response["result"]["tools"]
         self.assertEqual(len(tools), 1)
         self.assertEqual(tools[0]["name"], "minimax_chat")
-        self.assertIn("MiniMax-M3", tools[0]["description"])
-        self.assertIn("MiniMax-M2.7", tools[0]["description"])
-        self.assertIn("MiniMax-M2.7-highspeed", tools[0]["description"])
-        # Check model enum includes all supported variants
+        for name in MODEL_CATALOG:
+            self.assertIn(name, tools[0]["description"])
         model_schema = tools[0]["inputSchema"]["properties"]["model"]
-        self.assertIn("MiniMax-M3", model_schema["enum"])
-        self.assertIn("MiniMax-M2.7", model_schema["enum"])
-        self.assertIn("MiniMax-M2.7-highspeed", model_schema["enum"])
-        # Older M2.5 variants are removed
-        self.assertNotIn("MiniMax-M2.5", model_schema["enum"])
-        self.assertNotIn("MiniMax-M2.5-highspeed", model_schema["enum"])
-        # M3 should be the default and listed first
-        self.assertEqual(model_schema["default"], "MiniMax-M3")
-        self.assertEqual(model_schema["enum"][0], "MiniMax-M3")
+        self.assertEqual(model_schema["examples"], list(MODEL_CATALOG))
+        self.assertEqual(model_schema["default"], DEFAULT_MODEL)
         # Check temperature parameter exists
         self.assertIn("temperature", tools[0]["inputSchema"]["properties"])
 
@@ -440,8 +432,8 @@ class TestModelSupport(unittest.TestCase):
 
     @patch('tests._minimax_helpers.MINIMAX_API_KEY', 'test-key')
     @patch('httpx.Client')
-    def test_default_model_is_m3(self, mock_client_cls):
-        """Default model should be MiniMax-M3."""
+    def test_default_model_in_payload(self, mock_client_cls):
+        """An omitted model should use the same default as tools/list."""
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
@@ -454,10 +446,9 @@ class TestModelSupport(unittest.TestCase):
         mock_client_cls.return_value = mock_client
 
         from tests._minimax_helpers import call_minimax, DEFAULT_MODEL
-        self.assertEqual(DEFAULT_MODEL, "MiniMax-M3")
         content, error = call_minimax([{"role": "user", "content": "test"}])
         payload = mock_client.post.call_args[1]["json"]
-        self.assertEqual(payload["model"], "MiniMax-M3")
+        self.assertEqual(payload["model"], DEFAULT_MODEL)
 
 
 if __name__ == "__main__":
