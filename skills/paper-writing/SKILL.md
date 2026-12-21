@@ -109,6 +109,8 @@ Sources accepted: local TeX dir / file, local PDF, arXiv id, http(s) URL. Overle
 
 ## Pipeline
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Before Phase 0, resolve `$DISCOVERY` beside `run_state.py` via the canonical helper chain (`.aris/tools/` → `tools/` → `$ARIS_REPO/tools/` → `~/.aris/repo`), inspect `python3 "$DISCOVERY" status "$ROOT" "$RUN_ID"`, and stop if `verified` is missing or `stale_files` is non-empty (reopen affected reviews first). For a manual or deferred handoff (when `status.policy.auto_write` is `false` or an explicit `assurance` override is supplied), run `python3 "$DISCOVERY" writing "$ROOT" "$RUN_ID" -` with `{"assurance": "<resolved-level>"}` so `auto_write` is enabled and `paper-writing` is reopened before Phase 5 `feedback`. Forward `research_run: $RUN_ID, candidate: $CANDIDATE` into `/paper-claim-audit` (Phases 4.7, 5.5, 6.0) as well as `/auto-paper-improvement-loop` (Phase 5).
+
 ### Phase 0: Assurance Setup
 
 Resolve the active `assurance` level and persist it so Phase 6's external
@@ -475,8 +477,8 @@ else:
 **Skip if no result files exist (e.g., survey/position papers with no experiments).**
 
 ```
-if results/*.json or results/*.csv or outputs/*.json exist:
-    Run /paper-claim-audit "paper/"
+if results/*.json or results/*.csv or outputs/*.json or .aris/experiments/<run_id>/<candidate>/** exist:
+    Run /paper-claim-audit "paper/"   # in pipeline mode, append: — research_run: $RUN_ID, candidate: $CANDIDATE
     Fresh zero-context reviewer compares every number in the paper
     against raw result files. Catches rounding inflation, best-seed
     cherry-pick, config mismatch, delta errors.
@@ -491,7 +493,23 @@ else:
 
 ### Phase 5: Auto Improvement Loop
 
-Invoke `/auto-paper-improvement-loop` to polish the paper, forwarding the same writer options and available writer session for prose fixes:
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Preserve the supplied effort and
+assurance, even after deferral. Pass `research_run`, the current candidate
+and review checkpoints into the improvement loop. For a targeted evidence
+request, return to `/research-pipeline` for `feedback` and await the updated
+handoff or limitation. Before Phase 5.5 obtain a fresh review of the
+paper and responses. Report `accept`, `stop` or a material `redesign` request
+to the parent. A winning revision requires a new acceptance contract and
+refreshed evidence. Keep fixed studies fixed. Preserve all subsequent audits.
+Use this invocation for that loop, together with the current writer options.
+
+```text
+/auto-paper-improvement-loop "paper/" — research_run: $RUN_ID, candidate: $CANDIDATE, human checkpoint: $HUMAN_CHECKPOINT
+```
+
+Use the saved results for the submission audits.
+
+For standalone writing invoke `/auto-paper-improvement-loop` to polish the paper, forwarding the same writer options and available writer session for prose fixes:
 
 ```
 /auto-paper-improvement-loop "paper/"
@@ -524,7 +542,7 @@ After `/auto-paper-improvement-loop` finishes, **rerun** `/paper-claim-audit` be
 
 Use the same detectors as Phase 4.7:
 - numeric-claim regex over `paper/main.tex` and `paper/sections/*.tex`
-- raw-evidence file search in `results/`, `outputs/`, `experiments/`, and `figures/` for `.json`, `.jsonl`, `.csv`, `.tsv`, `.yaml`, or `.yml`
+- raw-evidence file search in `results/`, `outputs/`, `experiments/`, `figures/`, and `.aris/experiments/` for `.json`, `.jsonl`, `.csv`, `.tsv`, `.yaml`, or `.yml`
 
 This phase is **mandatory** if both detectors are positive. It blocks the final report.
 If numeric claims exist but no raw result files are found, stop and warn the user before declaring the paper complete.
@@ -535,11 +553,11 @@ NUMERIC_CLAIMS=$(rg -n -e '[0-9]+(\.[0-9]+)?\s*(%|\\%|±|\\pm|x|×)' \
   -e '(accuracy|BLEU|F1|AUC|mAP|top-1|top-5|error|loss|perplexity|speedup|improvement)' \
   paper/main.tex paper/sections 2>/dev/null || true)
 
-RAW_RESULT_FILES=$(find results outputs experiments figures -type f \
+RAW_RESULT_FILES=$(find results outputs experiments figures .aris/experiments -type f \
   \( -name '*.json' -o -name '*.jsonl' -o -name '*.csv' -o -name '*.tsv' -o -name '*.yaml' -o -name '*.yml' \) 2>/dev/null | head -200)
 
 if [ -n "$NUMERIC_CLAIMS" ] && [ -n "$RAW_RESULT_FILES" ]; then
-    Run /paper-claim-audit "paper/"
+    Run /paper-claim-audit "paper/"   # in pipeline mode, append: — research_run: $RUN_ID, candidate: $CANDIDATE
     If FAIL:
         Fix mismatched numbers before the final report
 elif [ -n "$NUMERIC_CLAIMS" ]; then
@@ -766,7 +784,7 @@ Order:
 
 1. `/proof-checker "paper/"` → writes `paper/PROOF_AUDIT.json` (emits
    `NOT_APPLICABLE` if the paper contains no theorems / lemmas / proofs)
-2. `/paper-claim-audit "paper/"` → writes `paper/PAPER_CLAIM_AUDIT.json`
+2. `/paper-claim-audit "paper/"` (append `— research_run: $RUN_ID, candidate: $CANDIDATE` in pipeline mode) → writes `paper/PAPER_CLAIM_AUDIT.json`
    (emits `NOT_APPLICABLE` if the paper has no numeric claims; emits
    `BLOCKED` if numeric claims exist but raw result files are missing)
 3. `/citation-audit "paper/"` → writes `paper/CITATION_AUDIT.json`

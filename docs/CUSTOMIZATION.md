@@ -21,11 +21,29 @@ Tune end-to-end behavior: GPU target, arXiv download, code review, human checkpo
 
 Override inline: `/research-pipeline "topic" — auto proceed: false, illustration: mermaid`
 
+The objective determines whether ARIS explores alternatives. Use “improve this
+method” for discovery and “reproduce this paper” or “validate my method” to
+preserve the protocol. Set an explicit ceiling with `gpu_hours: 100`. If 50
+GPU-hours have been spent and 10 are committed to pending jobs, 40 remain.
+Committing another 12 to a full comparison leaves 28. Switching from draft to
+submission changes the paper checks and leaves the same 28 available.
+
+The parent ranks feasible work by how much it could change the answer. It
+revises estimates from measured costs after each job. Baselines, matched
+controls, ablations and any targeted review experiments share the same limit.
+See the [run protocol](../skills/shared-references/research-runs.md) for the event format.
+
 <details>
 <summary><b>Show constants, defaults, and pass-through for <code>/research-pipeline</code></b></summary>
 
 | Constant | Default | Description | Pass-through |
 |----------|---------|-------------|:---:|
+| `GPU_HOURS` | unset | Total GPU-hour ceiling across attempts, retries and resumed stages | parent |
+| `MAX_TOTAL_GPU_HOURS` | 8 | Subset pilot allowance within any total ceiling | discovery |
+| `MAX_PILOT_IDEAS` | 3 (2 for lite) | Distinct ideas to pilot, including revisions | discovery |
+| `MAX_PIVOTS` | 1 | Changes of research direction after a fair refutation, never replacement of a fixed method | parent |
+| `AUTO_WRITE` | false | Produce a paper after the research report when enabled | writing |
+| `ASSURANCE` | derived from effort | Explicit draft or submission overrides the effort default. Neither reserves compute for reruns | writing |
 | `AUTO_PROCEED` | true | At each selection checkpoint, report the top-ranked option and continue in the same turn; `false` asks for explicit confirmation | → `idea-discovery` → `paper-writing` when `AUTO_WRITE=true` |
 | `ARXIV_DOWNLOAD` | false | Download top arXiv PDFs after literature search | → `idea-discovery` → `research-lit` |
 | `HUMAN_CHECKPOINT` | false | When `true`, pause after each review round for approval | → `auto-review-loop` |

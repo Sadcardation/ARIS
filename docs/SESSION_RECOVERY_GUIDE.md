@@ -11,6 +11,33 @@ ARIS workflows can run for hours (idea discovery, auto-review loops, overnight t
 
 ARIS already persists some state to files (`review-stage/REVIEW_STATE.json`, `review-stage/AUTO_REVIEW.md`), but **there is no systematic mechanism to ensure the LLM reads those files on recovery**. After compaction, it often doesn't.
 
+## Managed research runs
+
+Use `/research-pipeline — resume <run_id>` from the experiment project.
+For a manual inspection, resolve the helper from the installed ARIS repository.
+
+```bash
+python3 "$ARIS_REPO/tools/discovery.py" status . "$RUN_ID"
+python3 "$ARIS_REPO/tools/run_state.py" resume . "$RUN_ID"
+```
+
+Read the [run protocol](../skills/shared-references/research-runs.md). The parent
+stores policy, selected method, active jobs, review receipts and costs under
+`.aris/runs/<run_id>.json`. Reconnect using a pending job's handle. For a
+reservation without a handle, check the exact queue ID, screen, logs and outputs.
+Only retry a confirmed failure after recording its actual cost. If the helper
+reports stale handoff files, reopen the affected reviews before writing.
+For a deferred paper restore the original effort and assurance and supply the
+missing venue or figures. An older run without a research ledger keeps its
+original resume path. Use the matching ARIS version for an unknown schema.
+
+For example, a table cell reporting 91.2% accuracy should link through
+`CLAIMS_FROM_RESULTS.md` and `refine-logs/EXPERIMENT_RESULTS.md` to an attempt
+such as `j0004`. Check its metric and precision against the raw output under
+`.aris/experiments/<run_id>/<candidate>/j0004/` and inspect the stored command,
+environment, seeds and input versions. A discrepancy needs a correction or a
+documented limitation. Auditing the table does not start another training run.
+
 ## The Core Solution: Pipeline Status
 
 The single most important thing you can do is maintain a **`## Pipeline Status`** section in your project's `CLAUDE.md`. This is a lightweight, structured snapshot of "where the project is right now" — readable in 30 seconds, enough for any LLM to resume work.

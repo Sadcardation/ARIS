@@ -313,6 +313,14 @@ For each surviving idea, run a deeper evaluation:
 
 ### Phase 5: Parallel Pilot Experiments (for top 2-3 ideas)
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Return ranked hypotheses and matched
+pilot requests to the parent before Phase 5 dispatch. Include the specific
+limitation, predicted mechanism and discriminating metric. For later rounds
+propose a revision based on measured successes and failures alongside
+an untested idea when space permits. Treat infrastructure failures as missing
+evidence. Use only the results of authorized jobs when ranking for scale-up.
+The standalone pilot count below cannot override the parent budget.
+
 Before committing to a full research effort, run cheap pilot experiments to get empirical signal. This is the key differentiator from paper-only validation.
 
 1. **Design pilots**: For each top idea, define the minimal experiment that would give a positive or negative signal:

@@ -282,6 +282,14 @@ Parse user response same as `/auto-review-loop`: approve / custom instructions /
 
 ### Step 3: Implement Round 1 Fixes
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Apply this rule in every round.
+Use recorded results to address criticism first. Return a remaining material
+gap to `/paper-writing` with the disputed claim, a stable test key, decision
+criterion and reviewer trace. Suspend dependent edits until the parent returns
+evidence or documents the limitation. Then update affected claims, tables
+and figures and recompile. Never launch experiments yourself. A whitelist,
+text-only resubmission or frozen camera-ready scope forbids this return path.
+
 Follow the Launch Mindset and Optional Writing Worker guidance in `../shared-references/writing-principles.md`. For prose fixes, continue the configured writer with `worker_reply` (or start it with `worker`) under any active edit-whitelist constraints; otherwise revise directly. Pass the accepted fixes, source facts, and target files. Root checks technical accuracy while preserving strong prose; existing reviews, audits, and recompilation still apply.
 
 Parse the review and implement fixes by severity:

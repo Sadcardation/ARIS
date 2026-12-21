@@ -311,3 +311,61 @@ if __name__ == "__main__":
             print(f"  FAIL {t.__name__}: {e}"); failed += 1
     print(f"\n{passed} passed, {failed} failed")
     sys.exit(1 if failed else 0)
+
+
+def test_research_update_rolls_back_and_rejects_newer_versions(tmp_path):
+    import json
+    import pytest
+
+    research = {"version": 1, "policy": {"mode": "fixed"}}
+    rs.start_run(tmp_path, "study", ["idea-discovery", "experiment-bridge"], research=research)
+    assert rs.resume_point(tmp_path, "study")["phase"] == "experiment-bridge"
+    with pytest.raises(ValueError, match="abort"):
+        with rs.research_update(tmp_path, "study") as state:
+            state["research"]["cost"] = 200
+            raise ValueError("abort")
+    assert "cost" not in rs.load_run(tmp_path, "study")["research"]
+    path = tmp_path / ".aris/runs/study.json"
+    old = json.loads(path.read_text())
+    old["research"]["version"] = 100
+    path.write_text(json.dumps(old))
+    with pytest.raises(ValueError, match="unsupported"):
+        rs.set_status(tmp_path, "study", "experiment-bridge", "running")
+    assert json.loads(path.read_text()) == old
+
+
+def test_legacy_research_run_is_not_converted_on_restart(tmp_path):
+    import pytest
+
+    original = rs.start_run(tmp_path, "study", ["idea-discovery", "experiment-bridge"])
+    assert rs.start_run(tmp_path, "study", ["new"], research={"policy": {"mode": "fixed"}}) == original
+    with pytest.raises(ValueError, match="legacy"):
+        with rs.research_update(tmp_path, "study"):
+            raise AssertionError("unexpected transaction")
+
+
+def test_invalidate_from_tail_preserves_earlier_gates_and_checks_whitespace_verdict(tmp_path):
+    import pytest
+
+    research = {"version": 1, "policy": {"mode": "open"}}
+    phases = ["idea-discovery", "experiment-bridge", "auto-review-loop", "summary", "paper-writing"]
+    rs.start_run(tmp_path, "study", phases, research=research)
+    rs.record_gate_result(tmp_path, "study", "idea-discovery-evidence", "PASS", [])
+    rs.set_status(tmp_path, "study", "idea-discovery", "done")
+    with pytest.raises(ValueError, match="scientific reviewer"):
+        rs.accept(tmp_path, "study", "idea-discovery", "det-1", "deterministic:skip")
+    rs.accept(tmp_path, "study", "idea-discovery", "v-idea", "gemini")
+    rs.set_status(tmp_path, "study", "auto-review-loop", "done")
+    rs.accept(tmp_path, "study", "auto-review-loop", "v-rev", "gemini")
+    with rs.research_update(tmp_path, "study") as state:
+        rs.invalidate_from(state, "paper-writing", "feedback test")
+    assert rs.load_run(tmp_path, "study")["gates"]["idea-discovery-evidence"]["verdict"] == "PASS"
+    with rs.research_update(tmp_path, "study") as state:
+        rs.invalidate_from(state, "experiment-bridge", "new evidence")
+    assert rs.load_run(tmp_path, "study")["gates"]["idea-discovery-evidence"]["verdict"] == "PASS"
+    rs.set_status(tmp_path, "study", "auto-review-loop", "done")
+    with pytest.raises(ValueError, match="superseded"):
+        rs.accept(tmp_path, "study", "auto-review-loop", " v-rev ", "gemini")
+    with rs.research_update(tmp_path, "study") as state:
+        rs.invalidate_from(state, "idea-discovery", "full reset")
+    assert rs.load_run(tmp_path, "study")["gates"] == {}

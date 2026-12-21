@@ -5,6 +5,11 @@ description: "Run an end-to-end workflow that chains `research-refine` and `expe
 
 # Research Refine Pipeline: End-to-End Method and Experiment Planning
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Work in the supplied candidate workspace.
+Preserve the parent's objective and comparison rule. Use the recorded pilot
+trace to explain each change. Return a new version for a method change and
+pass `research_run` to `/experiment-plan`. Leave the selected version intact.
+
 > **Before each reviewer slot**, follow [Selectable Reviewers](../shared-references/reviewer-backends.md):
 > resolve invocation → `.aris/reviewer.json` → Codex default (fresh native reviewer)
 > with `reviewer_route.py` through the canonical helper resolver, preserving this

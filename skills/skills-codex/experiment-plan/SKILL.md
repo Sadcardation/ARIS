@@ -30,6 +30,15 @@ The goal is not to generate a giant benchmark wishlist. The goal is to turn a pr
 
 ### Phase 0: Load the Proposal Context
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Read the parent policy before drafting
+claims. For fixed validation or replication, anchor the protocol to the source,
+including controls, tolerances and negative outcomes. Omit novelty and redesign
+requirements. For open work freeze the limitation, primary objective and direction,
+minimum gain, equivalence margin, paired uncertainty rule and constraints before
+the first pilot. Specify matched baseline and candidate budgets on a representative
+subset and on the full suite. List held-out data separately. Give each test a
+stable key, seeds, evidence path and compute estimate. Return the plan to the parent.
+
 Read the most relevant existing files first if they exist:
 
 - `refine-logs/FINAL_PROPOSAL.md`

@@ -5,6 +5,12 @@ description: "Get a deep critical review of research from a fresh Codex agent or
 
 # Research Review with a Selectable Reviewer
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** For a fixed study judge protocol fidelity,
+controls, measurement quality and whether a negative finding would answer the
+question. A replacement or a novelty score is outside that task. For open work
+identify actionable limitations and judge each proposed change against the
+strongest comparable baseline. Return your verdict, rationale and trace.
+
 > **Codex assurance:** the fresh base reviewer is same-family. Record
 > `review_independence: same-family` and `acceptance_status: provisional` in
 > traces and deliverables. A selected reviewer can record cross-family accepted

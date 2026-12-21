@@ -74,7 +74,7 @@ No budget limit. Every knob to maximum. For top-venue submission sprints.
 | auto-review-loop | max rounds | 2 | 3-4 | 6 | 8+ (until converged) |
 | auto-review-loop | fixes per round | 1-2 | 3-4 | 4-6 | all actionable |
 | research-review | passes | 1 | 1 + follow-up | 1 + 2 follow-ups | 2 independent + cross-compare |
-| experiment-audit | depth | skip | basic 4 checks | full 6 checks | line-by-line + reproduce |
+| experiment-audit | depth | skip | basic 4 checks | full 6 checks | line-by-line checks (standalone audits also reproduce) |
 
 ### Writing & Rebuttal
 
@@ -141,3 +141,12 @@ Example: `— effort: beast, review_rounds: 3` → everything beast except revie
 | balanced | 1x | 1x | Normal research workflow |
 | max | ~2.5x | ~2x | Serious submission prep |
 | beast | ~5-8x | ~3-4x | Top-venue final sprint |
+
+## Research pipeline
+
+For research runs use the tightest of the pipeline round limits,
+explicit caps and applicable workload settings. Effort never overrides the
+user's compute ceiling. Even at `beast`, check the saved evidence without
+automatically repeating experiments. Use fresh trials for study requirements
+and material evidence gaps within budget.
+See [Research runs](research-runs.md).

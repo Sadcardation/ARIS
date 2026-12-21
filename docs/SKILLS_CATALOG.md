@@ -24,7 +24,7 @@ End-to-end pipelines that chain many sub-skills. Most users start here.
 
 | Skill | Role | Requires |
 |---|---|---|
-| [`/research-pipeline`](../skills/research-pipeline/SKILL.md) | **Full chain** — Workflow 1 → 1.5 → 2 → 3, from research direction to submission-ready paper | Codex MCP, LaTeX, GPU |
+| [`/research-pipeline`](../skills/research-pipeline/SKILL.md) | [Open discovery](../skills/shared-references/research-runs.md) or fixed-method validation and replication, followed by research review and optional writing | Configured reviewer, project compute, LaTeX for papers |
 | [`/idea-discovery`](../skills/idea-discovery/SKILL.md) | **Workflow 1** — research-lit → idea-creator → novelty-check → research-review → research-refine-pipeline | Codex MCP |
 | [`/idea-discovery-robot`](../skills/idea-discovery-robot/SKILL.md) | Workflow 1 adapter for robotics / embodied AI — robotics-aware literature survey + benchmark-anchored ideation | Codex MCP |
 | [`/experiment-bridge`](../skills/experiment-bridge/SKILL.md) | **Workflow 1.5** — read experiment plan → implement code → sanity check → deploy to GPU → collect initial results | GPU (local / remote / Vast / Modal) |

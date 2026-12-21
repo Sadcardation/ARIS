@@ -7,6 +7,12 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__c
 
 # Ablation Planner
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Merge duplicate requests by candidate
+and test key. Isolate each component with a matched control. Return the plan
+to the parent. After results, explain which effects survive the controls and
+suggest at most one simplification or revision for open discovery. For fixed
+work report diagnostic effects while keeping the original method.
+
 Systematically design ablation studies that answer the questions reviewers will ask. Codex leads the design (reviewer perspective), CC reviews feasibility and implements.
 
 ## Context: $ARGUMENTS

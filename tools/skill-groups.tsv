@@ -53,7 +53,7 @@ skill	research-refine	ideation	-	Refine a rough direction into a focused proposa
 skill	research-refine-pipeline	ideation	research-refine,experiment-plan	Chain proposal refinement and experiment planning
 skill	research-wiki	ideation	-	Persistent cross-lifecycle research knowledge base
 skill	wiki-enrich	ideation	research-wiki	Fill TODO sections in research-wiki paper pages
-skill	research-pipeline	ideation	idea-discovery,experiment-bridge,result-to-claim,auto-review-loop,render-html	End-to-end pipeline: ideation -> experiments -> review -> paper
+skill	research-pipeline	ideation	idea-discovery,experiment-plan,research-review,experiment-bridge,result-to-claim,ablation-planner,auto-review-loop,render-html	Open discovery or fixed-method study with experiments, review and optional writing
 skill	research-review	review-loop	-	Critical external review of proposals, code, or results
 skill	auto-review-loop	review-loop	result-to-claim,training-check,render-html	Multi-round external review and revision loop
 skill	auto-review-loop-llm	review-loop	-	Automated review loop using any OpenAI-compatible API

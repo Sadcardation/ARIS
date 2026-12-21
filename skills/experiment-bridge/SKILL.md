@@ -7,6 +7,18 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, Skill, mcp__codex__codex,
 
 # Workflow 1.5: Experiment Bridge
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Implement in the supplied workspace and
+return the proposed test manifest before launching any job. If scaling a
+completed pilot to full evaluation (or fixing a code-review bug without
+changing the method) produces a new `code` revision, include a concise
+`scale_up_reason` for the parent's `full` reservation; return a new candidate
+for an actual method change. When the parent
+provides an authorized attempt ID and directory, execute only that attempt via
+`/run-experiment` or `/experiment-queue`. Propagate the parent ID and attempt
+to the worker. This includes sanity tests and retries. Collect the command,
+code, environment, configuration, data split, seeds, handle, usage, log and
+raw results or failure. Return these to the parent for settlement.
+
 > **Before each reviewer slot**, follow [Selectable Reviewers](../shared-references/reviewer-backends.md):
 > resolve invocation → `.aris/reviewer.json` → Claude Code default (Codex MCP)
 > with `reviewer_route.py` through the canonical helper resolver, preserving this
@@ -335,6 +347,11 @@ Append each completed experiment to `EXPERIMENT_LOG.md`:
 This structured log survives session recovery — downstream skills read it instead of parsing screen output.
 
 ### Phase 5.6: Auto Ablation Planning
+
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Return proposed component tests with
+stable test keys and matched controls, then skip the automatic planning call
+below. The parent merges these with the claim review and invokes one planner
+for the selected version.
 
 After main experiments (M2) complete with positive results, invoke `/ablation-planner` to design ablation studies:
 

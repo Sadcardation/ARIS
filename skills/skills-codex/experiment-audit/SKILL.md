@@ -7,6 +7,11 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, mcp__antigravity__antigra
 
 # Experiment Audit: Fresh-Agent Integrity Verification
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Audit the selected candidate's
+and baseline's recorded artifacts under `.aris/experiments/<run_id>/<candidate>/`
+and `.aris/experiments/<run_id>/baseline/`. Check saved evidence line by line
+and flag gaps without launching duplicate training or reproduction runs.
+
 > **Before each reviewer slot**, follow [Selectable Reviewers](../shared-references/reviewer-backends.md):
 > resolve invocation → `.aris/reviewer.json` → Codex default (fresh native reviewer)
 > with `reviewer_route.py` through the canonical helper resolver, preserving this
@@ -54,7 +59,7 @@ Locate and list these files WITHOUT reading or summarizing their content:
 ```
 Scan project directory for:
 1. Evaluation scripts:    *eval*.py, *metric*.py, *test*.py, *benchmark*.py
-2. Result files:          *.json, *.csv in results/, outputs/, logs/
+2. Result files:          *.json, *.csv in results/, outputs/, logs/, and .aris/experiments/<run_id>/{<candidate>,baseline}/ (when research_run is set)
 3. Ground truth paths:    look in eval scripts for data loading (dataset paths, GT references)
 4. Experiment tracker:    EXPERIMENT_TRACKER.md, EXPERIMENT_LOG.md
 5. Paper claims:          NARRATIVE_REPORT.md, paper/sections/*.tex, PAPER_PLAN.md

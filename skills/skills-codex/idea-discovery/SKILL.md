@@ -5,6 +5,15 @@ description: "Workflow 1: Full idea discovery pipeline to go from a broad resear
 
 # Workflow 1: Idea Discovery Pipeline
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Run only on the open path. Use a separate
+child ID for the evidence gate so `run_state.py` cannot overwrite the parent.
+Carry `research_run` into `/idea-creator` and `/research-refine-pipeline`.
+Collect proposed pilots first. Before any pilot, complete novelty and limitation
+review for its candidate. Return all launches to the parent. On continuation,
+include earlier failed and successful trials, use the approved subset results and
+refresh the candidate's own plan. Do not repeat the baseline, restart allowances
+or publish a challenger over the selected contract.
+
 > **Before each reviewer slot**, follow [Selectable Reviewers](../shared-references/reviewer-backends.md):
 > resolve invocation → `.aris/reviewer.json` → Codex default (fresh native reviewer)
 > with `reviewer_route.py` through the canonical helper resolver, preserving this

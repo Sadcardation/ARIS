@@ -1,6 +1,6 @@
 ---
 name: research-pipeline
-description: "Full end-to-end research pipeline: from a broad research direction through idea discovery, experiments, and review all the way to a polished paper PDF. Use when user says \"full pipeline\", \"end-to-end research\", or wants the complete autonomous research lifecycle."
+description: "Full end-to-end research pipeline: from open discovery or fixed-method validation and replication through experiments and review all the way to a polished paper PDF. Use when user says \"full pipeline\", \"end-to-end research\", or wants the complete autonomous research lifecycle."
 ---
 
 # Full Research Pipeline: Idea → Experiments → Submission
@@ -37,8 +37,45 @@ and applicable proof audit. Ordinary mathematics stays in the existing theory
 skills. Difficulty alone does not make Lean mandatory, and a formal sublemma
 does not establish an empirical claim.
 
+## Objective routing before compute
+
+Read the request and `RESEARCH_BRIEF.md` together before any pilot, recovery
+action or nested skill. Use the [research run protocol](../shared-references/research-runs.md)
+for every new empirical run, including the empirical part of mixed work.
+The original objective governs all phases, including unattended heartbeats.
+
+- **Open** ("improve this paper", "solve this problem") starts Stage 1.
+  Test competing candidates against a matched baseline. A reference alone
+  does not lock the method.
+- **Fixed** ("validate my proposed method", "reproduce this paper") skips
+  `/idea-discovery` and novelty screening. Call `/experiment-plan` on the
+  requested protocol and `/research-review` on its fidelity and controls, and
+  record the approved protocol in `idea-stage/docs/research_contract.md` (using
+  `templates/RESEARCH_CONTRACT_TEMPLATE.md`) so the Stage 4 handoff is complete.
+  Record `protocol` after approval. Apply Gate 1's `AUTO_PROCEED` rule to
+  this protocol, then go directly to Stage 2 with `target`. Keep supported
+  negative results. Preserve the method on every retry, stall and review.
+  If ambiguous, protect the named method and flag the uncertainty.
+
+Only the parent schedules work. Propagate `research_run: $RUN_ID`,
+`candidate: $CANDIDATE`, the absolute run root, effort and reviewer settings
+through all participating children. Child requests come back before compute.
+Use `prioritize` then `reserve` for every job. Launch once only on
+`dispatch: true`, pass the returned attempt ID and directory to the worker,
+`attach` its handle and `finish` with evidence and actual usage. Include
+failed attempts and retries. Keep the remaining compute available for research.
+These rules take precedence over single-idea and direct-launch instructions
+below. Standalone workflows and existing legacy runs retain their behavior.
+
 ## Constants
 
+- **GPU_HOURS = unset** — Map `gpu_hours` to the total cap only when supplied.
+  Map `MAX_TOTAL_GPU_HOURS` to `pilot_hours`, `PILOT_MAX_HOURS` to
+  `pilot_max_hours` and `MAX_PILOT_IDEAS` to `max_pilots`. Keep provider and
+  time limits in force. Restore these values on every resume.
+- **EFFORT = balanced** — Derive `ASSURANCE` from effort (`max` and `beast`
+  imply `submission`, other levels imply `draft`) unless explicitly set.
+  Use `status.policy` to restore both after deferred writing.
 - **MAX_PIVOTS = 1** — Maximum automatic direction changes across this pipeline and its restarts. Set to 0 to disable or specify a larger nonnegative integer. The original budget and scope always apply.
 - **AUTO_PROCEED = true** — When `true`, every selection checkpoint is informational: report the choice and continue in the same turn. When `false`, ask for explicit user confirmation and end the turn at the checkpoint.
 - **ARXIV_DOWNLOAD = false** — When `true`, `/research-lit` downloads the top relevant arXiv PDFs during literature survey. When `false` (default), only fetches metadata via arXiv API. Passed through to `/idea-discovery` → `/research-lit`.
@@ -83,7 +120,9 @@ remain non-blocking under `AUTO_PROCEED=true`.
 This skill chains the entire research lifecycle into a single pipeline:
 
 ```
-/idea-discovery → /experiment-bridge → /result-to-claim (checkpoint)
+open:  /idea-discovery → matched pilots → refine or advance
+fixed: /experiment-plan → protocol review
+both:  /experiment-bridge → /result-to-claim (checkpoint)
   → continue to /auto-review-loop → /paper-writing (optional)
   → supplement in Stage 2, return to Gate 1, or stop
 ```
@@ -92,7 +131,7 @@ It orchestrates up to four major workflows in sequence. Workflow 3 (paper writin
 
 ## Resumable runs and heartbeat
 
-When `RESUMABLE=true`, resolve helpers through the Codex manifest:
+Resolve helpers through the Codex manifest before routing. Set `ROOT` to the absolute project directory.
 
 ```bash
 if [ -z "${ARIS_REPO:-}" ] && [ -f .aris/installed-skills-codex.txt ]; then
@@ -107,13 +146,24 @@ WATCHDOG=""
 [ -z "$RUN_STATE" ] && [ -f tools/run_state.py ] && RUN_STATE="tools/run_state.py"
 [ -z "$ITER_LOG" ] && [ -f tools/iteration_log.py ] && ITER_LOG="tools/iteration_log.py"
 [ -z "$WATCHDOG" ] && [ -f tools/watchdog.py ] && WATCHDOG="tools/watchdog.py"
+DISCOVERY=""
+[ -n "$RUN_STATE" ] && DISCOVERY="$(dirname "$RUN_STATE")/discovery.py"
+[ -f "$DISCOVERY" ] || DISCOVERY=""
 ```
 
-Warn-and-skip state tracking if `RUN_STATE` cannot be resolved; never pretend it
-was persisted. Phases are `idea-discovery,experiment-bridge,auto-review-loop,summary,paper-writing`.
+If either helper is unavailable, warn and use the manual ledger fallback in the run protocol. Phases are `idea-discovery,experiment-bridge,auto-review-loop,summary,paper-writing`.
 
-- New run: `python3 "$RUN_STATE" start . "$RUN_ID" --executor "<actual-executor-model>" --provisional-advances --phases "idea-discovery,experiment-bridge,auto-review-loop,summary,paper-writing"` (the `--provisional-advances` policy is what lets a same-family provisional verdict close a phase for resume — without it, mainline semantics apply and provisional phases stay open).
-- Resume: `python3 "$RUN_STATE" resume . "$RUN_ID"`; restart the returned phase.
+- **New empirical run.** Derive a unique `RUN_ID` from the direction and time.
+  Freeze the comparison rules and record execution settings in `policy.json`
+  as described in the run protocol. Use the actual executor, with `provisional_advances: true` (equivalent to `--provisional-advances`).
+  `python3 "$DISCOVERY" init "$ROOT" "$RUN_ID" policy.json` starts the normal
+  phases and records the route together. Never call a bare `start` first.
+- **Resume.** For a managed run call `python3 "$DISCOVERY" status "$ROOT" "$RUN_ID"`
+  before `run_state.py resume`. Reconnect to pending jobs, reconcile uncertain
+  launches, restore budgets and counters, and revalidate unfinished judgments.
+  If `stale_files` is nonempty, use `reopen` before trusting the phase pointer.
+  A legacy run resumes via `run_state.py resume` alone. Do not reuse a phase
+  approval for a different candidate or issue a second launch on restart.
 - Each phase: mark `running`, then `done --artifact <path>`.
 - A completed positive same-family review uses `mark-provisional --reviewer
   <actual-reviewer-model> --verdict-id <trace-or-session-id>`. This is terminal
@@ -127,12 +177,12 @@ was persisted. Phases are `idea-discovery,experiment-bridge,auto-review-loop,sum
 | experiment-bridge | deterministic job/result completion → accepted |
 | auto-review-loop | base Codex positive STOP → provisional; completed positive known-cross-family review → accepted |
 | summary | deterministic file/render result → accepted |
-| paper-writing | verifier report; `overall_assurance=provisional` stays provisional |
+| paper-writing | `verify_paper_audits.sh` exit 0 and `overall_assurance=accepted` → `accept` (`deterministic:verify_paper_audits.sh`); `overall_assurance=provisional` → `mark-provisional` with the actual same-family model reviewer (never `deterministic:*`) |
 
 For an unattended loop, touch the run state at the start of every tick, register
 it once with `watchdog.py --register` as type `loop`, and unregister on
 completion. After each tick run `iteration_log.py note <root> <run_id> <phase>
-<new-finding-count>`: `pivot=structural` requires a genuinely different approach;
+<new-finding-count>`: `pivot=structural` changes the diagnostic approach within the protocol. Only an authorized open run can pivot after a fair refutation.
 `pivot=human` surfaces the stall. Neither result is a quality verdict. See
 [`resumable-runs.md`](../shared-references/resumable-runs.md).
 
@@ -140,13 +190,24 @@ completion. After each tick run `iteration_log.py note <root> <run_id> <phase>
 
 ### Stage 1: Idea Discovery (Workflow 1)
 
-If `RESEARCH_BRIEF.md` exists in the project root, it will be automatically loaded as detailed context (replaces one-line prompt). See `templates/RESEARCH_BRIEF_TEMPLATE.md`.
-
-Invoke the idea discovery pipeline:
+Only for open problems. Use the brief as context while preserving the current
+request. Run the following cycle, recording the reviewer’s decision for each version.
 
 ```
-/idea-discovery "$ARGUMENTS" — AUTO_PROCEED: $AUTO_PROCEED
+/idea-discovery "$ARGUMENTS" — AUTO_PROCEED: $AUTO_PROCEED, research_run: $RUN_ID, effort: $EFFORT
 ```
+
+1. Verify the limitations and obtain a ranked set of distinct ideas. Use `propose`
+   for each reviewed version. Pilot the baseline first, then up to two
+   candidates in round one under the same subset, seeds and resource limits.
+2. Use `assess` to advance, revise or retire each screened candidate. Use
+   `/research-refine-pipeline` to prepare each survivor's full plan. Gate 1
+   selects which survivors to run next. A pilot alone never selects a winner.
+3. After full results return from Stage 2, use successful and failed records
+   to pair a revision with an untested idea when affordable. Reapply the
+   novelty and review gates. Keep a slot for a revision under the three-pilot
+   default. Stop after four rounds, four successful ideas or earlier if
+   effort, pilots, time, viable proposals or compute run out.
 
 This internally runs: `/research-lit` → `/idea-creator` → `/novelty-check` → `/research-review`
 
@@ -183,22 +244,28 @@ The user may:
 
 ### Stage 2: Experiment Bridge (Workflow 1.5)
 
-Once the idea is selected (automatically or by the user), delegate implementation and deployment to `/experiment-bridge`:
+Implement each authorized test in its own workspace. For discovery, evaluate
+the full matched baseline before survivors. For fixed studies follow the
+original protocol and agreed controls. Supply only the authorized attempt
+to `/experiment-bridge`. The child returns additional work to the parent.
 
 ```
-/experiment-bridge "$CHOSEN_IDEA_TITLE" — code review: $CODE_REVIEW, base repo: $BASE_REPO, compact: $COMPACT
+/experiment-bridge "$CHOSEN_IDEA_TITLE" — code review: $CODE_REVIEW, base repo: $BASE_REPO, compact: $COMPACT, research_run: $RUN_ID, candidate: $CANDIDATE, attempt: $JOB_ID
 ```
 
-> 💡 **Queue routing is automatic**: `/experiment-bridge` Phase 4 routes each milestone by job count — ≤5 jobs → `/run-experiment`, ≥10 jobs or teacher→student phase dependencies → `/experiment-queue` (with OOM retry, wave gating, crash-safe state). No manual override is needed.
+> **Queue routing is automatic.** `/experiment-bridge` Phase 4 routes each
+> milestone by job count and dependencies. For a batch, reserve every attempt
+> before dispatch and set `managed: true` on the queue manifest. The parent
+> accounts for out-of-memory failures and reserves any retry separately.
 
 **What this does (fully autonomous):**
 1. Parses `refine-logs/EXPERIMENT_PLAN.md` — extracts milestones, run order, compute budget
-2. Implements experiment code — extends pilot to full scale, follows existing codebase conventions
+2. Implements the approved protocol or scales a successful pilot to full evaluation
 3. **Fresh-agent code review** — the configured reviewer reviews the implementation in a new context; base result is same-family provisional
-4. **Sanity check** — runs the smallest experiment first to verify the environment; auto-debugs failures (up to 3 attempts, with `/codex:rescue` fallback)
-5. Deploys full experiments — auto-routes by job count (≤5 → `/run-experiment`, ≥10 → `/experiment-queue` with OOM retry, wave gating, crash-safe state)
+4. Runs the smallest authorized sanity check first and returns failures to the parent for debugging within the attempt limit
+5. Deploys authorized experiments through `/run-experiment` or `/experiment-queue`
 6. Collects initial results — parses outputs, updates `refine-logs/EXPERIMENT_TRACKER.md`, runs `/training-check` if W&B is configured
-7. Auto-plans ablations via `/ablation-planner` if main results are positive
+7. Returns ablation requests to the parent for the selected method
 
 **Output:**
 - `refine-logs/EXPERIMENT_RESULTS.md` — structured results by milestone
@@ -227,6 +294,23 @@ Forward reviewer settings. Use the primary claim's judgment even if secondary
 metrics look good. On `REVIEW_UNAVAILABLE`, missing primary evidence or an
 unresolved integrity failure, record the blocker and stop before review or
 writing. Missing evidence alone cannot falsify a hypothesis.
+
+For fixed studies, send `assess` the verdict for `target` against the agreed
+protocol. Record a supported positive or negative outcome after the required
+controls. Keep the original method regardless of the outcome.
+
+For each open candidate, submit the checkpoint verdict, constraints and paired
+primary advantage to `assess`. Compare against the current best full job,
+or the matched baseline initially. A clear primary gain wins. Simplicity or
+efficiency breaks a proven tie only. Keep the incumbent on uncertainty or
+conflicting tiebreakers. Run the next eligible comparison before closing
+discovery. If no method qualifies, report the evidence gap and stop.
+
+For the selected version merge all requests by test key and call
+`/ablation-planner`. Run matched component removals. For an open project
+allow one ablation-driven revision, compare it at full scale under the same
+rule and repeat affected ablations if it wins. Fixed-method ablations are
+diagnostic controls. Stage 3 consumes only the selected version.
 
 - **Continue** to Stage 3 when the reviewer finds a meaningful supported
   result (`yes`, medium or high confidence). Use the original objective.
@@ -260,9 +344,9 @@ result paths and gap, reviewer trace, decision, counts, remaining budget and
 next action to `findings.md`. Record the job handle when available. Reuse a
 completed checkpoint for unchanged inputs and reviewer settings, reconnect to
 pending work and honor a recorded stop. A restart never resets the allowance.
-On pivot, archive prior artifacts and link the old run to a fresh run for the
-new idea. Carry the spent budget and pivot count forward, never the prior
-idea's phase approvals or review receipts. This decision is part of the
+On pivot, archive prior artifacts and create a separate child for the new
+idea within the same parent ledger. Preserve the pivot count and budget.
+Never carry over the prior idea's phase approvals or review receipts. This decision is part of the
 experiment handoff, independent of the overnight stall counter.
 
 ### Stage 3: Auto Review Loop (Workflow 2)
@@ -270,7 +354,7 @@ experiment handoff, independent of the overnight stall counter.
 Only after **Continue**, pass the original target and decision record into the review loop:
 
 ```
-/auto-review-loop "$ARGUMENTS — [chosen idea title], difficulty: $REVIEWER_DIFFICULTY"
+/auto-review-loop "$ARGUMENTS — [chosen idea title], difficulty: $REVIEWER_DIFFICULTY, research_run: $RUN_ID, candidate: $CANDIDATE, human checkpoint: $HUMAN_CHECKPOINT"
 ```
 
 **What this does (up to 4 rounds):**
@@ -285,10 +369,13 @@ Only after **Continue**, pass the original target and decision record into the r
 
 Prepare the writing handoff only after a qualifying positive review and the full final `/result-to-claim` check. Stop on unavailable review or unsupported main claims. Preserve the actual acceptance status.
 
-**Step 1:** Write a final research status report (same as before).
+**Step 1:** Publish one consistent handoff from the selected workspace.
+Save `idea-stage/docs/research_contract.md`, `refine-logs/EXPERIMENT_RESULTS.md` and final
+`CLAIMS_FROM_RESULTS.md` together. Trace each claim to its recorded output.
+Archive prior versions before replacement. Keep unsuccessful work separate.
 
 **Step 2:** Generate `NARRATIVE_REPORT.md` from:
-- `IDEA_REPORT.md` (chosen idea, hypothesis, novelty justification)
+- `IDEA_REPORT.md` for open work, or the reviewed fixed protocol and original source
 - Implementation details from the repo
 - Experiment configs and final results
 - `AUTO_REVIEW.md` (review history, weaknesses fixed, remaining limitations)
@@ -302,16 +389,21 @@ The narrative report must contain:
 
 **Output:** `NARRATIVE_REPORT.md` + research pipeline report.
 
+After the summary gate, call `seal` with the selected candidate and final
+claims review receipt. Reopen affected checks on changed inputs. Preserve
+the last verified handoff while evaluating any challenger.
+
 ```markdown
 # Research Pipeline Report
 
 **Direction**: $ARGUMENTS
-**Chosen Idea**: [title]
+**Objective and route**: [open or fixed, reason, primary rule, selected version and run ID]
+**Study method**: [selected version or requested method]
 **Date**: [start] → [end]
-**Pipeline**: idea-discovery → experiment-bridge → result-to-claim checkpoint → auto-review-loop
+**Pipeline**: [discovery or protocol review] → experiment-bridge → result-to-claim checkpoint → auto-review-loop
 
 ## Journey Summary
-- Ideas generated: X → filtered to Y → piloted Z → chose 1
+- Open work: ideas piloted, refined and compared. Fixed work: protocol and controls.
 - Implementation: [brief description of what was built]
 - Experiments: [number of GPU experiments, total compute time]
 - Review rounds: N/4, final score: X/10
@@ -333,7 +425,7 @@ This is the **Stage 6: Paper Writing** handoff in the broader research lifecycle
 
 ```
 📝 Research complete. To write the paper:
-/paper-writing "NARRATIVE_REPORT.md" — venue: <VENUE>, AUTO_PROCEED: $AUTO_PROCEED
+/paper-writing "NARRATIVE_REPORT.md" — venue: <VENUE>, AUTO_PROCEED: $AUTO_PROCEED, effort: $EFFORT, assurance: $ASSURANCE, research_run: $RUN_ID, candidate: $CANDIDATE, human checkpoint: $HUMAN_CHECKPOINT
 ```
 
 **If `AUTO_WRITE=true`:**
@@ -346,7 +438,7 @@ This is the **Stage 6: Paper Writing** handoff in the broader research lifecycle
 - Venue: [VENUE]
 - Input: NARRATIVE_REPORT.md
 - Manual figures required: [list or none]
-- Next step: /paper-writing "NARRATIVE_REPORT.md" — venue: [VENUE], AUTO_PROCEED: $AUTO_PROCEED
+- Next step: /paper-writing "NARRATIVE_REPORT.md" — venue: [VENUE], AUTO_PROCEED: $AUTO_PROCEED, effort: $EFFORT, assurance: $ASSURANCE, research_run: $RUN_ID, candidate: $CANDIDATE, human checkpoint: $HUMAN_CHECKPOINT
 
 Proceeding with paper writing...
 ```
@@ -364,7 +456,7 @@ Checks before proceeding (venue binds HERE — Stages 1-4 are venue-independent)
 Then invoke:
 
 ```
-/paper-writing "NARRATIVE_REPORT.md" — venue: $VENUE, AUTO_PROCEED: $AUTO_PROCEED
+/paper-writing "NARRATIVE_REPORT.md" — venue: $VENUE, AUTO_PROCEED: $AUTO_PROCEED, effort: $EFFORT, assurance: $ASSURANCE, research_run: $RUN_ID, candidate: $CANDIDATE, human checkpoint: $HUMAN_CHECKPOINT
 ```
 
 Pass the resolved `AUTO_PROCEED` explicitly so Workflow 3 cannot silently
@@ -372,6 +464,15 @@ fall back to its own default mode.
 
 This delegates to Workflow 3 which handles its own phases:
 `/paper-plan → /paper-figure → /paper-write → /paper-compile → /auto-paper-improvement-loop`
+
+Before final paper audits handle returned `feedback` under the run protocol.
+Use saved evidence first. Fund up to two rounds of targeted tests
+where a material gap remains. Reassess changed evidence and update the paper.
+For open work, a fresh paper review can request one redesign. Compare it
+to the incumbent at full scale. Reopen affected ablations, reviews, claims and paper
+checks on a win. Otherwise retain the prior method and report any unresolved
+concerns. Fixed methods never change. Honor the existing gates. Submission
+uses the recorded results and never queues an independent rerun.
 
 When Workflow 3 finishes, update the pipeline report with:
 - Paper writing completion status

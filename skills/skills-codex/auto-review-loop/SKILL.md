@@ -5,6 +5,12 @@ description: "Autonomous multi-round research review loop. Uses a fresh Codex ag
 
 # Auto Review Loop: Autonomous Research Improvement
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Preserve the parent objective and current
+candidate. Reuse recorded evidence and return material experiment requests
+to the parent before implementing fixes. Never schedule a duplicate, pivot
+a fixed study or advance a changed method using prior receipts. Resume the
+loop after the parent supplies new evidence and repeat affected reviews.
+
 > **Codex assurance:** the default same-family reviewer result records
 > `review_independence: same-family` and `acceptance_status: provisional` in its
 > trace/state artifact. A positive provisional verdict may drive fixes and stop

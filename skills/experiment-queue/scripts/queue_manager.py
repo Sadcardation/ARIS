@@ -48,7 +48,7 @@ import shlex
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -98,7 +98,7 @@ def resolve_conda_hook(manifest_hook=None):
 
 
 def now():
-    return datetime.utcnow().isoformat() + "Z"
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def run(cmd, check=False, capture=True):
@@ -231,13 +231,30 @@ def phase_complete(phase_name, state):
 
 def assign_jobs_to_phases(manifest, state):
     """Ensure state.jobs contains all manifest jobs; idempotent."""
+    managed = manifest.get("managed", False)
+    if managed:
+        ids = [
+            job.get("id")
+            for phase in manifest.get("phases", [])
+            for job in phase.get("jobs", [])
+        ]
+        if len(ids) != len(set(ids)) or not all(
+            isinstance(i, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", i) for i in ids
+        ):
+            raise ValueError("managed jobs require distinct run and attempt IDs")
     for phase in manifest.get("phases", []):
         phase_name = phase.get("name")
         for job in phase.get("jobs", []):
             existing = next((j for j in state["jobs"] if j["id"] == job["id"]), None)
+            if existing and (managed or existing.get("managed")):
+                if not (managed and existing.get("managed") and existing["cmd"] == job["cmd"]
+                        and existing["expected_output"] == job.get("expected_output")
+                        and existing["phase"] == phase_name):
+                    raise ValueError("cannot reuse queue state for a different attempt")
             if not existing:
                 state["jobs"].append({
                     "id": job["id"],
+                    "managed": managed,
                     "phase": phase_name,
                     "cmd": job["cmd"],
                     "expected_output": job.get("expected_output"),
@@ -256,11 +273,15 @@ def launch_job(job, gpu, conda_env, cwd, log_dir, conda_hook):
     """Launch job in a detached screen, return (screen_name, pid)."""
     screen_name = f"EQ_{job['id']}"
     if screen_exists(screen_name):
+        if job.get("managed"):
+            raise ScreenError(f"Reconcile existing screen {screen_name!r} with parent before retry")
         kill_screen(screen_name)
         time.sleep(2)
         if screen_exists(screen_name):
             raise ScreenError(f"Screen {screen_name!r} still exists after cleanup; launch refused")
     log_file = os.path.join(log_dir, f"{job['id']}.log")
+    if not job.get("managed") and job.get("attempts") and os.path.isfile(log_file):
+        os.replace(log_file, f"{log_file}.attempt-{job['attempts']}")
     cmd = job["cmd"]
     # Substitute GPU placeholder if present
     cmd_with_gpu = cmd.replace("${GPU}", str(gpu))
@@ -271,7 +292,9 @@ def launch_job(job, gpu, conda_env, cwd, log_dir, conda_hook):
         f'CUDA_VISIBLE_DEVICES={gpu} {cmd_with_gpu} 2>&1 | tee {shlex.quote(log_file)}'
     )
     screen_cmd = f'screen -dmS {shlex.quote(screen_name)} bash -c {shlex.quote(full)}'
-    run(screen_cmd)
+    _, rc = run(screen_cmd)
+    if rc:
+        raise ScreenError(f"Screen launch failed for {screen_name!r} (exit {rc})")
     time.sleep(2)
     # Get pid (find python process for this CUDA_VISIBLE_DEVICES)
     pid_out, _ = run(
@@ -336,6 +359,10 @@ def step(manifest, state, state_file, log_dir):
 
     # 1. Check running jobs
     for job in state["jobs"]:
+        if job["status"] == "dispatching":
+            # The scheduler stopped between writing intent and recording the PID.
+            # Reconcile the exact name/output below. Never submit this intent twice.
+            job["status"] = "running"
         if job["status"] != "running":
             continue
         new_status, err = job_status_check(job, log_dir, cwd)
@@ -348,10 +375,18 @@ def step(manifest, state, state_file, log_dir):
                 job["status"] = "stuck"
                 job["error"] = str(exc)
                 job["completed"] = now()
+                job.setdefault("history", []).append({
+                    key: job.get(key) for key in ("attempts", "gpu", "started", "completed",
+                                                   "status", "error", "screen_name", "pid")})
+                if job.get("managed"):
+                    save_state(state, state_file)
                 continue
             job["status"] = new_status
             job["error"] = err
             job["completed"] = now()
+            job.setdefault("history", []).append({
+                key: job.get(key) for key in ("attempts", "gpu", "started", "completed",
+                                               "status", "error", "screen_name", "pid")})
 
     # 2. Park non-OOM failures as terminal, retry OOM jobs that have waited long enough
     current_time = time.time()
@@ -361,13 +396,14 @@ def step(manifest, state, state_file, log_dir):
             continue
         if job["status"] != "failed_oom":
             continue
-        if job["attempts"] >= max_oom_attempts:
+        if job.get("managed") or job["attempts"] >= max_oom_attempts:
+            # The parent charges this attempt and admits each retry separately.
             job["status"] = "stuck"
             continue
         # Wait oom_delay after failure before retry
         if job["completed"]:
-            last = datetime.fromisoformat(job["completed"].rstrip("Z"))
-            elapsed = (datetime.utcnow() - last).total_seconds()
+            last = datetime.fromisoformat(job["completed"].rstrip("Z")).replace(tzinfo=timezone.utc)
+            elapsed = (datetime.now(timezone.utc) - last).total_seconds()
             if elapsed >= oom_delay:
                 job["status"] = "pending"  # Requeue
 
@@ -383,19 +419,44 @@ def step(manifest, state, state_file, log_dir):
     for i in range(slots):
         job = pending[i]
         gpu = free[i]
+        if job.get("managed"):
+            if job.get("expected_output") and output_exists(job["expected_output"], cwd):
+                job.update(
+                    status="stuck",
+                    error="Output already exists; reconcile before retry",
+                    completed=now(),
+                )
+                job.setdefault("history", []).append({
+                    key: job.get(key) for key in ("attempts", "gpu", "started", "completed",
+                                                   "status", "error", "screen_name", "pid")})
+                save_state(state, state_file)
+                continue
+            job.update(status="dispatching", gpu=gpu, screen_name=f"EQ_{job['id']}",
+                       started=now(), attempts=1)
+            save_state(state, state_file)
         try:
             screen_name, pid = launch_job(job, gpu, conda_env, cwd, log_dir, conda_hook)
         except ScreenError as exc:
             job["status"] = "stuck"
             job["error"] = str(exc)
+            job["completed"] = now()
+            job.setdefault("history", []).append({
+                key: job.get(key) for key in ("attempts", "gpu", "started", "completed",
+                                               "status", "error", "screen_name", "pid")})
+            if job.get("managed"):
+                save_state(state, state_file)
             continue
         job["status"] = "running"
         job["gpu"] = gpu
         job["screen_name"] = screen_name
         job["pid"] = pid
-        job["attempts"] += 1
-        job["started"] = now()
+        if not job.get("managed"):
+            job["attempts"] += 1
+            job["started"] = now()
+        job["completed"] = None
         job["error"] = None
+        if job.get("managed"):
+            save_state(state, state_file)
 
     # 4. Update phase status
     for phase in state["phases"]:

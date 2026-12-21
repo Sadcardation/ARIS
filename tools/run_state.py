@@ -115,7 +115,13 @@ def _load(root: str, run_id: str) -> dict:
     p = _run_path(root, run_id)
     if not p.exists():
         raise FileNotFoundError(f"no run state at {p}")
-    return json.loads(p.read_text(encoding="utf-8"))
+    state = json.loads(p.read_text(encoding="utf-8"))
+    # Legacy runs have no research section. Never reinterpret a newer ledger
+    # with older accounting or recovery rules.
+    if "research" in state and (not isinstance(state["research"], dict)
+                                or state["research"].get("version") != 1):
+        raise ValueError("unsupported research version; resume with the matching ARIS release")
+    return state
 
 
 def _save(root: str, run_id: str, state: dict) -> None:
@@ -136,7 +142,7 @@ def _save(root: str, run_id: str, state: dict) -> None:
 
 
 def start_run(root: str, run_id: str, phases: list[str], executor: Optional[str] = "claude",
-              provisional_advances: bool = False) -> dict:
+              provisional_advances: bool = False, *, research: Optional[dict] = None) -> dict:
     """Create a run with ordered phases, all `pending` (idempotent: won't clobber).
 
     ``claude`` is the historical mainline executor default. Codex-native callers
@@ -164,8 +170,64 @@ def start_run(root: str, run_id: str, phases: list[str], executor: Optional[str]
                         "executor_family": model_family(executor) if executor else None,
                         "updated": _now()} for ph in phases],
         }
+        if research is not None:
+            state["research"] = research
+            if research["policy"]["mode"] == "fixed":
+                _find_phase(state, "idea-discovery")["status"] = "skipped"
         _save(root, run_id, state)
         return state
+
+
+@contextmanager
+def research_update(root: str, run_id: str) -> Iterator[dict]:
+    """Serialize one parent decision with its phase changes. Never lock during a job."""
+    with _lock(root, run_id):
+        state = _load(root, run_id)
+        if "research" not in state:
+            raise ValueError("legacy run: resume the original workflow")
+        yield state
+        _save(root, run_id, state)
+
+
+def invalidate_from(state: dict, phase: str, reason: str) -> None:
+    """Reopen dependent phases inside research_update, retaining the old receipts."""
+    phases = state["phases"]
+    start = phases.index(_find_phase(state, phase))
+    prior = [dict(p) for p in phases[start:] if p["status"] != "pending"]
+    clear_gates = start == 0 and bool(state.get("gates"))
+    if prior or clear_gates:
+        state["research"].setdefault("history", []).append({
+            "reason": reason,
+            "updated": _now(),
+            "phases": prior,
+            "gates": state["gates"] if clear_gates else {},
+        })
+    if clear_gates:
+        state["gates"] = {}
+    for ph in phases[start:]:
+        ph.update(status="pending", artifact=None, verdict_id=None, reviewer=None,
+                  reviewer_family=None, review_independence=None, acceptance_status=None,
+                  updated=_now())
+
+
+def _check_review_scope(state, phase, verdict_id, reviewer):
+    """A previously superseded scientific verdict cannot approve revised evidence."""
+    if "research" not in state:
+        return
+    if phase == "auto-review-loop" and model_family(reviewer) == "deterministic":
+        raise ValueError("research review requires a scientific reviewer")
+    if (
+        phase == "idea-discovery"
+        and state["research"]["policy"]["mode"] == "open"
+        and model_family(reviewer) == "deterministic"
+    ):
+        raise ValueError("idea discovery review requires a scientific reviewer")
+    verdict_key = verdict_id.strip()
+    if model_family(reviewer) != "deterministic":
+        for entry in state["research"].get("history", []):
+            if any(p["phase"] == phase and (p.get("verdict_id") or "").strip() == verdict_key
+                   for p in entry["phases"]):
+                raise ValueError("superseded review: obtain a fresh verdict")
 
 
 def record_gate_result(
@@ -250,6 +312,7 @@ def accept(root: str, run_id: str, phase: str, verdict_id: str, reviewer: str, f
         # (provisional -> accepted is the intended monotonic upgrade: a later
         # cross-family overlay acquits a phase a same-family review only drove.)
         reviewer_family = model_family(reviewer)
+        _check_review_scope(state, phase, verdict_id, reviewer)
         # Older state files predate executor provenance. They belonged to the
         # Claude mainline, whose historical executor was Claude; retain that
         # compatibility default rather than letting an absent value bless an
@@ -306,6 +369,7 @@ def mark_provisional(root: str, run_id: str, phase: str, verdict_id: str,
                 "or the executor argument.")
         executor_family = model_family(executor_model)
         reviewer_family = model_family(reviewer)
+        _check_review_scope(state, phase, verdict_id, reviewer)
         if executor_family == "unknown" or reviewer_family == "unknown":
             raise ValueError(
                 f"cannot classify provisional executor/reviewer families: "
@@ -343,6 +407,10 @@ def resume_point(root: str, run_id: str) -> Optional[dict]:
 
 def _print_status(state: dict) -> None:
     print(f"run {state['run_id']}  (updated {state.get('updated', '?')})")
+    if "research" in state:
+        research = state["research"]
+        print(f"  objective: {research['policy']['mode']}  selected: {research['selected']}"
+              "  (use discovery.py status for pending jobs and costs)")
     glyph = {"pending": "·", "running": "▶", "done": "✓(unaccepted)",
              "failed": "✗", "accepted": "✅", "provisional": "⚠ provisional",
              "skipped": "⊘(skipped)"}

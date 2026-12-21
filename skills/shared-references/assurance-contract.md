@@ -271,3 +271,12 @@ blocking based on assurance level.
 - `review-tracing.md` — trace artifact protocol (referenced by `trace_path`)
 - `reviewer-independence.md` — cross-model review invariant
 - `tools/verify_paper_audits.sh` — external verifier implementation
+
+## Research pipeline
+
+`/research-pipeline` persists the resolved effort and assurance through
+manual and deferred writing. Draft and submission use the same research
+budget. The existing submission verifier checks recorded evidence without
+triggering independent experiment reruns. Retain `overall_assurance` even
+when a provisional report exits successfully.
+See [Research runs](research-runs.md).

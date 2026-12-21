@@ -165,3 +165,12 @@ Child audit skills follow this contract:
 ## Backward Compatibility
 
 The default `effort: balanced` maps to `assurance: draft`, preserving normal draft behavior. `effort: max` and `effort: beast` imply `assurance: submission` unless the user explicitly overrides with `assurance: draft`.
+
+## Research pipeline
+
+`/research-pipeline` persists the resolved effort and assurance through
+manual and deferred writing. Draft and submission use the same research
+budget. The existing submission verifier checks recorded evidence without
+triggering independent experiment reruns. Retain `overall_assurance` even
+when a provisional report exits successfully.
+See [Research runs](research-runs.md).

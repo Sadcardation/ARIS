@@ -7,6 +7,12 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, mcp__codex__codex, mcp__c
 
 # Research Review via External Reviewer Backend (ultra reasoning)
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** For a fixed study judge protocol fidelity,
+controls, measurement quality and whether a negative finding would answer the
+question. A replacement or a novelty score is outside that task. For open work
+identify actionable limitations and judge each proposed change against the
+strongest comparable baseline. Return your verdict, rationale and trace.
+
 > 🔒 **Do not wrap this skill in `/loop`, `/schedule`, or `CronCreate`.** It is
 > verdict-bearing — it produces a cross-model review verdict, multi-round with
 > reviewer thread continuity. An external timer re-fires the verdict on

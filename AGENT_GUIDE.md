@@ -135,7 +135,8 @@ Parameters pass through workflow chains automatically.
 ## Workflow Index
 
 ```
-Main chain:      /research-pipeline = W1 → W1.5 → W2 → W3
+Open problems:   /research-pipeline = W1 → W1.5 → W2 → optional W3
+Fixed studies:   /research-pipeline = protocol review → W1.5 → W2 → optional W3
 Post-paper:      W4 (rebuttal), W5 (resubmit to new venue), W6 (talk)
 ```
 
@@ -148,6 +149,14 @@ Post-paper:      W4 (rebuttal), W5 (resubmit to new venue), W6 (talk)
 | W4 | `/rebuttal "paper/ + reviews"` | paper + reviews | `PASTE_READY.txt` + `REBUTTAL_DRAFT_rich.md` | Reviews received |
 | W5 | `/resubmit-pipeline "paper/" --- venue: X` | polished paper + new venue | `<NEW_VENUE_DIR>/` + `RESUBMIT_REPORT.json` | Port to another venue under hard constraints |
 | W6 | `/paper-talk "paper/" --- venue: X` | paper | Beamer + PPTX + speaker notes + Q&A prep | Conference talk after acceptance |
+
+For new empirical runs, read the [research run protocol](skills/shared-references/research-runs.md)
+before calling a skill that can launch work. The parent uses `tools/discovery.py`
+to record the objective, admit jobs and compare versions. Preserve the requested
+method in validation and reproduction, including during recovery or review.
+Use an isolated directory for each attempt and propagate `research_run` to children.
+Report the selected version, review standing, spend and pending jobs. A submission
+uses existing audits and adds no independent reproduction pass.
 
 Hard constraints on W5: no new experiments, no bib edits, no framework changes, never overwrites prior submissions. Enforced via `--edit-whitelist` + `RESUBMIT_REPORT.json` 7-state failure-mode ledger.
 

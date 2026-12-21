@@ -7,6 +7,16 @@ allowed-tools: Bash(*), Read, Grep, Glob, Edit, Write, Skill(run-experiment), Sk
 
 # Experiment Queue
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Use one isolated queue directory per
+batch. Put `"managed": true` on the grid spec (forwarded by `build_manifest.py`)
+or on the final JSON manifest after expansion, and
+use `<run_id>_<attempt_id>` as each job ID (keeping `run_id` concise so
+`EQ_<run_id>_<attempt_id>` stays under GNU `screen`'s ~70-char socket limit). Include only parent-authorized
+attempts with distinct output paths. Return queue handles, history and actual
+GPU-hours per attempt. On OOM the managed scheduler parks the job for the
+parent to settle and retry under a fresh ID. Reconcile uncertain dispatches
+against the existing state, screen and output before retrying.
+
 > ⏱ **External cadence: visibility only.** This skill already runs its own
 > detached server-side scheduler (60s poll + `depends_on` + wave transitions).
 > Use its status output for overnight visibility (N done / N running / N

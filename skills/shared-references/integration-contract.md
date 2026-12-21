@@ -461,3 +461,12 @@ and confirm all six columns are populated.
   for cross-model review (executor never filters reviewer inputs)
 - `tools/verify_paper_audits.sh`, `tools/research_wiki.py ingest_paper`,
   `tools/verify_wiki_coverage.sh` — current canonical helpers
+
+## Research pipeline
+
+The `research_run` parameter binds a child to a specific parent run.
+Resolve `discovery.py` beside `run_state.py`. The parent alone reserves
+compute, reconciles attempts and selects a version. Pass candidate and
+attempt IDs into workers and return handles, evidence paths and measured
+cost. Leave `research_run` unset for standalone calls.
+See [Research runs](research-runs.md).

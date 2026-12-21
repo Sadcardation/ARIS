@@ -7,6 +7,11 @@ allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, mcp__antigravity__antigra
 
 # Paper Claim Audit: Zero-Context Evidence Verification
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Use the selected version's underlying
+results, including table, figure and appendix sources. Match each reported
+measurement to the original log or raw output. Flag omissions, mismatches and
+stale evidence. Do not launch training or evaluation from the audit.
+
 > **Before each reviewer slot**, follow [Selectable Reviewers](../shared-references/reviewer-backends.md):
 > resolve invocation → `.aris/reviewer.json` → Codex default (fresh native reviewer)
 > with `reviewer_route.py` through the canonical helper resolver, preserving this
@@ -80,6 +85,7 @@ paper/tables/*.tex (if separate)   # → hash key: tables/*.tex
 ```
 results/*.json, results/*.jsonl, results/*.csv, results/*.tsv
 outputs/*.json, outputs/*.csv
+.aris/experiments/<run_id>/<candidate>/**, .aris/experiments/<run_id>/baseline/** (when research_run is set)
 wandb-summary.json (if exists)
 **/metrics.json, **/eval_results.json
 **/config.yaml, **/args.json (experiment configs)

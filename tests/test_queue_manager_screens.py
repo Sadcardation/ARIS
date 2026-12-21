@@ -136,3 +136,79 @@ def test_cleanup_accepts_session_exiting_before_quit(monkeypatch):
     monkeypatch.setattr(queue_manager, "run", run)
     queue_manager.kill_screen("EQ_job")
     assert calls == ["screen -ls", "screen -S 4100.EQ_job -X quit", "screen -ls"]
+
+
+def test_managed_oom_returns_to_parent_and_records_attempt(monkeypatch, tmp_path):
+    manifest = {"managed": True, "oom_retry": {"delay": 0, "max_attempts": 3},
+                "phases": [{"name": "main", "jobs": [
+                    {"id": "study_j0001", "cmd": "train", "expected_output": "metric.json"}]}]}
+    path = str(tmp_path / "state.json")
+    state = queue_manager.load_state(path, manifest)
+    queue_manager.assign_jobs_to_phases(manifest, state)
+    calls = []
+
+    def launch(*args):
+        # Intent is durable before the SSH screen can run.
+        pending = queue_manager.load_state(path, manifest)
+        assert pending["jobs"][0]["status"] == "dispatching"
+        calls.append(args[0]["id"])
+        return "EQ_study_j0001", 123
+
+    monkeypatch.setattr(queue_manager, "launch_job", launch)
+    monkeypatch.setattr(queue_manager, "resolve_conda_hook", lambda _: "true")
+    monkeypatch.setattr(queue_manager, "free_gpus", lambda *_: [0])
+    monkeypatch.setattr(queue_manager, "kill_screen", lambda *_: None)
+    monkeypatch.setattr(queue_manager, "job_status_check", lambda *_: ("failed_oom", "OOM"))
+    for _ in range(3):
+        queue_manager.step(manifest, state, path, str(tmp_path))
+        state = queue_manager.load_state(path, manifest)
+    job = state["jobs"][0]
+    assert calls == ["study_j0001"]
+    assert job["status"] == "stuck" and job["attempts"] == 1
+    assert job["history"][0]["status"] == "failed_oom"
+    assert job["history"][0]["started"] and job["history"][0]["completed"]
+
+
+def test_managed_unknown_dispatch_reconnects_without_launch(monkeypatch, tmp_path):
+    monkeypatch.setattr(queue_manager, "resolve_conda_hook", lambda _: "true")
+    monkeypatch.setattr(queue_manager, "free_gpus", lambda *_: [0])
+    monkeypatch.setattr(queue_manager, "screen_exists", lambda name: name == "EQ_trial")
+    job = dict(id="trial", phase="one", gpu=0, screen_name="EQ_trial", status="dispatching",
+               managed=True, attempts=1)
+    state = {"jobs": [job], "phases": [{"name": "one", "depends_on": []}]}
+    manifest = {"managed": True, "phases": [{"name": "one"}]}
+    queue_manager.step(manifest, state, str(tmp_path / "state.json"), str(tmp_path))
+    assert job["status"] == "running" and job["attempts"] == 1
+
+
+def test_managed_screen_error_flushes_stuck_and_history(monkeypatch, tmp_path):
+    manifest = {
+        "managed": True,
+        "phases": [{"name": "main", "jobs": [{"id": "run_j0001", "cmd": "train", "expected_output": "out.json"}]}],
+    }
+    path = str(tmp_path / "state.json")
+    state = queue_manager.load_state(path, manifest)
+    queue_manager.assign_jobs_to_phases(manifest, state)
+    monkeypatch.setattr(queue_manager, "resolve_conda_hook", lambda _: "true")
+    monkeypatch.setattr(queue_manager, "free_gpus", lambda *_: [0])
+    monkeypatch.setattr(queue_manager, "screen_exists", lambda name: name == "EQ_run_j0001")
+    queue_manager.step(manifest, state, path, str(tmp_path))
+    saved = queue_manager.load_state(path, manifest)["jobs"][0]
+    assert saved["status"] == "stuck"
+    assert saved["completed"] is not None
+    assert saved["history"] and saved["history"][0]["status"] == "stuck"
+
+
+def test_managed_invalid_job_id_and_build_manifest_forwards_managed():
+    import pytest
+
+    bad_manifest = {"managed": True, "phases": [{"name": "p1", "jobs": [{"id": "..", "cmd": "true"}]}]}
+    with pytest.raises(ValueError, match="distinct run and attempt IDs"):
+        queue_manager.assign_jobs_to_phases(bad_manifest, {"jobs": []})
+
+    bm_path = MODULE_PATH.with_name("build_manifest.py")
+    bm_spec = importlib.util.spec_from_file_location("build_manifest", bm_path)
+    bm = importlib.util.module_from_spec(bm_spec)
+    bm_spec.loader.exec_module(bm)
+    out = bm.build({"managed": True, "phases": [{"name": "p1", "template": {"id": "run_j0001", "cmd": "true"}}]})
+    assert out["managed"] is True

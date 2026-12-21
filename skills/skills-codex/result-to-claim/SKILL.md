@@ -182,6 +182,14 @@ full workflow continues below.
 
 ### Step 4: Route Based on Verdict
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** For the full final review write
+`CLAIMS_FROM_RESULTS.md` for the selected version, linking each judgment to
+its original output, protocol and reviewer trace. For a fixed study distinguish
+a well-supported negative answer from an inconclusive test. Return any requests
+for supplements, ablations or pivots with stable test keys to the parent.
+Skip independent scheduling and method changes in the branches below.
+Update the wiki only with reviewed evidence for the selected version.
+
 #### `no` — Claim not supported
 
 1. Record postmortem in findings.md (Research Findings section):

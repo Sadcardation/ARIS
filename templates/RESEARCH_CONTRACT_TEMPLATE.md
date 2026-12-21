@@ -4,6 +4,20 @@
 >
 > **Why this file exists:** After brainstorming, `IDEA_REPORT.md` contains many candidate ideas. Keeping all of them in context pollutes the LLM's working memory and degrades output quality. This contract extracts *only the active idea* into a standalone document, so new sessions and post-compaction recovery load focused context instead of the entire idea pool.
 
+## Research objective and comparison rules
+
+Complete before the first pilot for managed empirical work. Preserve these
+rules across revisions and restarts. For a fixed study, use the source
+protocol in place of the idea ranking and novelty rationale below.
+
+- **Run and version** [parent run ID, candidate ID and evidence directory]
+- **Objective and route** [open or fixed, reason, target question and source]
+- **Reference and controls** [strongest comparator or specified method, required controls]
+- **Primary criterion** [metric and direction, minimum gain or replication criterion, constraints]
+- **Equivalence** [paired uncertainty procedure and margin if applicable, simplicity and cost measures]
+- **Protocol** [representative subset, full suite, reserved test split, seeds and matched resources]
+- **Evidence** [attempt IDs, commands, code, environment, data, logs, outputs and reviewer traces]
+
 ## Selected Idea
 
 - **Description**: [One-paragraph summary of the idea]

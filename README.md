@@ -803,6 +803,30 @@ These skills compose into a full research lifecycle. Each workflow can be used i
 
 ### Full Pipeline 🚀
 
+`/research-pipeline` uses your objective to choose between exploring new ideas and evaluating a specified method.
+
+```text
+/research-pipeline "Improve the method in this paper" — gpu_hours: 100
+/research-pipeline "Reproduce this paper" — gpu_hours: 100
+/research-pipeline "Validate my proposed method" — auto_proceed: false
+```
+
+The first request pilots competing ideas against the same baseline, learns
+from failures and compares survivors on the full benchmark. The primary
+objective decides. A simpler or cheaper method can win a proven tie. The
+other requests preserve the method and test its claims, including possible
+negative results. These choices happen before any pilot.
+
+The default output is a research report. With `auto_write: true`, manuscript
+review can request a targeted experiment or send an open problem back for
+method refinement. ARIS checks reported numbers against recorded outputs.
+Submission creates no automatic reruns and holds back no research compute.
+See [budget controls](docs/CUSTOMIZATION.md#full-research-pipeline-research-pipeline),
+[recovery](docs/SESSION_RECOVERY_GUIDE.md#managed-research-runs) and the
+[experiment protocol](skills/shared-references/research-runs.md).
+
+For open discovery with optional writing and subsequent rebuttal, the skills connect as follows.
+
 ```
 /research-lit → /idea-creator → /novelty-check → /research-refine → /experiment-bridge → /auto-review-loop → /paper-writing → submit → /rebuttal → accept! 🎉
   (survey)      (brainstorm)    (verify novel)   (refine method)   (implement+deploy)  (review & fix)      (write paper)   (send)   (reply to reviewers)

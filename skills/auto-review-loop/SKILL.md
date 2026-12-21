@@ -7,6 +7,12 @@ allowed-tools: Bash(*), Read, Grep, Glob, Write, Edit, Skill, Task, mcp__codex__
 
 # Auto Review Loop: Autonomous Research Improvement
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Preserve the parent objective and current
+candidate. Reuse recorded evidence and return material experiment requests
+to the parent before implementing fixes. Never schedule a duplicate, pivot
+a fixed study or advance a changed method using prior receipts. Resume the
+loop after the parent supplies new evidence and repeat affected reviews.
+
 > 🔒 **Do not wrap this skill in `/loop`, `/schedule`, or `CronCreate`.** It
 > already loops internally (review → fix → re-review) and the reviewer carries
 > round-to-round memory in one `threadId` (`codex-reply`). An external timer

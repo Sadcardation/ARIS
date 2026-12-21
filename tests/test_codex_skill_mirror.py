@@ -43,8 +43,10 @@ def test_codex_skill_set_matches_mainline() -> None:
 def test_codex_shared_reference_set_matches_mainline() -> None:
     main_refs = {p.name for p in (MAIN_SKILLS / "shared-references").glob("*.md")}
     codex_refs = {p.name for p in (CODEX_SKILLS / "shared-references").glob("*.md")}
-    assert len(main_refs) == 32
+    assert len(main_refs) == 33
     assert codex_refs == main_refs
+    assert read(MAIN_SKILLS / "shared-references/research-runs.md") == read(
+        CODEX_SKILLS / "shared-references/research-runs.md")
 
 
 def test_codex_mirror_shared_reference_links_resolve() -> None:

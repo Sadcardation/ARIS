@@ -7,6 +7,12 @@ allowed-tools: Bash(*), Read, Grep, Glob, Edit, Write, Skill(serverless-modal)
 
 # Run Experiment
 
+**[Pipeline mode](../shared-references/research-runs.md) (`research_run`).** Require the parent's authorized attempt
+and output directory before dispatch. Use the supplied time and GPU limits.
+Return the actual job handle promptly and save measured usage and logs on
+success, cancellation or failure. Return proposed retries to the parent for
+separate admission instead of automatically relaunching.
+
 Deploy and run ML experiment: $ARGUMENTS
 
 ## Workflow

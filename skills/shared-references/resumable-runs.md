@@ -107,3 +107,12 @@ python3 tools/run_state.py status <root> <run_id>
 > (`hermes_state.py` resolve_resume_session_id). ARIS's increment: Hermes's phase
 > is execution-driven only ("the agent finished → resumable"); ARIS adds the
 > `accepted` gate so resume cannot carry a self-judged-but-unverified phase forward.
+
+## Research pipeline
+
+For a new empirical `/research-pipeline`, `discovery.py init` creates the
+usual phases and a versioned `research` ledger together. `status` restores
+policy, jobs, costs, decisions and the verified handoff. Check uncertain
+launches before retrying. A winning version reopens dependent reviews.
+Older runs without this section resume under their original rules.
+See [Research runs](research-runs.md).
